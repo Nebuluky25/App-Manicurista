@@ -6,13 +6,16 @@ from fastapi.templating import Jinja2Templates
 from uuid import UUID
 from dotenv import load_dotenv
 from supabase import create_client, Client
-
+import supabase
 load_dotenv()
 
+# Variables de entorno necesarias
 SUPABASE_URL = os.environ.get("SUPABASE_URL")
-SUPABASE_API_TOKEN = os.environ.get("SUPABASE_API_TOKEN")
+SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
+SUPABASE_API_TOKEN = os.environ.get("SUPABASE_API_TOKEN")  # Para uso interno de tu app (API Key personalizada)
 
-supabase: Client = create_client(SUPABASE_URL, SUPABASE_API_TOKEN)
+# Crear cliente de Supabase
+supabase_client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
 app = FastAPI()
 
