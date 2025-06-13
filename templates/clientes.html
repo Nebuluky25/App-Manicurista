@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Clientes{% endblock %}
+
+{% block content %}
+  <h1>Clientes</h1>
+
+  <div style="margin: 20px 0;">
+    <button onclick="window.location='/clientes/nuevo'" style="padding: 8px 12px; font-size: 16px;">➕ Agregar Cliente</button>
+  </div>
+
+  {% if clientes %}
+  <table border="1" cellpadding="8" cellspacing="0" style="width: 100%; border-collapse: collapse;">
+    <thead style="background-color: #f2f2f2;">
+      <tr>
+        <th>Nombre</th>
+        <th>Apellidos</th>
+        <th>Teléfono</th>
+        <th>Email</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in clientes %}
+      <tr>
+        <td>{{ c.nombre }}</td>
+        <td>{{ c.apellidos }}</td>
+        <td>{{ c.telefono }}</td>
+        <td>{{ c.correo_electronico }}</td>
+        <td>
+          <a href="/clientes/editar/{{ c.id }}" style="margin-right: 8px;">✏️ Editar</a>
+          <form action="/clientes/eliminar/{{ c.id }}" method="post" style="display:inline;">
+            <button type="submit" onclick="return confirm('¿Seguro que deseas eliminar este cliente?')" style="background: none; border: none; color: red; cursor: pointer;">🗑️ Eliminar</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p>No hay clientes registrados.</p>
+  {% endif %}
+
+{% endblock %}
