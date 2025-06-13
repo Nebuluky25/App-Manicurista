@@ -5,15 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{% block title %}Mi App{% endblock %} - desde herokuapp.com</title>
 
-
-  <!-- Favicon tradicional -->
-  <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon" />
-
-  <!-- Icono iPhone -->
-  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}" />
-
-  <!-- CSS -->
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
+<img src="{{ url_for('static', filename='img/logo.png') }}">
   {% block extra_head %}{% endblock %}
 </head>
 <body>
