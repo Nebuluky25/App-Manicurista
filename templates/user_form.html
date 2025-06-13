@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}{{ "Editar Usuario" if user else "Nuevo Usuario" }}{% endblock %}
+
+{% block content %}
+  <h1>{{ "Editar Usuario" if user else "Nuevo Usuario" }}</h1>
+  
+  <form method="post" action="{% if user %}{{ url_for('editar_user', id=user.id) }}{% else %}{{ url_for('nuevo_user') }}{% endif %}">
+    <label for="username">Nombre de usuario:</label><br>
+    <input type="text" id="username" name="username" required value="{{ user.username if user else '' }}"><br><br>
+
+    <label for="email">Correo electrónico:</label><br>
+    <input type="email" id="email" name="email" required value="{{ user.email if user else '' }}"><br><br>
+
+    {% if not user %}
+    <label for="password">Contraseña:</label><br>
+    <input type="password" id="password" name="password" required><br><br>
+    {% else %}
+    <!-- Para edición podrías incluir un campo opcional para cambiar la contraseña -->
+    <label for="password">Cambiar contraseña (dejar vacío para mantener):</label><br>
+    <input type="password" id="password" name="password"><br><br>
+    {% endif %}
+
+    <button type="submit">{{ "Guardar cambios" if user else "Crear usuario" }}</button>
+  </form>
+
+  <p><a href="{{ url_for('users') }}">Volver a la lista de usuarios</a></p>
+{% endblock %}
