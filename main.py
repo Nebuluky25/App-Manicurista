@@ -31,7 +31,11 @@ async def verify_api_key(x_api_key: str = Header(...)):
 # ---------- INDEX ----------
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request})
+    try:
+        return templates.TemplateResponse("index.html", {"request": request})
+    except Exception as e:
+        return HTMLResponse(f"<h1>Error</h1><p>{e}</p>", status_code=500)
+
 
 # ---------- CLIENTES ----------
 @app.get("/clientes", response_class=HTMLResponse)
