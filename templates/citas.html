@@ -41,7 +41,10 @@
   <script>
     document.addEventListener('DOMContentLoaded', function() {
       fetch("{{ request.url_for('api_citas') }}", {
-        headers: { "x-api-key": "{{ environ.get('SUPABASE_API_TOKEN') or '' }}" }
+        headers: { "x-api-key": "{{ api_key }}" }
+
+   
+
       })
       .then(res => res.json())
       .then(events => initCalendar(events));

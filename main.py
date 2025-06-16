@@ -65,12 +65,8 @@ async def buscar_clientes(request: Request, nombre: str = '', apellidos: str = '
     
     response = query.order("nombre").execute()
     return templates.TemplateResponse("clientes.html", {"request": request, "clientes": response.data})
-@app.get("/clientes/buscar", response_class=HTMLResponse)
-async def buscar_clientes_form(request: Request):
-    return templates.TemplateResponse("buscar_clientes.html", {"request": request, "nombre": '', "apellidos": '', "telefono": '', "correo_electronico": ''})
-@app.post("/clientes/buscar", response_class=HTMLResponse)
-async def buscar_clientes_post(request: Request, nombre: str = Form(None), apellidos: str = Form(None), telefono: str = Form(None), correo_electronico: str = Form(None)):
-    return templates.TemplateResponse("buscar_clientes.html", {"request": request, "nombre": nombre, "apellidos": apellidos, "telefono": telefono, "correo_electronico": correo_electronico})
+
+
 @app.get("/clientes/nuevo", response_class=HTMLResponse)
 async def nuevo_cliente_form(request: Request):
     return templates.TemplateResponse("cliente_form.html", {"request": request, "cliente": None})
@@ -106,20 +102,19 @@ async def eliminar_cliente(id: UUID):
     return RedirectResponse(url="/clientes", status_code=status.HTTP_303_SEE_OTHER)
 
 # ---------- CITAS ----------
+import os
+
 @app.get("/citas", response_class=HTMLResponse)
-async def citas(request: Request):      
-    response = supabase_client.table("citas").select("id, fecha, hora, servicio, cliente_id").execute()
-    citas = []
-    for row in response.data:
-        cliente = supabase_client.table("clientes").select("nombre, apellidos").eq("id", row["cliente_id"]).single().execute()
-        citas.append({
-            "id": row["id"],
-            "fecha": row["fecha"],
-            "hora": row["hora"],
-            "servicio": row["servicio"] or "Sin servicio",
-            "cliente": f"{cliente.data['nombre']} {cliente.data['apellidos']}" if cliente.data else "Desconocido"
-        })
-    return templates.TemplateResponse("citas.html", {"request": request, "citas": citas})
+async def citas(request: Request):
+    # ... obtienes clientes o lo que necesites
+    clientes = supabase_client.table("clientes").select("id, nombre, apellidos").execute()
+    api_key = os.environ.get("SUPABASE_API_TOKEN", "")
+    return templates.TemplateResponse("citas.html", {
+        "request": request,
+        "clientes": clientes.data,
+        "api_key": api_key,
+    })
+
 
 @app.get("/citas/nueva", response_class=HTMLResponse)
 async def nueva_cita_form(request: Request, fecha: str = '', hora: str = ''):

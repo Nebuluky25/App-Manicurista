@@ -7,6 +7,170 @@
 
   <link rel="stylesheet" href="{{ request.url_for('static', path='css/style.css') }}">
   {% block extra_head %}{% endblock %}
+
+  <style>
+    html, body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+    }
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background: linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
+        margin: 0;
+        min-height: 100vh;
+        box-sizing: border-box;
+    }
+    .marco {
+        border: 20px solid #a259c6;
+        min-height: 100vh;
+        box-sizing: border-box;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+    }
+    header { padding: 20px; }
+    #logo { width: 23%; }
+    nav { margin-top: 20px; }
+    nav a {
+        margin: 0 15px; 
+        padding: 10px 20px; 
+        background-color: #a259c6; 
+        color: #fff;
+        text-decoration: none; 
+        border-radius: 5px; 
+        transition: background-color 0.3s;
+    }
+    nav a:hover { background-color: #f8e1f4; color: #a259c6; }
+    .content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+    footer {
+        background: #a259c6;
+        padding: 10px 0;
+        text-align: center;
+        box-sizing: border-box;
+        margin-top: auto;
+        color: #fff;
+    }
+    h1 {
+        margin-bottom: 20px;
+        color: #a259c6;
+    }
+    a.button {
+        display: inline-block;
+        margin: 10px;
+        padding: 15px 25px;
+        background-color: #fff;
+        color: #a259c6;
+        text-decoration: none;
+        font-weight: bold;
+        border-radius: 8px;
+        transition: background-color 0.3s, color 0.3s;
+    }
+    a.button:hover {
+        background-color: #a259c6;
+        color: #fff;
+    }
+  </style>
+  <style>
+  /* Aquí todo el CSS anterior */
+
+  /* Luego añades este */
+  body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f0f0;
+      padding: 20px;
+  }
+
+  .content {
+      margin-top: auto;
+      margin-bottom: 40px; /* Opcional: espacio desde el borde inferior */
+  }
+
+  h1, h2 {
+      color: #333;
+  }
+
+  ul {
+      list-style-type: none;
+      padding: 0;
+  }
+
+  li {
+      background: #fff;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 4px;
+  }
+
+  /* Estilo para el logo */
+  .logo {
+      width: 100px;
+      height: auto;
+      display: block;
+      margin: 0 auto; /* centrar si quieres */
+  }
+
+  #calendar {
+      width: 400%;
+      max-width: 600px;
+      width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+      margin: 0 auto;
+      background: linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
+  }
+  .fc {
+    background-color: #f8e1f4;
+    border: 1px solid #c466bc;
+    border-radius: 10px;
+    padding: 10px;
+    color: #e597e5;
+    font-family: Arial, sans-serif;
+  }
+
+  .fc-toolbar-title {
+    color: #a259c6;
+    font-size: 0.5rem;
+  }
+
+  .fc-button {
+    background-color: #a259c6 !important;
+    border: none !important;
+    color: #f8e1f4 !important;
+    border-radius: 2px !important;
+    transition: background-color 0.3s;
+  }
+
+  .fc-button:hover {
+    background-color: #c466bc !important;
+  }
+
+  .fc-daygrid-event {
+    background-color: #a259c6 !important;
+    color: #f8e1f4 !important;
+    border: none !important;
+    border-radius: 5px;
+    padding: 2px 5px;
+    font-size: 0.9rem;
+  }
+
+  .fc-day-today {
+    background-color: #f8e1f4 !important;
+  }
+</style>
+
 </head>
 <body>
   <div class="marco">
@@ -22,7 +186,7 @@
       {% block content %}{% endblock %}
     </main>
 
-    <footer>&copy;  Mi App</footer>
+    <footer>&copy; Mi App</footer>
   </div>
 
   <script src="{{ request.url_for('static', path='js/main.js') }}"></script>
