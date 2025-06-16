@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Detalle Cliente{% endblock %}
+
+{% block content %}
+  <h1>Detalle de {{ cliente.nombre }} {{ cliente.apellidos }}</h1>
+  <ul>
+    <li><strong>Teléfono:</strong> {{ cliente.telefono }}</li>
+    <li><strong>Email:</strong> {{ cliente.correo_electronico }}</li>
+  </ul>
+  <a class="button" href="{{ url_for('editar_cliente_form', id=cliente.id) }}">✏️ Editar</a>
+  <a class="button" href="{{ url_for('clientes') }}">↩️ Volver</a>
+{% endblock %}

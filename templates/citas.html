@@ -1,64 +1,82 @@
 {% extends 'base.html' %}
-
 {% block title %}Citas{% endblock %}
 
 {% block extra_head %}
-  <link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css' rel='stylesheet'/>
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet" />
 {% endblock %}
 
 {% block content %}
   <h1>Citas del Día</h1>
-  <div id='calendar'></div>
-   <!-- Modal de creación rápida -->
-  <div id="modal" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%); background:#fff; padding:20px; border:1px solid #ccc; box-shadow:0 0 10px rgba(0,0,0,0.3); z-index:1000;">
-    <h2>Nueva Cita</h2>
-    <form id="citaForm">
-      <label>Cliente ID:</label><br>
-      <input type="text" name="cliente_id" required><br><br>
+  <div id="calendar"></div>
 
-      <label>Servicio:</label><br>
-      <input type="text" name="servicio"><br><br>
+  <!-- Modal para nueva cita -->
+  <div id="modal" class="modal" style="display:none;">
+    <div class="modal-content">
+      <h2>Nueva Cita</h2>
+      <form id="citaForm" method="post" action="{{ request.url_for('nueva_cita') }}">
+        <select name="cliente_id" required>
+          <option value="">Selecciona un cliente…</option>
+          {% for c in clientes %}
+            <option value="{{ c.id }}">{{ c.nombre }} {{ c.apellidos }}</option>
+          {% endfor %}
+        </select>
 
-      <label>Notas:</label><br>
-      <textarea name="notas"></textarea><br><br>
+        <input type="hidden" name="fecha" id="inputFecha">
+        <input type="hidden" name="hora" id="inputHora">
 
-      <input type="hidden" name="fecha">
-      <input type="hidden" name="hora">
+        <input type="text" name="servicio" placeholder="Servicio">
+        <textarea name="notas" placeholder="Notas"></textarea>
 
-      <button type="submit">Guardar</button>
-      <button type="button" onclick="closeModal()">Cancelar</button>
-    </form>
+        <div style="margin-top: 1em;">
+          <button type="submit" class="button">Guardar</button>
+          <button type="button" class="button" onclick="closeModal()">Cancelar</button>
+        </div>
+      </form>
+    </div>
   </div>
-
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.js"></script>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  var calendarEl = document.getElementById('calendar');
-  var calendar = new FullCalendar.Calendar(calendarEl, {
-    initialView: 'timeGridDay',
-    slotMinTime: '10:00:00',
-    slotMaxTime: '20:00:00',
-    businessHours: [
-      { daysOfWeek: [1,2,3,4,5,6], startTime: '10:00', endTime: '13:00' },
-      { daysOfWeek: [1,2,3,4,5,6], startTime: '16:00', endTime: '20:00' }
-    ],
-    hiddenDays: [0], // Sunday hidden
-    events: '{{ url_for("api_citas") }}',
-    selectable: true,
-    select: function(info) {
-      window.location = '{{ url_for("nueva_cita") }}'
-        + '?fecha=' + info.startStr
-        + '&hora=' + info.startStr.substr(11,5);
-    },
-    eventClick: function(info) {
-      // editar o cancelar
-      window.location = '{{ url_for("editar_cita", id="") }}'.slice(0,-1) + info.event.id;
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      fetch("{{ request.url_for('api_citas') }}", {
+        headers: { "x-api-key": "{{ environ.get('SUPABASE_API_TOKEN') or '' }}" }
+      })
+      .then(res => res.json())
+      .then(events => initCalendar(events));
+    });
+
+    function initCalendar(events) {
+      const calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
+        initialView: 'timeGridDay',
+        slotMinTime: '10:00:00',
+        slotMaxTime: '20:00:00',
+        businessHours: [
+          { daysOfWeek: [1,2,3,4,5,6], startTime: '10:00', endTime: '13:00' },
+          { daysOfWeek: [1,2,3,4,5,6], startTime: '16:00', endTime: '20:00' }
+        ],
+        hiddenDays: [0], // Oculta domingos
+        events,
+        selectable: true,
+        select(info) {
+          document.getElementById('inputFecha').value = info.startStr.slice(0,10);
+          document.getElementById('inputHora').value = info.startStr.slice(11,16);
+          openModal();
+        },
+        eventClick(info) {
+          window.location = "{{ request.url_for('editar_cita_form', id='ID_PLACEHOLDER') }}".replace('ID_PLACEHOLDER', info.event.id);
+        }
+      });
+      calendar.render();
     }
-  });
-  calendar.render();
-});
-</script>
+
+    function openModal() {
+      document.getElementById("modal").style.display = "block";
+    }
+
+    function closeModal() {
+      document.getElementById("modal").style.display = "none";
+    }
+  </script>
 {% endblock %}

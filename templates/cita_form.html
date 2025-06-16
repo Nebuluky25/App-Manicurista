@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}{{ cita and 'Editar' or 'Nueva' }} Cita{% endblock %}
+
+{% block content %}
+  <h1>{{ cita and 'Editar' or 'Nueva' }} Cita</h1>
+  <form method="post" action="{{ cita
+    and url_for('editar_cita', id=cita.id)
+    or url_for('nueva_cita') }}">
+    
+    <select name="cliente_id" required>
+      <option value="">Selecciona un cliente…</option>
+      {% for c in clientes %}
+        <option value="{{ c.id }}"
+          {% if cita and c.id == cita.cliente_id %}selected{% endif %}>
+          {{ c.nombre }} {{ c.apellidos }}
+        </option>
+      {% endfor %}
+    </select>
+
+    <input type="date" name="fecha" required value="{{ cita.fecha or fecha }}">
+    <input type="time" name="hora" required value="{{ cita.hora or hora }}">
+    <input type="text" name="servicio" value="{{ cita.servicio }}">
+    <textarea name="notas">{{ cita.notas }}</textarea>
+
+    <button type="submit" class="button">Guardar</button>
+    <a class="button" href="{{ url_for('citas') }}">Cancelar</a>
+    {% if cita %}
+      <form method="post" action="{{ url_for('cancelar_cita', id=cita.id) }}" style="display:inline;">
+        <button type="submit" class="button"
+          onclick="return confirm('¿Cancelar esta cita?')">🗑️ Cancelar Cita</button>
+      </form>
+    {% endif %}
+  </form>
+{% endblock %}

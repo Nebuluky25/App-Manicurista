@@ -1,32 +1,18 @@
-{% extends "base.html" %}
-
-{% block title %}{{ 'Editar Cliente' if cliente else 'Nuevo Cliente' }}{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Buscar Clientes{% endblock %}
 
 {% block content %}
-  <h1>{{ 'Editar Cliente' if cliente else 'Nuevo Cliente' }}</h1>
-
-  <form method="post" action="{{ '/clientes/editar/' + cliente.id if cliente else '/clientes/nuevo' }}">
-    <div style="margin-bottom: 10px;">
-      <label for="nombre">Nombre:</label><br>
-      <input type="text" id="nombre" name="nombre" value="{{ cliente.nombre if cliente else '' }}" required>
-    </div>
-
-    <div style="margin-bottom: 10px;">
-      <label for="apellidos">Apellidos:</label><br>
-      <input type="text" id="apellidos" name="apellidos" value="{{ cliente.apellidos if cliente else '' }}">
-    </div>
-
-    <div style="margin-bottom: 10px;">
-      <label for="telefono">Teléfono:</label><br>
-      <input type="text" id="telefono" name="telefono" value="{{ cliente.telefono if cliente else '' }}">
-    </div>
-
-    <div style="margin-bottom: 10px;">
-      <label for="correo_electronico">Correo electrónico:</label><br>
-      <input type="email" id="correo_electronico" name="correo_electronico" value="{{ cliente.correo_electronico if cliente else '' }}">
-    </div>
-
-    <button type="submit">{{ 'Actualizar' if cliente else 'Guardar' }}</button>
-    <a href="/clientes">Cancelar</a>
+  <h1>Buscar Clientes</h1>
+  <form method="post" action="{{ url_for('buscar_clientes_post') }}">
+    <input name="nombre" placeholder="Nombre" value="{{ nombre }}">
+    <input name="apellidos" placeholder="Apellidos" value="{{ apellidos }}">
+    <input name="telefono" placeholder="Teléfono" value="{{ telefono }}">
+    <input name="correo_electronico" placeholder="Email" value="{{ correo_electronico }}">
+    <button type="submit" class="button">Buscar</button>
+    <a class="button" href="{{ url_for('clientes') }}">Cancelar</a>
   </form>
+
+  {% if nombre or apellidos or telefono or correo_electronico %}
+    {% include 'clientes.html' %}
+  {% endif %}
 {% endblock %}
