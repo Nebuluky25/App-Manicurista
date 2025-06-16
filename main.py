@@ -36,6 +36,9 @@ async def index(request: Request):
     except Exception as e:
         return HTMLResponse(f"<h1>Error</h1><p>{e}</p>", status_code=500)
 
+@app.get("/servicios", response_class=HTMLResponse)
+async def servicios(request: Request):
+    return templates.TemplateResponse("servicios.html", {"request": request})
 
 # ---------- CLIENTES ----------
 @app.get("/clientes", response_class=HTMLResponse)

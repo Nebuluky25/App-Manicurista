@@ -5,9 +5,10 @@
 {% block content %}
   <h1>Bienvenido a Mi App</h1>
   <div class="menu inicio">
-    <a class="btn" href="{{ url_for('clientes') }}">Clientes</a>
-    <a class="btn" href="{{ url_for('citas') }}">Citas</a>
-    <a class="btn" href="{{ url_for('servicios') }}">Servicios</a>
-    <!-- Resto de accesos -->
+    <a class="btn" href="{{ request.url_for('clientes') }}">Clientes</a>
+    <a class="btn" href="{{ request.url_for('citas') }}">Citas</a>
+    
+    {# Comentado porque aún no tienes la ruta servicios #}
+    {# <a class="btn" href="{{ request.url_for('servicios') }}">Servicios</a> #}
   </div>
 {% endblock %}

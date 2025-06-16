@@ -6,34 +6,26 @@
   <title>{% block title %}Mi App{% endblock %} - desde herokuapp.com</title>
 
   <!-- Estilos -->
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ request.url_for('static', path='css/style.css') }}">
 
   <!-- Íconos -->
-  <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
-  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
-  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='img/favicon-32x32.png') }}">
-  <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='img/favicon-16x16.png') }}">
-  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
-  <link rel="mask-icon" href="{{ url_for('static', filename='img/safari-pinned-tab.svg') }}" color="#5bbad5">
+  <link rel="icon" href="{{ request.url_for('static', path='favicon.ico') }}">
+  <link rel="apple-touch-icon" href="{{ request.url_for('static', path='img/apple-touch-icon.png') }}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ request.url_for('static', path='img/favicon-32x32.png') }}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{{ request.url_for('static', path='img/favicon-16x16.png') }}">
+  <link rel="manifest" href="{{ request.url_for('static', path='manifest.json') }}">
+  <link rel="mask-icon" href="{{ request.url_for('static', path='img/safari-pinned-tab.svg') }}" color="#5bbad5">
 
-  <!-- Logo opcional visible (solo si lo quieres mostrar en el header, por ejemplo) -->
-  <!-- <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo de la App"> -->
-
-  <!-- Metadata -->
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="Aplicación de gestión de citas y clientes para un negocio de servicios.">
 </head>
 <body>
   <header>
     <nav>
-      <a href="{{ url_for('index') }}">Inicio</a>
-      <a href="{{ url_for('clientes') }}">Clientes</a>
-      <a href="{{ url_for('citas') }}">Citas</a>
-      {# Comentado mientras no existan estas rutas para evitar errores #}
-      {# <a href="{{ url_for('historial_citas') }}">Historial Citas</a> #}
-      {# <a href="{{ url_for('historial_compras') }}">Historial Compras</a> #}
-      {# <a href="{{ url_for('servicios') }}">Servicios</a> #}
-      {# <a href="{{ url_for('users') }}">Usuarios</a> #}
+      <a href="{{ request.url_for('index') }}">Inicio</a>
+      <a href="{{ request.url_for('clientes') }}">Clientes</a>
+      <a href="{{ request.url_for('citas') }}">Citas</a>
+      {# Otras rutas no implementadas aún #}
     </nav>
   </header>
 
@@ -42,7 +34,7 @@
   </main>
 
   <!-- JS -->
-  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ request.url_for('static', path='js/main.js') }}"></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>
