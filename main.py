@@ -6,6 +6,7 @@ from fastapi.templating import Jinja2Templates
 from uuid import UUID
 from dotenv import load_dotenv
 from supabase import create_client, Client
+from fastapi.responses import JSONResponse
 import supabase
 load_dotenv()
 
@@ -41,18 +42,16 @@ async def servicios(request: Request):
     return templates.TemplateResponse("servicios.html", {"request": request})
 
 # ---------- CLIENTES ----------
-@app.get("/clientes", response_class=HTMLResponse)
-async def clientes(request: Request):           
-    response = supabase_client.table("clientes").select("*").order("nombre").execute()
-    return templates.TemplateResponse("clientes.html", {"request": request, "clientes": response.data})
-@app.get("/clientes/{id}", response_class=HTMLResponse)
-async def cliente_detalle(request: Request, id: UUID):
-    response = supabase_client.table("clientes").select("*").eq("id", str(id)).single().execute()
-    if not response.data:
-        return HTMLResponse("<h1>Cliente no encontrado</h1>", status_code=404)
-    return templates.TemplateResponse("cliente_detalle.html", {"request": request, "cliente": response.data})
-@app.get("/clientes/buscar", response_class=HTMLResponse)
-async def buscar_clientes(request: Request, nombre: str = '', apellidos: str = '', telefono: str = '', correo_electronico: str = ''):           
+
+@app.get("/clientes", response_class=HTMLResponse, name="clientes")
+async def clientes(
+    request: Request,
+    nombre: str = '',
+    apellidos: str = '',
+    telefono: str = '',
+    correo_electronico: str = ''
+):
+    # Construye la consulta base y aplica filtros si se pasan
     query = supabase_client.table("clientes").select("*")
     if nombre:
         query = query.ilike("nombre", f"%{nombre}%")
@@ -62,17 +61,40 @@ async def buscar_clientes(request: Request, nombre: str = '', apellidos: str = '
         query = query.ilike("telefono", f"%{telefono}%")
     if correo_electronico:
         query = query.ilike("correo_electronico", f"%{correo_electronico}%")
-    
+
+    # Ejecuta y renderiza
     response = query.order("nombre").execute()
-    return templates.TemplateResponse("clientes.html", {"request": request, "clientes": response.data})
+    return templates.TemplateResponse("clientes.html", {
+        "request": request,
+        "clientes": response.data or []
+    })
 
 
-@app.get("/clientes/nuevo", response_class=HTMLResponse)
+
+@app.get("/clientes/{id}", response_class=HTMLResponse, name="cliente_detalle")
+async def cliente_detalle(request: Request, id: UUID):
+    response = supabase_client.table("clientes").select("*").eq("id", str(id)).single().execute()
+    if not response.data:
+        return HTMLResponse("<h1>Cliente no encontrado</h1>", status_code=404)
+    return templates.TemplateResponse("cliente_detalle.html", {
+        "request": request,
+        "cliente": response.data
+    })
+
+@app.get("/clientes/nuevo", response_class=HTMLResponse, name="nuevo_cliente_form")
 async def nuevo_cliente_form(request: Request):
-    return templates.TemplateResponse("cliente_form.html", {"request": request, "cliente": None})
+    return templates.TemplateResponse("cliente_form.html", {
+        "request": request,
+        "cliente": None
+    })
 
-@app.post("/clientes/nuevo", dependencies=[Depends(verify_api_key)])
-async def nuevo_cliente(nombre: str = Form(...), apellidos: str = Form(...), telefono: str = Form(...), correo_electronico: str = Form(...)):
+@app.post("/clientes/nuevo", dependencies=[Depends(verify_api_key)], name="nuevo_cliente")
+async def nuevo_cliente(
+    nombre: str = Form(...),
+    apellidos: str = Form(...),
+    telefono: str = Form(...),
+    correo_electronico: str = Form(...)
+):
     supabase_client.table("clientes").insert({
         "nombre": nombre,
         "apellidos": apellidos,
@@ -81,13 +103,24 @@ async def nuevo_cliente(nombre: str = Form(...), apellidos: str = Form(...), tel
     }).execute()
     return RedirectResponse(url="/clientes", status_code=status.HTTP_303_SEE_OTHER)
 
-@app.get("/clientes/editar/{id}", response_class=HTMLResponse)
+@app.get("/clientes/editar/{id}", response_class=HTMLResponse, name="editar_cliente_form")
 async def editar_cliente_form(request: Request, id: UUID):
     response = supabase_client.table("clientes").select("*").eq("id", str(id)).single().execute()
-    return templates.TemplateResponse("cliente_form.html", {"request": request, "cliente": response.data})
+    if not response.data:
+        return HTMLResponse("<h1>Cliente no encontrado</h1>", status_code=404)
+    return templates.TemplateResponse("cliente_form.html", {
+        "request": request,
+        "cliente": response.data
+    })
 
-@app.post("/clientes/editar/{id}", dependencies=[Depends(verify_api_key)])
-async def editar_cliente(id: UUID, nombre: str = Form(...), apellidos: str = Form(...), telefono: str = Form(...), correo_electronico: str = Form(...)):
+@app.post("/clientes/editar/{id}", dependencies=[Depends(verify_api_key)], name="editar_cliente")
+async def editar_cliente(
+    id: UUID,
+    nombre: str = Form(...),
+    apellidos: str = Form(...),
+    telefono: str = Form(...),
+    correo_electronico: str = Form(...)
+):
     supabase_client.table("clientes").update({
         "nombre": nombre,
         "apellidos": apellidos,
@@ -96,13 +129,13 @@ async def editar_cliente(id: UUID, nombre: str = Form(...), apellidos: str = For
     }).eq("id", str(id)).execute()
     return RedirectResponse(url="/clientes", status_code=status.HTTP_303_SEE_OTHER)
 
-@app.post("/clientes/eliminar/{id}", dependencies=[Depends(verify_api_key)])
+@app.post("/clientes/eliminar/{id}", dependencies=[Depends(verify_api_key)], name="eliminar_cliente")
 async def eliminar_cliente(id: UUID):
     supabase_client.table("clientes").delete().eq("id", str(id)).execute()
     return RedirectResponse(url="/clientes", status_code=status.HTTP_303_SEE_OTHER)
 
 # ---------- CITAS ----------
-import os
+
 
 @app.get("/citas", response_class=HTMLResponse)
 async def citas(request: Request):
@@ -111,8 +144,8 @@ async def citas(request: Request):
     api_key = os.environ.get("SUPABASE_API_TOKEN", "")
     return templates.TemplateResponse("citas.html", {
         "request": request,
-        "clientes": clientes.data,
-        "api_key": api_key,
+        "clientes": clientes.data or [],
+        "api_key": SUPABASE_API_TOKEN,
     })
 
 
@@ -157,14 +190,16 @@ async def cancelar_cita(id: UUID):
 @app.get("/api/citas", dependencies=[Depends(verify_api_key)])
 async def api_citas():
     response = supabase_client.table("citas").select("id, fecha, hora, servicio").execute()
+    
     eventos = []
-    for row in response.data:
-        eventos.append({
-            "id": row["id"],
-            "title": row["servicio"] or "Cita",
-            "start": f"{row['fecha']}T{row['hora']}"
-        })
-    return eventos
+    if response.data:
+        for row in response.data:
+            eventos.append({
+                "id": row["id"],
+                "title": row.get("servicio") or "Cita",
+                "start": f"{row['fecha']}T{row['hora']}"
+            })
+    return JSONResponse(content=eventos)
 
 if __name__ == "__main__":
     import uvicorn

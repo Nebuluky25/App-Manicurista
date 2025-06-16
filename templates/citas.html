@@ -1,85 +1,107 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
 {% block title %}Citas{% endblock %}
 
 {% block extra_head %}
-  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet" />
+<style>
+  /* Simple modal style */
+  #modal {
+    display:none;
+    position: fixed; top:0; left:0; width:100%; height:100%;
+    background: rgba(0,0,0,0.5);
+  }
+  #modal .modal-content {
+    background: white;
+    max-width: 400px;
+    margin: 5% auto;
+    padding: 1em;
+    border-radius: 5px;
+  }
+  .button {
+    padding: 6px 10px;
+    margin: 0 2px;
+    background: #2d89ef;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+  }
+</style>
 {% endblock %}
 
 {% block content %}
-  <h1>Citas del Día</h1>
-  <div id="calendar"></div>
+<h1>Citas</h1>
 
-  <!-- Modal para nueva cita -->
-  <div id="modal" class="modal" style="display:none;">
-    <div class="modal-content">
-      <h2>Nueva Cita</h2>
-      <form id="citaForm" method="post" action="{{ request.url_for('nueva_cita') }}">
-        <select name="cliente_id" required>
-          <option value="">Selecciona un cliente…</option>
-          {% for c in clientes %}
-            <option value="{{ c.id }}">{{ c.nombre }} {{ c.apellidos }}</option>
-          {% endfor %}
-        </select>
+<div id="calendar"></div>
 
-        <input type="hidden" name="fecha" id="inputFecha">
-        <input type="hidden" name="hora" id="inputHora">
+<!-- Modal para nueva cita -->
+<div id="modal">
+  <div class="modal-content">
+    <h2>Nueva Cita</h2>
+    <form id="form-cita" method="post" action="{{ request.url_for('nueva_cita') }}">
+      <label>Cliente</label><br>
+      <select name="cliente_id" required>
+        <option value="">Selecciona cliente</option>
+        {% for c in clientes %}
+          <option value="{{ c.id }}">{{ c.nombre }} {{ c.apellidos }}</option>
+        {% endfor %}
+      </select><br>
 
-        <input type="text" name="servicio" placeholder="Servicio">
-        <textarea name="notas" placeholder="Notas"></textarea>
+      <input type="hidden" name="fecha" id="inputFecha" required>
+      <input type="hidden" name="hora" id="inputHora" required>
 
-        <div style="margin-top: 1em;">
-          <button type="submit" class="button">Guardar</button>
-          <button type="button" class="button" onclick="closeModal()">Cancelar</button>
-        </div>
-      </form>
-    </div>
+      <label>Servicio</label><br>
+      <input type="text" name="servicio" required><br>
+
+      <label>Notas</label><br>
+      <textarea name="notas"></textarea><br>
+
+      <button type="submit" class="button">Guardar</button>
+      <button type="button" class="button" onclick="closeModal()">Cancelar</button>
+    </form>
   </div>
+</div>
 {% endblock %}
 
 {% block extra_js %}
-  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      fetch("{{ request.url_for('api_citas') }}", {
-        headers: { "x-api-key": "{{ api_key }}" }
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async function() {
+  const res = await fetch("{{ request.url_for('api_citas') }}", {
+    headers: { "x-api-key": "{{ api_key }}" }
+  });
+  const events = await res.json();
 
-   
-
-      })
-      .then(res => res.json())
-      .then(events => initCalendar(events));
-    });
-
-    function initCalendar(events) {
-      const calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
-        initialView: 'timeGridDay',
-        slotMinTime: '10:00:00',
-        slotMaxTime: '20:00:00',
-        businessHours: [
-          { daysOfWeek: [1,2,3,4,5,6], startTime: '10:00', endTime: '13:00' },
-          { daysOfWeek: [1,2,3,4,5,6], startTime: '16:00', endTime: '20:00' }
-        ],
-        hiddenDays: [0], // Oculta domingos
-        events,
-        selectable: true,
-        select(info) {
-          document.getElementById('inputFecha').value = info.startStr.slice(0,10);
-          document.getElementById('inputHora').value = info.startStr.slice(11,16);
-          openModal();
-        },
-        eventClick(info) {
-          window.location = "{{ request.url_for('editar_cita_form', id='ID_PLACEHOLDER') }}".replace('ID_PLACEHOLDER', info.event.id);
-        }
-      });
-      calendar.render();
+  const calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
+    initialView: 'timeGridDay',
+    slotMinTime: '10:00:00',
+    slotMaxTime: '20:00:00',
+    businessHours: [
+      { daysOfWeek: [1,2,3,4,5,6], startTime: '10:00', endTime: '13:00' },
+      { daysOfWeek: [1,2,3,4,5,6], startTime: '16:00', endTime: '20:00' }
+    ],
+    hiddenDays: [0],
+    events: events,
+    selectable: true,
+    select(info) {
+      document.getElementById('inputFecha').value = info.startStr.slice(0,10);
+      document.getElementById('inputHora').value = info.startStr.slice(11,16);
+      openModal();
+    },
+    eventClick(info) {
+      // Aquí podrías redirigir a editar cita
+      alert('Cita seleccionada: ' + info.event.title);
     }
+  });
+  calendar.render();
+});
 
-    function openModal() {
-      document.getElementById("modal").style.display = "block";
-    }
-
-    function closeModal() {
-      document.getElementById("modal").style.display = "none";
-    }
-  </script>
+function openModal() {
+  document.getElementById('modal').style.display = 'block';
+}
+function closeModal() {
+  document.getElementById('modal').style.display = 'none';
+}
+</script>
 {% endblock %}

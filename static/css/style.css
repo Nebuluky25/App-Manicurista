@@ -26,3 +26,93 @@ li {
     border-radius: 4px;
 }
 
+
+  /* Aquí todo el CSS anterior */
+
+  /* Luego añades este */
+  body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f0f0;
+      padding: 20px;
+  }
+
+  .content {
+      margin-top: auto;
+      margin-bottom: 40px; /* Opcional: espacio desde el borde inferior */
+  }
+
+  h1, h2 {
+      color: #333;
+  }
+
+  ul {
+      list-style-type: none;
+      padding: 0;
+  }
+
+  li {
+      background: #fff;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 4px;
+  }
+
+  /* Estilo para el logo */
+  .logo {
+      width: 100px;
+      height: auto;
+      display: block;
+      margin: 0 auto; /* centrar si quieres */
+  }
+
+  #calendar {
+      width: 400%;
+      max-width: 600px;
+      width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+      margin: 0 auto;
+      background: linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
+  }
+  .fc {
+    background-color: #f8e1f4;
+    border: 1px solid #c466bc;
+    border-radius: 10px;
+    padding: 10px;
+    color: #e597e5;
+    font-family: Arial, sans-serif;
+  }
+
+  .fc-toolbar-title {
+    color: #a259c6;
+    font-size: 0.5rem;
+  }
+
+  .fc-button {
+    background-color: #a259c6 !important;
+    border: none !important;
+    color: #f8e1f4 !important;
+    border-radius: 2px !important;
+    transition: background-color 0.3s;
+  }
+
+  .fc-button:hover {
+    background-color: #c466bc !important;
+  }
+
+  .fc-daygrid-event {
+    background-color: #a259c6 !important;
+    color: #f8e1f4 !important;
+    border: none !important;
+    border-radius: 5px;
+    padding: 2px 5px;
+    font-size: 0.9rem;
+  }
+
+  .fc-day-today {
+    background-color: #f8e1f4 !important;
+  }
+

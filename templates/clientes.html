@@ -1,37 +1,52 @@
-{% extends 'base.html' %}
-{% block title %}Gestión de Clientes{% endblock %}
+{% extends "base.html" %}
+{% block title %}Clientes{% endblock %}
 
 {% block content %}
-  <h1>Clientes</h1>
-  <a class="button" href="{{ request.url_for('nuevo_cliente_form') }}">➕ Agregar Cliente</a>
-  <a class="button" href="{{ request.url_for('buscar_clientes_form') }}">🔍 Buscar</a>
+<h1 class="text-2xl font-bold mb-4">Clientes</h1>
 
-  {% if clientes %}
-    <table>
-      <thead>
-        <tr>
-          <th>Nombre</th><th>Apellidos</th><th>Teléfono</th><th>Email</th><th>Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for c in clientes %}
-          <tr>
-            <td><a href="{{ url_for('cliente_detalle', id=c.id) }}">{{ c.nombre }}</a></td>
-            <td>{{ c.apellidos }}</td>
-            <td>{{ c.telefono }}</td>
-            <td>{{ c.correo_electronico }}</td>
-            <td>
-              <a class="button" href="{{ url_for('editar_cliente_form', id=c.id) }}">✏️ Editar</a>
-              <form action="{{ url_for('eliminar_cliente', id=c.id) }}" method="post" style="display:inline;">
-                <button type="submit" class="button" onclick="return confirm('¿Eliminar este cliente?')">🗑️ Eliminar</button>
-              </form>
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  {% else %}
-    <p>No hay clientes registrados.</p>
-  {% endif %}
+<a href="{{ request.url_for('nuevo_cliente_form') }}" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">➕ Nuevo Cliente</a>
+
+<form method="get" action="{{ request.url_for('clientes') }}" class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4"></form>
+  <input type="text" name="nombre" placeholder="Nombre" value="{{ request.query_params.get('nombre', '') | default('') }}" class="border p-2 rounded">
+  <input type="text" name="apellidos" placeholder="Apellidos" value="{{ request.query_params.get('apellidos', '') | default('') }}" class="border p-2 rounded">
+  <input type="text" name="telefono" placeholder="Teléfono" value="{{ request.query_params.get('telefono', '') | default('') }}" class="border p-2 rounded">
+  <input type="text" name="correo_electronico" placeholder="Email" value="{{ request.query_params.get('correo_electronico', '') | default('') }}" class="border p-2 rounded">
+  <button type="submit" class="col-span-1 md:col-span-4 bg-gray-700 text-white py-2 rounded hover:bg-gray-800">🔍 Buscar</button>
+</form>
+
+{% if clientes %}
+<table class="min-w-full border border-gray-300 mt-4 text-sm">
+  <thead class="bg-gray-100">
+    <tr>
+      <th class="border px-4 py-2 text-left">Nombre</th>
+      <th class="border px-4 py-2 text-left">Apellidos</th>
+      <th class="border px-4 py-2 text-left">Teléfono</th>
+      <th class="border px-4 py-2 text-left">Email</th>
+      <th class="border px-4 py-2 text-left">Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for c in clientes %}
+    <tr class="hover:bg-gray-50">
+      <td class="border px-4 py-2">
+        <a href="{{ request.url_for('cliente_detalle', id=c.id) }}" class="text-blue-600 hover:underline">{{ c.nombre }}</a>
+      </td>
+      <td class="border px-4 py-2">{{ c.apellidos }}</td>
+      <td class="border px-4 py-2">{{ c.telefono }}</td>
+      <td class="border px-4 py-2">{{ c.correo_electronico }}</td>
+      <td class="border px-4 py-2">
+        <div class="flex gap-2">
+          <a href="{{ request.url_for('editar_cliente_form', id=c.id) }}" class="bg-yellow-400 px-2 py-1 rounded text-white">✏️</a>
+          <form action="{{ request.url_for('eliminar_cliente', id=c.id) }}" method="post" onsubmit="return confirm('¿Eliminar cliente?');">
+            <button type="submit" class="bg-red-500 px-2 py-1 rounded text-white">🗑️</button>
+          </form>
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="mt-4 text-gray-500 italic">No hay clientes registrados.</p>
+{% endif %}
 {% endblock %}
-

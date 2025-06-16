@@ -1,34 +1,39 @@
-{% extends 'base.html' %}
-{% block title %}{{ cita and 'Editar' or 'Nueva' }} Cita{% endblock %}
+{% extends "base.html" %}
+{% block title %}{% if cita %}Editar Cita{% else %}Nueva Cita{% endif %}{% endblock %}
 
 {% block content %}
-  <h1>{{ cita and 'Editar' or 'Nueva' }} Cita</h1>
-  <form method="post" action="{{ cita
-    and url_for('editar_cita', id=cita.id)
-    or url_for('nueva_cita') }}">
-    
-    <select name="cliente_id" required>
-      <option value="">Selecciona un cliente…</option>
-      {% for c in clientes %}
-        <option value="{{ c.id }}"
-          {% if cita and c.id == cita.cliente_id %}selected{% endif %}>
-          {{ c.nombre }} {{ c.apellidos }}
-        </option>
-      {% endfor %}
-    </select>
+<h1>{% if cita %}Editar Cita{% else %}Nueva Cita{% endif %}</h1>
 
-    <input type="date" name="fecha" required value="{{ cita.fecha or fecha }}">
-    <input type="time" name="hora" required value="{{ cita.hora or hora }}">
-    <input type="text" name="servicio" value="{{ cita.servicio }}">
-    <textarea name="notas">{{ cita.notas }}</textarea>
+<form method="post" action="
+  {% if cita %}
+    {{ request.url_for('editar_cita', id=cita.id) }}
+  {% else %}
+    {{ request.url_for('nueva_cita') }}
+  {% endif %}
+">
+  <label>Cliente</label><br>
+  <select name="cliente_id" required>
+    <option value="">Selecciona cliente</option>
+    {% for c in clientes %}
+      <option value="{{ c.id }}" {% if cita and c.id == cita.cliente_id %}selected{% endif %}>
+        {{ c.nombre }} {{ c.apellidos }}
+      </option>
+    {% endfor %}
+  </select><br>
 
-    <button type="submit" class="button">Guardar</button>
-    <a class="button" href="{{ url_for('citas') }}">Cancelar</a>
-    {% if cita %}
-      <form method="post" action="{{ url_for('cancelar_cita', id=cita.id) }}" style="display:inline;">
-        <button type="submit" class="button"
-          onclick="return confirm('¿Cancelar esta cita?')">🗑️ Cancelar Cita</button>
-      </form>
-    {% endif %}
-  </form>
+  <label>Fecha</label><br>
+  <input type="date" name="fecha" required value="{{ cita.fecha if cita else '' }}"><br>
+
+  <label>Hora</label><br>
+  <input type="time" name="hora" required value="{{ cita.hora if cita else '' }}"><br>
+
+  <label>Servicio</label><br>
+  <input type="text" name="servicio" value="{{ cita.servicio if cita else '' }}"><br>
+
+  <label>Notas</label><br>
+  <textarea name="notas">{{ cita.notas if cita else '' }}</textarea><br>
+
+  <button type="submit" class="button">Guardar</button>
+  <a href="{{ request.url_for('citas') }}" class="button">Cancelar</a>
+</form>
 {% endblock %}
