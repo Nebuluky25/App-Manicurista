@@ -1,0 +1,21 @@
+{
+  "name": "Puro Love Beauty",
+  "short_name": "PuroLove",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#c466bc",
+  "theme_color": "#c466bc",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/static/img/logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/img/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
