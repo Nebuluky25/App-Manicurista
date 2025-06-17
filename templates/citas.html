@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-
 {% block title %}Citas{% endblock %}
 
 {% block content %}
@@ -7,15 +6,12 @@
 
 <div id="calendar"></div>
 
-<input type="hidden" id="inputFecha" name="fecha">
-<input type="hidden" id="inputHora" name="hora">
-
 <!-- Modal para nueva cita -->
 <div id="modal" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%);
     background:linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
-    padding:25px 30px; border-radius:12px; box-shadow:0 4px 15px rgba(196, 102, 188, 0.7);
-    z-index:1000; width:320px; font-family:'Segoe UI'; color:#4a235a;">
-  <form method="post" action="/citas/nueva" style="display:flex; flex-direction: column; gap: 12px;">
+    padding:25px 30px; border-radius:12px; box-shadow:0 4px 15px rgba(196,102,188,0.7);
+    z-index:1000; width:320px;">
+  <form method="post" action="/citas/nueva" style="display:flex; flex-direction:column; gap:12px;">
     <label>Cliente:
       <select name="cliente_id" required>
         {% for cliente in clientes %}
@@ -27,7 +23,7 @@
     <label>Hora:<input type="time" id="inputHoraForm" name="hora" required></label>
     <label>Servicio:<input type="text" name="servicio"></label>
     <label>Notas:<textarea name="notas" rows="3"></textarea></label>
-    <div style="display:flex; justify-content: space-between;">
+    <div style="display:flex; justify-content:space-between;">
       <button type="submit">Crear cita</button>
       <button type="button" onclick="closeModal()">Cancelar</button>
     </div>
@@ -38,8 +34,13 @@
 <div id="modal-editar" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%);
     background:linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
     padding:25px 30px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.2);
-    z-index:1000; width:320px; font-family:'Segoe UI'; color:#333;">
-  <form id="form-editar-cita" method="post" action="/citas/editar" style="display:flex; flex-direction: column; gap: 12px;">
+    z-index:1000; width:320px;">
+  <!--
+    Nota importante: para que el formulario POST a /citas/editar/{id} funcione, 
+    el atributo action debe incluir el ID en la URL.
+    Como el id cambia según el evento, lo setearemos dinámicamente con JS.
+  -->
+  <form id="form-editar-cita" method="post" style="display:flex; flex-direction:column; gap:12px;">
     <input type="hidden" id="edit-id" name="id">
     <label>Cliente:
       <select id="edit-cliente" name="cliente_id" required>
@@ -52,35 +53,35 @@
     <label>Hora:<input type="time" id="edit-hora" name="hora" required></label>
     <label>Servicio:<input type="text" id="edit-servicio" name="servicio"></label>
     <label>Notas:<textarea id="edit-notas" name="notas" rows="3"></textarea></label>
-    <div style="display:flex; justify-content: space-between;">
+    <div style="display:flex; justify-content:space-between;">
       <button type="submit">Guardar cambios</button>
       <button type="button" onclick="closeEditModal()">Cancelar</button>
     </div>
+  </form>
+  <form id="form-cancelar-cita" method="post" style="margin-top:8px;">
+    <!-- Para cancelar cita por POST -->
+    <button type="submit" style="background:#d9534f; color:#fff; border:none; padding:8px; border-radius:6px;">Cancelar cita</button>
   </form>
 </div>
 {% endblock %}
 
 {% block extra_js %}
-<!-- FullCalendar core (necesario) -->
+<!-- FullCalendar -->
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
-
-<!-- FullCalendar idiomas (opcional) -->
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/locales-all.global.min.js"></script>
 
 <script>
-document.addEventListener('DOMContentLoaded', async function () {
+document.addEventListener('DOMContentLoaded', async () => {
   try {
     const res = await fetch("{{ request.url_for('api_citas') }}", {
       headers: { "x-api-key": "{{ api_key }}" }
     });
-
-    if (!res.ok) throw new Error("Error al obtener citas");
-
+    if (!res.ok) throw new Error(`Error ${res.status}`);
     const events = await res.json();
 
     const calendarEl = document.getElementById('calendar');
     const calendar = new FullCalendar.Calendar(calendarEl, {
-      locale: 'es',  // ← idioma en español
+      locale: 'es',
       initialView: 'timeGridWeek',
       headerToolbar: {
         left: 'prev,next today',
@@ -93,45 +94,47 @@ document.addEventListener('DOMContentLoaded', async function () {
         { daysOfWeek: [1,2,3,4,5,6], startTime: '10:00', endTime: '13:00' },
         { daysOfWeek: [1,2,3,4,5,6], startTime: '16:00', endTime: '20:00' }
       ],
-      hiddenDays: [0],
-      events: events,
+      hiddenDays: [0],  // Domingo oculto
+      events,
       selectable: true,
       select(info) {
-        document.getElementById('inputFechaForm').value = info.startStr.slice(0, 10);
-        document.getElementById('inputHoraForm').value = info.startStr.slice(11, 16);
+        document.getElementById('inputFechaForm').value = info.startStr.slice(0,10);
+        document.getElementById('inputHoraForm').value = info.startStr.slice(11,16);
         openModal();
       },
       eventClick(info) {
-        const event = info.event;
-        const props = event.extendedProps || {};
-        document.getElementById('edit-id').value = event.id;
+        const ev = info.event;
+        const props = ev.extendedProps || {};
+
+        // Rellenar modal editar
+        document.getElementById('edit-id').value = ev.id;
         document.getElementById('edit-cliente').value = props.cliente_id || '';
-        document.getElementById('edit-fecha').value = event.startStr.slice(0, 10);
-        document.getElementById('edit-hora').value = event.startStr.slice(11, 16);
-        document.getElementById('edit-servicio').value = event.title || '';
+        document.getElementById('edit-fecha').value = ev.startStr.slice(0,10);
+        document.getElementById('edit-hora').value = ev.startStr.slice(11,16);
+        document.getElementById('edit-servicio').value = ev.title || '';
         document.getElementById('edit-notas').value = props.notas || '';
+
+        // Setear action del form editar con el id
+        document.getElementById('form-editar-cita').action = `/citas/editar/${ev.id}`;
+
+        // Setear action y método para cancelar cita
+        const formCancelar = document.getElementById('form-cancelar-cita');
+        formCancelar.action = `/citas/cancelar/${ev.id}`;
+        formCancelar.method = "post";
+
         openEditModal();
       }
     });
 
     calendar.render();
-
-  } catch (error) {
-    console.error("Error al inicializar calendario:", error);
+  } catch (e) {
+    console.error('Error inicializando calendario:', e);
   }
 });
 
-function openModal() {
-  document.getElementById('modal').style.display = 'block';
-}
-function closeModal() {
-  document.getElementById('modal').style.display = 'none';
-}
-function openEditModal() {
-  document.getElementById('modal-editar').style.display = 'block';
-}
-function closeEditModal() {
-  document.getElementById('modal-editar').style.display = 'none';
-}
+function openModal() { document.getElementById('modal').style.display = 'block'; }
+function closeModal(){ document.getElementById('modal').style.display = 'none'; }
+function openEditModal(){ document.getElementById('modal-editar').style.display = 'block'; }
+function closeEditModal(){ document.getElementById('modal-editar').style.display = 'none'; }
 </script>
 {% endblock %}

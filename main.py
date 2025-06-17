@@ -194,11 +194,12 @@ async def cancelar_cita(id: UUID):
 @app.get("/api/citas", dependencies=[Depends(verify_api_key)])
 async def api_citas():
     response = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas").execute()
-    
+
     eventos = []
     if response.data:
         for row in response.data:
             hora = row.get("hora") or "00:00:00"
+            # Asegurarse que la hora sea formato HH:MM:SS
             if len(hora) == 5:
                 hora += ":00"
             eventos.append({
@@ -211,8 +212,6 @@ async def api_citas():
                 }
             })
     return JSONResponse(content=eventos)
-
-
 
 
 if __name__ == "__main__":

@@ -4,16 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{% block title %}Puro Love Beauty{% endblock %}</title>
-
-  <!-- Icono para iPhone -->
   <link rel="apple-touch-icon" href="{{ request.url_for('static', path='img/apple-touch-icon.png') }}">
-
-  <!-- CSS principal -->
   <link rel="stylesheet" href="{{ request.url_for('static', path='css/style.css') }}">
 
-  {% block extra_head %}
+   {% block extra_head %}
   <!-- FullCalendar CSS -->
-  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet" />
   {% endblock %}
 
   <style>
@@ -118,7 +114,7 @@
 <body>
   <div class="marco">
     <header>
-      <img src="{{ request.url_for('static', path='img/logo.png') }}" alt="Logo Mi App" class="logo" />
+      <img src="{{ request.url_for('static', path='img/logo.png') }}" alt="Logo" class="logo" />
       <nav>
         <a href="{{ request.url_for('clientes') }}">Clientes</a>
         <a href="{{ request.url_for('citas') }}">Citas</a>
