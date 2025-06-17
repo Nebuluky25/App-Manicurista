@@ -83,10 +83,7 @@ async def cliente_detalle(request: Request, id: UUID):
 
 @app.get("/clientes/nuevo", response_class=HTMLResponse, name="nuevo_cliente_form")
 async def nuevo_cliente_form(request: Request):
-    return templates.TemplateResponse("cliente_form.html", {
-        "request": request,
-        "cliente": None
-    })
+    return templates.TemplateResponse("cliente_form.html", {"request": request, "cliente": None})
 
 @app.post("/clientes/nuevo", dependencies=[Depends(verify_api_key)], name="nuevo_cliente")
 async def nuevo_cliente(
