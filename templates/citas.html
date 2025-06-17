@@ -1,7 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Citas{% endblock %}
+
+{% block content %}
+<h1>Calendario de Citas</h1>
+
+<div id="calendar"></div>
+
+<!-- Inputs ocultos para la fecha y hora al crear cita -->
+<input type="hidden" id="inputFecha" name="fecha">
+<input type="hidden" id="inputHora" name="hora">
+
+<!-- Modal para nueva cita (simplificado, agrega tu formulario completo aquí) -->
+<div id="modal" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%);
+    background:#fff; padding:20px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,0.2); z-index:1000;">
+  <form method="post" action="/citas/nueva">
+    <label>Cliente:
+      <select name="cliente_id" required>
+        {% for cliente in clientes %}
+          <option value="{{ cliente.id }}">{{ cliente.nombre }} {{ cliente.apellidos }}</option>
+        {% endfor %}
+      </select>
+    </label><br>
+    <label>Fecha:
+      <input type="date" id="inputFechaForm" name="fecha" required>
+    </label><br>
+    <label>Hora:
+      <input type="time" id="inputHoraForm" name="hora" required>
+    </label><br>
+    <label>Servicio:
+      <input type="text" name="servicio">
+    </label><br>
+    <label>Notas:
+      <textarea name="notas"></textarea>
+    </label><br>
+    <button type="submit">Crear cita</button>
+    <button type="button" onclick="closeModal()">Cancelar</button>
+  </form>
+</div>
+
+<!-- Modal para editar cita -->
+<div id="modal-editar" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%);
+    background:#fff; padding:20px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,0.2); z-index:1000;">
+  <form id="form-editar-cita" method="post">
+    <input type="hidden" id="edit-id" name="id">
+    <label>Cliente:
+      <select id="edit-cliente" name="cliente_id" required>
+        {% for cliente in clientes %}
+          <option value="{{ cliente.id }}">{{ cliente.nombre }} {{ cliente.apellidos }}</option>
+        {% endfor %}
+      </select>
+    </label><br>
+    <label>Fecha:
+      <input type="date" id="edit-fecha" name="fecha" required>
+    </label><br>
+    <label>Hora:
+      <input type="time" id="edit-hora" name="hora" required>
+    </label><br>
+    <label>Servicio:
+      <input type="text" id="edit-servicio" name="servicio">
+    </label><br>
+    <label>Notas:
+      <textarea id="edit-notas" name="notas"></textarea>
+    </label><br>
+    <button type="submit">Guardar cambios</button>
+    <button type="button" onclick="closeEditModal()">Cancelar</button>
+  </form>
+</div>
+{% endblock %}
+
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.js"></script>
 <script>
-console.log("API key usada:", "{{ api_key }}");  
+console.log("API key usada:", "{{ api_key }}");
+
 document.addEventListener('DOMContentLoaded', async function() {
   try {
     const res = await fetch("{{ request.url_for('api_citas') }}", {
@@ -40,6 +112,9 @@ document.addEventListener('DOMContentLoaded', async function() {
       select(info) {
         document.getElementById('inputFecha').value = info.startStr.slice(0,10);
         document.getElementById('inputHora').value = info.startStr.slice(11,16);
+        // Set also in modal inputs
+        document.getElementById('inputFechaForm').value = info.startStr.slice(0,10);
+        document.getElementById('inputHoraForm').value = info.startStr.slice(11,16);
         openModal();
       },
       eventClick(info) {
