@@ -59,14 +59,14 @@ li {
 
   /* Estilo para el logo */
   .logo {
-      width: 100px;
+      width: 500px;
       height: auto;
       display: block;
       margin: 0 auto; /* centrar si quieres */
   }
 
   #calendar {
-      width: 400%;
+      width: 200%;
       max-width: 600px;
       width: 100%;
       margin-left: auto;

@@ -4,11 +4,10 @@ from fastapi import FastAPI, Request, Form, status, Depends, Header, HTTPExcepti
 from fastapi.responses import RedirectResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from uuid import UUID
 from dotenv import load_dotenv
-from supabase import create_client, Client
+from supabase import create_client
 from fastapi.responses import JSONResponse
-import supabase
+
 load_dotenv()
 
 # Variables de entorno necesarias
@@ -173,8 +172,10 @@ async def nueva_cita(
         "notas": notas,
         "servicio": servicio
     }).execute()
-    if result.status_code != 201 and result.status_code != 200:
-        return JSONResponse({"error": "Error al crear cita"}, status_code=500)
+
+    if getattr(result, "error", None):
+        return JSONResponse({"error": "Error al crear cita", "details": str(result.error)}, status_code=500)
+
     return JSONResponse({"message": "Cita creada"})
 
 @app.get("/citas/editar/{id}", response_class=HTMLResponse)
