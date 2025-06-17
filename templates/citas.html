@@ -93,45 +93,46 @@ document.addEventListener('DOMContentLoaded', async () => {
     const events = await res.json();
 
     const calendarEl = document.getElementById('calendar');
-    calendar = new FullCalendar.Calendar(calendarEl, {
-      locale: 'es',
-      initialView: 'timeGridWeek',
-      headerToolbar: {
-        left: 'prev,next today',
-        center: 'title',
-        right: 'timeGridWeek,timeGridDay'
-      },
-      slotMinTime: '10:00:00',
-      slotMaxTime: '20:00:00',
-      businessHours: [
-        { daysOfWeek: [1,2,3,4,5,6], startTime: '10:00', endTime: '13:00' },
-        { daysOfWeek: [1,2,3,4,5,6], startTime: '16:00', endTime: '20:00' }
-      ],
-      hiddenDays: [0],
-      events,
-      selectable: true,
-      selectLongPressDelay: 0,
-      eventLongPressDelay: 0,
-      longPressDelay: 0,
-      select(info) {
-        document.getElementById('inputFechaForm').value = info.startStr.slice(0,10);
-        document.getElementById('inputHoraForm').value = info.startStr.slice(11,16);
-        openModal();
-      },
-      eventClick(info) {
-        const ev = info.event;
-        const props = ev.extendedProps || {};
+   calendar = new FullCalendar.Calendar(calendarEl, {
+  locale: 'es',
+  initialView: 'timeGridWeek',
+  headerToolbar: {
+    left: 'prev,next today',
+    center: 'title',
+    right: 'timeGridWeek,timeGridDay'
+  },
+  slotMinTime: '10:00:00',
+  slotMaxTime: '20:00:01', // Mostrar hasta las 20:00
+  businessHours: [
+    { daysOfWeek: [1, 2, 3, 4, 5, 6], startTime: '10:00', endTime: '13:00' },
+    { daysOfWeek: [1, 2, 3, 4, 5, 6], startTime: '16:00', endTime: '20:00' }
+  ],
+  hiddenDays: [0],
+  events,
+  selectable: true,
+  selectLongPressDelay: 0,
+  eventLongPressDelay: 0,
+  longPressDelay: 0,
+  select(info) {
+    document.getElementById('inputFechaForm').value = info.startStr.slice(0,10);
+    document.getElementById('inputHoraForm').value = info.startStr.slice(11,16);
+    openModal();
+  },
+  eventClick(info) {
+    const ev = info.event;
+    const props = ev.extendedProps || {};
 
-        document.getElementById('edit-id').value = ev.id;
-        document.getElementById('edit-cliente').value = props.cliente_id || '';
-        document.getElementById('edit-fecha').value = ev.startStr.slice(0,10);
-        document.getElementById('edit-hora').value = ev.startStr.slice(11,16);
-        document.getElementById('edit-servicio').value = ev.title || '';
-        document.getElementById('edit-notas').value = props.notas || '';
+    document.getElementById('edit-id').value = ev.id;
+    document.getElementById('edit-cliente').value = props.cliente_id || '';
+    document.getElementById('edit-fecha').value = ev.startStr.slice(0,10);
+    document.getElementById('edit-hora').value = ev.startStr.slice(11,16);
+    document.getElementById('edit-servicio').value = ev.title || '';
+    document.getElementById('edit-notas').value = props.notas || '';
 
-        openEditModal();
-      }
-    });
+    openEditModal();
+  }
+});
+
 
     calendar.render();
 

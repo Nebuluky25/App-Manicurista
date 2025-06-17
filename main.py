@@ -206,8 +206,8 @@ async def editar_cita(
     cliente_id: UUID = Form(...),
     fecha: str = Form(...),
     hora: str = Form(...),
-    notas: str = Form(None),
-    servicio: str = Form(None)
+    notas: str = Form(...),
+    servicio: str = Form(...)
 ):
     result = supabase_client.table("citas").update({
         "cliente_id": str(cliente_id),
@@ -217,12 +217,13 @@ async def editar_cita(
         "servicio": servicio
     }).eq("id", str(id)).execute()
 
-    print(result)  # opcional para ver la respuesta
+    if result.error is not None:
+        return JSONResponse({"error": f"Error al editar cita: {result.error.message}"}, status_code=500)
 
-    if result.status != 200:
-        return JSONResponse({"error": "Error al editar cita"}, status_code=500)
-    
-    return JSONResponse({"message": "Cita editada"})
+    if not result.data:  # lista vacía = no se actualizó nada
+        return JSONResponse({"error": "Cita no encontrada o sin cambios"}, status_code=404)
+
+    return JSONResponse({"message": "Cita editada correctamente"})
 
 
 @app.get("/api/citas", dependencies=[Depends(verify_api_key)])
