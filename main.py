@@ -189,12 +189,15 @@ async def editar_cita_form(request: Request, id: UUID):
 async def cancelar_cita(id: UUID):
     result = supabase_client.table("citas").delete().eq("id", str(id)).execute()
 
-    # Usa result.status en lugar de status_code
-    if result.status != 200:
-        return JSONResponse({"error": "Error al cancelar cita"}, status_code=500)
-    
-    return JSONResponse({"message": "Cita cancelada"})
+    if result.error is not None:
+        # Hubo un error al eliminar
+        return JSONResponse({"error": f"Error al cancelar cita: {result.error.message}"}, status_code=500)
 
+    # Opcional: si no se borró ninguna fila, la cita no existía
+    if result.data == []:
+        return JSONResponse({"error": "Cita no encontrada"}, status_code=404)
+
+    return JSONResponse({"message": "Cita cancelada correctamente"})
 
 
 @app.post("/citas/editar/{id}", name="editar_cita")
