@@ -189,19 +189,7 @@ async def cancelar_cita(id: UUID):
     supabase_client.table("citas").delete().eq("id", str(id)).execute()
     return RedirectResponse(url="/citas", status_code=status.HTTP_303_SEE_OTHER)
 
-@app.get("/api/citas", dependencies=[Depends(verify_api_key)])
-async def api_citas():
-    response = supabase_client.table("citas").select("id, fecha, hora, servicio").execute()
-    
-    eventos = []
-    if response.data:
-        for row in response.data:
-            eventos.append({
-                "id": row["id"],
-                "title": row.get("servicio") or "Cita",
-                "start": f"{row['fecha']}T{row['hora']}"
-            })
-    return JSONResponse(content=eventos)
+
 
 @app.get("/api/citas", dependencies=[Depends(verify_api_key)])
 async def api_citas():

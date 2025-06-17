@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+
 {% block title %}{% if cita %}Editar Cita{% else %}Nueva Cita{% endif %}{% endblock %}
 
 {% block content %}
-<h1>{% if cita %}Editar Cita{% else %}Nueva Cita{% endif %}</h1>
+<h1 style="text-align:center; margin-bottom: 20px;">{% if cita %}Editar Cita{% else %}Nueva Cita{% endif %}</h1>
 
 <form method="post" action="
   {% if cita %}
@@ -10,30 +11,44 @@
   {% else %}
     {{ request.url_for('nueva_cita') }}
   {% endif %}
-">
-  <label>Cliente</label><br>
-  <select name="cliente_id" required>
+" style="max-width: 420px; margin: auto; background: linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
+   padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(196, 102, 188, 0.5);
+   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #4a235a;">
+
+  <label>Cliente:</label>
+  <select name="cliente_id" required style="width:100%; padding:8px; margin-bottom:12px; border-radius:6px; border:none;">
     <option value="">Selecciona cliente</option>
     {% for c in clientes %}
       <option value="{{ c.id }}" {% if cita and c.id == cita.cliente_id %}selected{% endif %}>
         {{ c.nombre }} {{ c.apellidos }}
       </option>
     {% endfor %}
-  </select><br>
+  </select>
 
-  <label>Fecha</label><br>
-  <input type="date" name="fecha" required value="{{ cita.fecha if cita else '' }}"><br>
+  <label>Fecha:</label>
+  <input type="date" name="fecha" required value="{{ cita.fecha if cita else '' }}"
+         style="width:100%; padding:8px; margin-bottom:12px; border-radius:6px; border:none;">
 
-  <label>Hora</label><br>
-  <input type="time" name="hora" required value="{{ cita.hora if cita else '' }}"><br>
+  <label>Hora:</label>
+  <input type="time" name="hora" required value="{{ cita.hora if cita else '' }}"
+         style="width:100%; padding:8px; margin-bottom:12px; border-radius:6px; border:none;">
 
-  <label>Servicio</label><br>
-  <input type="text" name="servicio" value="{{ cita.servicio if cita else '' }}"><br>
+  <label>Servicio:</label>
+  <input type="text" name="servicio" value="{{ cita.servicio if cita else '' }}"
+         style="width:100%; padding:8px; margin-bottom:12px; border-radius:6px; border:none;">
 
-  <label>Notas</label><br>
-  <textarea name="notas">{{ cita.notas if cita else '' }}</textarea><br>
+  <label>Notas:</label>
+  <textarea name="notas" rows="3" style="width:100%; padding:8px; margin-bottom:12px; border-radius:6px; border:none;">{{ cita.notas if cita else '' }}</textarea>
 
-  <button type="submit" class="button">Guardar</button>
-  <a href="{{ request.url_for('citas') }}" class="button">Cancelar</a>
+  <div style="display:flex; justify-content: space-between; margin-top: 10px;">
+    <button type="submit"
+            style="background:#7b3a8d; color:#fff; border:none; border-radius:6px; padding:10px 20px; cursor:pointer;">
+      Guardar
+    </button>
+    <a href="{{ request.url_for('citas') }}"
+       style="background:#c466bc; color:#fff; text-align:center; padding:10px 20px; border-radius:6px; text-decoration:none;">
+      Cancelar
+    </a>
+  </div>
 </form>
 {% endblock %}

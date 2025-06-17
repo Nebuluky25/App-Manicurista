@@ -7,16 +7,14 @@
 
 <div id="calendar"></div>
 
-<!-- Inputs ocultos para pasar fecha y hora al formulario nueva cita -->
 <input type="hidden" id="inputFecha" name="fecha">
 <input type="hidden" id="inputHora" name="hora">
 
 <!-- Modal para crear nueva cita -->
 <div id="modal" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%);
     background:linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
-    padding: 25px 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(196, 102, 188, 0.7);
-    z-index: 1000; width: 320px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    color: #4a235a;">
+    padding:25px 30px; border-radius:12px; box-shadow:0 4px 15px rgba(196, 102, 188, 0.7);
+    z-index:1000; width:320px; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color:#4a235a;">
 
   <form method="post" action="/citas/nueva" style="display:flex; flex-direction: column; gap: 12px;">
     <label>Cliente:
@@ -44,8 +42,8 @@
     </label>
 
     <div style="display:flex; justify-content: space-between; margin-top: 10px;">
-      <button type="submit" style="background:#7b3a8d; color:linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%); border:none; border-radius:6px; padding: 8px 16px; cursor:pointer;">Crear cita</button>
-      <button type="button" onclick="closeModal()" style="background:#c466bc; color:#fff; border:none; border-radius:6px; padding: 8px 16px; cursor:pointer;">Cancelar</button>
+      <button type="submit" style="background:#7b3a8d; color:#fff; border:none; border-radius:6px; padding:8px 16px; cursor:pointer;">Crear cita</button>
+      <button type="button" onclick="closeModal()" style="background:#c466bc; color:#fff; border:none; border-radius:6px; padding:8px 16px; cursor:pointer;">Cancelar</button>
     </div>
   </form>
 </div>
@@ -53,9 +51,9 @@
 <!-- Modal para editar cita -->
 <div id="modal-editar" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%);
     background:linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%); padding:25px 30px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.2);
-    z-index:1000; width:320px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #333;">
+    z-index:1000; width:320px; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color:#333;">
   
-  <form id="form-editar-cita" method="post" style="display:flex; flex-direction: column; gap: 12px;">
+  <form id="form-editar-cita" method="post" action="/citas/editar" style="display:flex; flex-direction: column; gap: 12px;">
     <input type="hidden" id="edit-id" name="id">
     
     <label>Cliente:
@@ -83,8 +81,8 @@
     </label>
 
     <div style="display:flex; justify-content: space-between; margin-top: 10px;">
-      <button type="submit" style="background:#7b3a8d; color:linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%); border:none; border-radius:6px; padding: 8px 16px; cursor:pointer;">Guardar cambios</button>
-      <button type="button" onclick="closeEditModal()" style="background:#c466bc; color:linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%); border:none; border-radius:6px; padding: 8px 16px; cursor:pointer;">Cancelar</button>
+      <button type="submit" style="background:#7b3a8d; color:#fff; border:none; border-radius:6px; padding:8px 16px; cursor:pointer;">Guardar cambios</button>
+      <button type="button" onclick="closeEditModal()" style="background:#c466bc; color:#fff; border:none; border-radius:6px; padding:8px 16px; cursor:pointer;">Cancelar</button>
     </div>
   </form>
 </div>
@@ -97,7 +95,6 @@ console.log("API key usada:", "{{ api_key }}");
 
 document.addEventListener('DOMContentLoaded', async function() {
   try {
-    // Carga las citas del backend con la API key
     const res = await fetch("{{ request.url_for('api_citas') }}", {
       headers: { "x-api-key": "{{ api_key }}" }
     });
@@ -110,10 +107,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     console.log('Eventos cargados:', events);
 
     const calendarEl = document.getElementById('calendar');
-    if (!calendarEl) {
-      console.error('No se encontró el elemento #calendar');
-      return;
-    }
+    if (!calendarEl) return;
 
     const calendar = new FullCalendar.Calendar(calendarEl, {
       initialView: 'timeGridWeek',
@@ -132,12 +126,10 @@ document.addEventListener('DOMContentLoaded', async function() {
       events: events,
       selectable: true,
 
-      // Cuando seleccionas un rango horario para nueva cita
       select(info) {
         const fecha = info.startStr.slice(0,10);
         const hora = info.startStr.slice(11,16);
 
-        // Setear inputs ocultos y formulario del modal nueva cita
         document.getElementById('inputFecha').value = fecha;
         document.getElementById('inputHora').value = hora;
 
@@ -147,7 +139,6 @@ document.addEventListener('DOMContentLoaded', async function() {
         openModal();
       },
 
-      // Cuando clicas en una cita existente para editar
       eventClick(info) {
         const event = info.event;
         const props = event.extendedProps || {};
@@ -170,7 +161,6 @@ document.addEventListener('DOMContentLoaded', async function() {
   }
 });
 
-// Abrir y cerrar modales
 function openModal() {
   document.getElementById('modal').style.display = 'block';
 }
