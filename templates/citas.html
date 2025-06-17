@@ -27,14 +27,21 @@
     cursor: pointer;
     text-decoration: none;
   }
+  #calendar {
+  max-width: 900px;
+  margin: 20px auto;
+  background: white;
+  border-radius: 10px;
+  padding: 10px;
+  height: 600px; /* importante para que se vea */
+}
+
 </style>
 {% endblock %}
 
 {% block content %}
 <h1>Citas</h1>
-
 <div id="calendar"></div>
-
 <!-- Modal para nueva cita -->
 <div id="modal">
   <div class="modal-content">
@@ -100,60 +107,82 @@
 
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.js"></script>
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', async function() {
-  const res = await fetch("{{ request.url_for('api_citas') }}", {
-    headers: { "x-api-key": "{{ api_key }}" }
-  });
-  const events = await res.json();
+  try {
+    const res = await fetch("{{ request.url_for('api_citas') }}", {
+      headers: { "x-api-key": "{{ api_key }}" }
+    });
 
-  const calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
-    initialView: 'timeGridWeek', // vista semanal
-    headerToolbar: {
-      left: 'prev,next today',
-      center: 'title',
-      right: 'timeGridWeek,timeGridDay'
-    },
-    slotMinTime: '10:00:00',
-    slotMaxTime: '20:00:00',
-    businessHours: [
-      { daysOfWeek: [1,2,3,4,5,6], startTime: '10:00', endTime: '13:00' },
-      { daysOfWeek: [1,2,3,4,5,6], startTime: '16:00', endTime: '20:00' }
-    ],
-    hiddenDays: [0], // Oculta domingo
-    events: events,
-    selectable: true,
-    select(info) {
-      document.getElementById('inputFecha').value = info.startStr.slice(0,10);
-      document.getElementById('inputHora').value = info.startStr.slice(11,16);
-      openModal();
-    },
-    eventClick(info) {
-  const event = info.event;
-      document.getElementById('edit-id').value = event.id;
-      document.getElementById('edit-cliente').value = event.extendedProps.cliente_id || '';
-      document.getElementById('edit-fecha').value = event.startStr.slice(0,10);
-      document.getElementById('edit-hora').value = event.startStr.slice(11,16);
-      document.getElementById('edit-servicio').value = event.title || '';
-      document.getElementById('edit-notas').value = event.extendedProps.notas || '';
-      
-      // Actualiza el action del formulario si usas rutas específicas para editar
-     document.getElementById('form-editar-cita').action = `/citas/editar/${event.id}`;
-
-
-      openEditModal();
+    if (!res.ok) {
+      throw new Error(`Error al obtener citas: ${res.status} ${res.statusText}`);
     }
-  });
 
-  calendar.render();
+    const events = await res.json();
+    console.log('Eventos cargados:', events);
+
+    const calendarEl = document.getElementById('calendar');
+    if (!calendarEl) {
+      console.error('No se encontró el elemento #calendar');
+      return;
+    }
+
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+      initialView: 'timeGridWeek', // vista semanal
+      headerToolbar: {
+        left: 'prev,next today',
+        center: 'title',
+        right: 'timeGridWeek,timeGridDay'
+      },
+      slotMinTime: '10:00:00',
+      slotMaxTime: '20:00:00',
+      businessHours: [
+        { daysOfWeek: [1,2,3,4,5,6], startTime: '10:00', endTime: '13:00' },
+        { daysOfWeek: [1,2,3,4,5,6], startTime: '16:00', endTime: '20:00' }
+      ],
+      hiddenDays: [0], // oculta domingo
+      events: events,
+      selectable: true,
+      select(info) {
+        document.getElementById('inputFecha').value = info.startStr.slice(0,10);
+        document.getElementById('inputHora').value = info.startStr.slice(11,16);
+        openModal();
+      },
+      eventClick(info) {
+        const event = info.event;
+        document.getElementById('edit-id').value = event.id;
+        document.getElementById('edit-cliente').value = event.extendedProps.cliente_id || '';
+        document.getElementById('edit-fecha').value = event.startStr.slice(0,10);
+        document.getElementById('edit-hora').value = event.startStr.slice(11,16);
+        document.getElementById('edit-servicio').value = event.title || '';
+        document.getElementById('edit-notas').value = event.extendedProps.notas || '';
+
+        document.getElementById('form-editar-cita').action = `/citas/editar/${event.id}`;
+
+        openEditModal();
+      }
+    });
+
+    calendar.render();
+
+  } catch (error) {
+    console.error('Error cargando el calendario:', error);
+  }
 });
-
 
 function openModal() {
   document.getElementById('modal').style.display = 'block';
 }
 function closeModal() {
   document.getElementById('modal').style.display = 'none';
+}
+function openEditModal() {
+  document.getElementById('modal-editar').style.display = 'block';
+}
+function closeEditModal() {
+  document.getElementById('modal-editar').style.display = 'none';
 }
 </script>
 {% endblock %}

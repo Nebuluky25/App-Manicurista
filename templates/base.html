@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{% block title %}Mi App{% endblock %}</title>
 
+  <!-- Icono para iPhone al guardar en pantalla principal -->
+  <link rel="apple-touch-icon" href="{{ request.url_for('static', path='img/apple-touch-icon.png') }}">
+
   <!-- CSS principal -->
   <link rel="stylesheet" href="{{ request.url_for('static', path='css/style.css') }}">
 
@@ -201,6 +204,7 @@
 <body>
   <div class="marco">
     <header>
+      <img src="{{ request.url_for('static', path='img/logo.png') }}" alt="Logo Mi App" class="logo" />
       <nav>
         <a href="{{ request.url_for('clientes') }}">Clientes</a>
         <a href="{{ request.url_for('citas') }}">Citas</a>
