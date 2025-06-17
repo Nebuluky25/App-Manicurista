@@ -62,6 +62,40 @@
     </form>
   </div>
 </div>
+<!-- Modal para editar cita -->
+<div id="modal-editar" style="display:none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5);">
+  <div class="modal-content">
+    <h2>Editar Cita</h2>
+    <form id="form-editar-cita" method="post" action="">
+      <input type="hidden" name="id" id="edit-id">
+
+      <label>Cliente</label><br>
+      <select name="cliente_id" id="edit-cliente" required>
+        <option value="">Selecciona cliente</option>
+        {% for c in clientes %}
+          <option value="{{ c.id }}">{{ c.nombre }} {{ c.apellidos }}</option>
+        {% endfor %}
+      </select><br>
+
+      <label>Fecha</label><br>
+      <input type="date" name="fecha" id="edit-fecha" required><br>
+
+      <label>Hora</label><br>
+      <input type="time" name="hora" id="edit-hora" required><br>
+
+      <label>Servicio</label><br>
+      <input type="text" name="servicio" id="edit-servicio" required><br>
+
+      <label>Notas</label><br>
+      <textarea name="notas" id="edit-notas"></textarea><br>
+
+      <button type="submit" class="button">Guardar cambios</button>
+      <button type="button" class="button" onclick="closeEditModal()">Cancelar</button>
+      <button type="button" class="button" style="background:#d9534f;" onclick="eliminarCita()">Eliminar</button>
+    </form>
+  </div>
+</div>
+
 {% endblock %}
 
 {% block extra_js %}
@@ -74,14 +108,19 @@ document.addEventListener('DOMContentLoaded', async function() {
   const events = await res.json();
 
   const calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
-    initialView: 'timeGridDay',
+    initialView: 'timeGridWeek', // vista semanal
+    headerToolbar: {
+      left: 'prev,next today',
+      center: 'title',
+      right: 'timeGridWeek,timeGridDay'
+    },
     slotMinTime: '10:00:00',
     slotMaxTime: '20:00:00',
     businessHours: [
       { daysOfWeek: [1,2,3,4,5,6], startTime: '10:00', endTime: '13:00' },
       { daysOfWeek: [1,2,3,4,5,6], startTime: '16:00', endTime: '20:00' }
     ],
-    hiddenDays: [0],
+    hiddenDays: [0], // Oculta domingo
     events: events,
     selectable: true,
     select(info) {
@@ -90,12 +129,24 @@ document.addEventListener('DOMContentLoaded', async function() {
       openModal();
     },
     eventClick(info) {
-      // Aquí podrías redirigir a editar cita
-      alert('Cita seleccionada: ' + info.event.title);
+  const event = info.event;
+      document.getElementById('edit-id').value = event.id;
+      document.getElementById('edit-cliente').value = event.extendedProps.cliente_id || '';
+      document.getElementById('edit-fecha').value = event.startStr.slice(0,10);
+      document.getElementById('edit-hora').value = event.startStr.slice(11,16);
+      document.getElementById('edit-servicio').value = event.title || '';
+      document.getElementById('edit-notas').value = event.extendedProps.notas || '';
+      
+      // Actualiza el action del formulario si usas rutas específicas para editar
+      document.getElementById('form-editar-cita').action = "{{ request.url_for('editar_cita') }}";
+
+      openEditModal();
     }
   });
+
   calendar.render();
 });
+
 
 function openModal() {
   document.getElementById('modal').style.display = 'block';
