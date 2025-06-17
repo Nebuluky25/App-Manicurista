@@ -13,11 +13,12 @@ load_dotenv()
 
 # Variables de entorno necesarias
 SUPABASE_URL = os.environ.get("SUPABASE_URL")
-SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
+SUPABASE_SERVICE_ROLE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")  # Llave secreta con todos los permisos
 SUPABASE_API_TOKEN = os.environ.get("SUPABASE_API_TOKEN")  # Para uso interno de tu app (API Key personalizada)
 
-# Crear cliente de Supabase
-supabase_client = create_client(SUPABASE_URL, SUPABASE_KEY)
+# Crear cliente de Supabase con permisos completos (backend)
+supabase_client = create_client(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+
 
 app = FastAPI()
 
