@@ -77,6 +77,37 @@ li {
       padding: 20px;
       box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
   }
+ /* Oculta 14:00–16:00 del calendario */
+  .fc-timegrid-slot-label[data-time="14:00:00"],
+  .fc-timegrid-slot-label[data-time="14:30:00"],
+  .fc-timegrid-slot-label[data-time="15:00:00"],
+  .fc-timegrid-slot-label[data-time="15:30:00"],
+  .fc-timegrid-slot[data-time="14:00:00"],
+  .fc-timegrid-slot[data-time="14:30:00"],
+  .fc-timegrid-slot[data-time="15:00:00"],
+  .fc-timegrid-slot[data-time="15:30:00"] {
+    display: none;
+  }
+
+  /* Agrega una línea divisoria justo después de las 13:30 */
+  .fc-timegrid-slot[data-time="13:30:00"] {
+    border-bottom: 2px dashed #a259c6;
+    position: relative;
+  }
+
+  /* Opcional: etiqueta “Pausa” */
+  .fc-timegrid-slot[data-time="13:30:00"]::after {
+    content: "Pausa 14:00–16:00";
+    position: absolute;
+    left: 5px;
+    top: 2px;
+    font-size: 0.7rem;
+    color: #a259c6;
+    background: #f8e1f4;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: bold;
+  } 
 .fc {
   background-color: #f8e1f4;
   border: 1px solid #c466bc;
