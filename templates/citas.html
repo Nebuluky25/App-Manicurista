@@ -138,7 +138,8 @@ document.addEventListener('DOMContentLoaded', async function() {
       document.getElementById('edit-notas').value = event.extendedProps.notas || '';
       
       // Actualiza el action del formulario si usas rutas específicas para editar
-      document.getElementById('form-editar-cita').action = "{{ request.url_for('editar_cita') }}";
+     document.getElementById('form-editar-cita').action = `/citas/editar/${event.id}`;
+
 
       openEditModal();
     }
