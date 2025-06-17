@@ -155,7 +155,13 @@ async def citas(request: Request):
 @app.get("/citas/nueva", response_class=HTMLResponse)
 async def nueva_cita_form(request: Request, fecha: str = '', hora: str = ''):
     response = supabase_client.table("clientes").select("id, nombre, apellidos").order("nombre").execute()
-    return templates.TemplateResponse("cita_form.html", {"request": request, "clientes": response.data, "fecha": fecha, "hora": hora})
+    return templates.TemplateResponse("cita_form.html", {
+        "request": request,
+        "clientes": response.data or [],
+        "fecha": fecha,
+        "hora": hora
+    })
+
 
 @app.post("/citas/nueva", name="nueva_cita")
 async def nueva_cita(
@@ -173,29 +179,30 @@ async def nueva_cita(
         "servicio": servicio
     }).execute()
 
-    if getattr(result, "error", None):
-        return JSONResponse({"error": "Error al crear cita", "details": str(result.error)}, status_code=500)
+    if not result.data:
+        return JSONResponse({"error": "Error al crear la cita"}, status_code=500)
 
     return JSONResponse({"message": "Cita creada"})
+
 
 @app.get("/citas/editar/{id}", response_class=HTMLResponse)
 async def editar_cita_form(request: Request, id: UUID):
     cita = supabase_client.table("citas").select("*").eq("id", str(id)).single().execute()
     clientes = supabase_client.table("clientes").select("id, nombre, apellidos").execute()
-    return templates.TemplateResponse("cita_form.html", {"request": request, "cita": cita.data, "clientes": clientes.data})
+    return templates.TemplateResponse("cita_form.html", {
+        "request": request,
+        "cita": cita.data,
+        "clientes": clientes.data or []
+    })
+
 
 
 @app.post("/citas/cancelar/{id}", name="cancelar_cita")
 async def cancelar_cita(id: UUID):
     result = supabase_client.table("citas").delete().eq("id", str(id)).execute()
 
-    if result.error is not None:
-        # Hubo un error al eliminar
-        return JSONResponse({"error": f"Error al cancelar cita: {result.error.message}"}, status_code=500)
-
-    # Opcional: si no se borró ninguna fila, la cita no existía
-    if result.data == []:
-        return JSONResponse({"error": "Cita no encontrada"}, status_code=404)
+    if not result.data:
+        return JSONResponse({"error": "Cita no encontrada o no se pudo cancelar"}, status_code=404)
 
     return JSONResponse({"message": "Cita cancelada correctamente"})
 

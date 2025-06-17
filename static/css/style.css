@@ -77,7 +77,60 @@ li {
       padding: 20px;
       box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
   }
- /* Oculta 14:00–16:00 del calendario */
+  /* Contenedor general del calendario */
+  .fc {
+    background-color: #f8e1f4;
+    border: 1px solid #c466bc;
+    border-radius: 10px;
+    padding: 10px;
+    color: #e597e5;
+    font-family: Arial, sans-serif;
+    font-size: 0.8rem;
+  }
+
+  /* Título de la cabecera (semana, día) */
+  .fc-toolbar-title {
+    color: #a259c6;
+    font-size: 1rem;
+    font-weight: bold;
+  }
+
+  /* Botones del header */
+  .fc-button {
+    background-color: #a259c6 !important;
+    border: none !important;
+    color: #f8e1f4 !important;
+    border-radius: 4px !important;
+    padding: 4px 8px;
+    font-size: 0.75rem;
+    transition: background-color 0.3s;
+  }
+
+  .fc-button:hover {
+    background-color: #c466bc !important;
+  }
+
+  .fc-button-group .fc-button {
+    margin-right: 2px;
+  }
+
+  /* Eventos en el calendario */
+  .fc-daygrid-event,
+  .fc-timegrid-event {
+    background-color: #a259c6 !important;
+    color: #f8e1f4 !important;
+    border: none !important;
+    border-radius: 5px;
+    padding: 2px 4px;
+    font-size: 0.75rem;
+  }
+
+  /* Día actual */
+  .fc-day-today {
+    background-color: #f8e1f4 !important;
+  }
+
+  /* Oculta los slots de 14:00 a 16:00 */
   .fc-timegrid-slot-label[data-time="14:00:00"],
   .fc-timegrid-slot-label[data-time="14:30:00"],
   .fc-timegrid-slot-label[data-time="15:00:00"],
@@ -86,16 +139,21 @@ li {
   .fc-timegrid-slot[data-time="14:30:00"],
   .fc-timegrid-slot[data-time="15:00:00"],
   .fc-timegrid-slot[data-time="15:30:00"] {
-    display: none;
+    display: none !important;
   }
 
-  /* Agrega una línea divisoria justo después de las 13:30 */
+  /* Oculta 20:00 si aparece como extra */
+  .fc-timegrid-slot[data-time="20:00:00"],
+  .fc-timegrid-slot-label[data-time="20:00:00"] {
+    display: none !important;
+  }
+
+  /* Línea divisoria y etiqueta para "Pausa" (después de 13:30) */
   .fc-timegrid-slot[data-time="13:30:00"] {
     border-bottom: 2px dashed #a259c6;
     position: relative;
   }
 
-  /* Opcional: etiqueta “Pausa” */
   .fc-timegrid-slot[data-time="13:30:00"]::after {
     content: "Pausa 14:00–16:00";
     position: absolute;
@@ -107,58 +165,9 @@ li {
     padding: 2px 6px;
     border-radius: 4px;
     font-weight: bold;
-  } 
-.fc {
-  background-color: #f8e1f4;
-  border: 1px solid #c466bc;
-  border-radius: 10px;
-  padding: 10px;
-  color: #e597e5;
-  font-family: Arial, sans-serif;
-}
+  }
 
-.fc-toolbar-title {
-  color: #a259c6;
-  font-size: 0.5rem;
-}
-
-.fc-button {
-  background-color: #a259c6 !important;
-  border: none !important;
-  color: #f8e1f4 !important;
-  border-radius: 2px !important;
-  transition: background-color 0.3s;
-
-  padding: 4px 8px !important;   /* Menos padding para botón más pequeño */
-  font-size: 0.7rem !important;  /* Texto más pequeño */
-  height: 28px !important;       /* Altura reducida */
-  min-width: 50px !important;    /* Ancho mínimo */
-}
-
-.fc-button:hover {
-  background-color: #c466bc !important;
-}
-
-/* Botones today, week y day más pequeños */
-.fc-toolbar button.fc-today-button,
-.fc-toolbar button.fc-dayGridWeek-button,
-.fc-toolbar button.fc-dayGridDay-button {
-  padding: 3px 6px !important;
-  font-size: 0.65rem !important;
-  height: 24px !important;
-  min-width: 40px !important;
-}
-
-.fc-daygrid-event {
-  background-color: #a259c6 !important;
-  color: #f8e1f4 !important;
-  border: none !important;
-  border-radius: 5px;
-  padding: 2px 5px;
-  font-size: 0.9rem;
-}
-
-.fc-day-today {
-  background-color: #f8e1f4 !important;
-}
-
+  /* Uniformiza la altura de todas las franjas horarias */
+  .fc-timegrid-slot {
+    height: 30px !important;
+  }
