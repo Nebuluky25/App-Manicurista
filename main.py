@@ -204,7 +204,6 @@ async def api_citas():
             })
     return JSONResponse(content=eventos)
 
-
 @app.get("/api/citas", dependencies=[Depends(verify_api_key)])
 async def api_citas():
     response = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas").execute()
@@ -212,9 +211,8 @@ async def api_citas():
     eventos = []
     if response.data:
         for row in response.data:
-            # Asegurarse que hora tenga formato HH:mm:ss o ajustar
             hora = row.get("hora") or "00:00:00"
-            if len(hora) == 5:  # si es HH:mm, añade :00
+            if len(hora) == 5:
                 hora += ":00"
             eventos.append({
                 "id": row["id"],
@@ -226,6 +224,9 @@ async def api_citas():
                 }
             })
     return JSONResponse(content=eventos)
+
+
+
 
 if __name__ == "__main__":
     import uvicorn
