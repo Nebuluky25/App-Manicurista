@@ -77,42 +77,57 @@ li {
       padding: 20px;
       box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
   }
-  .fc {
-    background-color: #f8e1f4;
-    border: 1px solid #c466bc;
-    border-radius: 10px;
-    padding: 10px;
-    color: #e597e5;
-    font-family: Arial, sans-serif;
-  }
+.fc {
+  background-color: #f8e1f4;
+  border: 1px solid #c466bc;
+  border-radius: 10px;
+  padding: 10px;
+  color: #e597e5;
+  font-family: Arial, sans-serif;
+}
 
-  .fc-toolbar-title {
-    color: #a259c6;
-    font-size: 0.5rem;
-  }
+.fc-toolbar-title {
+  color: #a259c6;
+  font-size: 0.5rem;
+}
 
-  .fc-button {
-    background-color: #a259c6 !important;
-    border: none !important;
-    color: #f8e1f4 !important;
-    border-radius: 2px !important;
-    transition: background-color 0.3s;
-  }
+.fc-button {
+  background-color: #a259c6 !important;
+  border: none !important;
+  color: #f8e1f4 !important;
+  border-radius: 2px !important;
+  transition: background-color 0.3s;
 
-  .fc-button:hover {
-    background-color: #c466bc !important;
-  }
+  padding: 4px 8px !important;   /* Menos padding para botón más pequeño */
+  font-size: 0.7rem !important;  /* Texto más pequeño */
+  height: 28px !important;       /* Altura reducida */
+  min-width: 50px !important;    /* Ancho mínimo */
+}
 
-  .fc-daygrid-event {
-    background-color: #a259c6 !important;
-    color: #f8e1f4 !important;
-    border: none !important;
-    border-radius: 5px;
-    padding: 2px 5px;
-    font-size: 0.9rem;
-  }
+.fc-button:hover {
+  background-color: #c466bc !important;
+}
 
-  .fc-day-today {
-    background-color: #f8e1f4 !important;
-  }
+/* Botones today, week y day más pequeños */
+.fc-toolbar button.fc-today-button,
+.fc-toolbar button.fc-dayGridWeek-button,
+.fc-toolbar button.fc-dayGridDay-button {
+  padding: 3px 6px !important;
+  font-size: 0.65rem !important;
+  height: 24px !important;
+  min-width: 40px !important;
+}
+
+.fc-daygrid-event {
+  background-color: #a259c6 !important;
+  color: #f8e1f4 !important;
+  border: none !important;
+  border-radius: 5px;
+  padding: 2px 5px;
+  font-size: 0.9rem;
+}
+
+.fc-day-today {
+  background-color: #f8e1f4 !important;
+}
 
