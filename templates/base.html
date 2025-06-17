@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{% block title %}Mi App{% endblock %}</title>
 
+  <!-- CSS principal -->
   <link rel="stylesheet" href="{{ request.url_for('static', path='css/style.css') }}">
+
   {% block extra_head %}{% endblock %}
 
   <style>
@@ -200,7 +202,6 @@
   <div class="marco">
     <header>
       <nav>
-        <a href="{{ request.url_for('index') }}">Inicio</a>
         <a href="{{ request.url_for('clientes') }}">Clientes</a>
         <a href="{{ request.url_for('citas') }}">Citas</a>
       </nav>

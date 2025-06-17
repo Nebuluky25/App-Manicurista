@@ -33,7 +33,7 @@ async def verify_api_key(x_api_key: str = Header(...)):
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
     try:
-        return templates.TemplateResponse("index.html", {"request": request})
+        return templates.TemplateResponse("base.html", {"request": request})
     except Exception as e:
         return HTMLResponse(f"<h1>Error</h1><p>{e}</p>", status_code=500)
 
