@@ -102,7 +102,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     right: 'timeGridWeek,timeGridDay'
   },
   slotMinTime: '10:00:00',
-  slotMaxTime: '20:00:01', // Mostrar hasta las 20:00
+slotMaxTime: '21:00:00', // <- permite que las 20:00 aparezcan visibles
+slotDuration: '00:15:00', // <- controla los intervalos visibles entre horas (más granular)
+
   businessHours: [
     { daysOfWeek: [1, 2, 3, 4, 5, 6], startTime: '10:00', endTime: '13:00' },
     { daysOfWeek: [1, 2, 3, 4, 5, 6], startTime: '16:00', endTime: '20:00' }

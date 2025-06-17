@@ -65,18 +65,13 @@ li {
       margin: 0 auto; /* centrar si quieres */
   }
 
-  #calendar {
-      width: 200%;
-      max-width: 600px;
-      width: 100%;
-      margin-left: auto;
-      margin-right: auto;
-      margin: 0 auto;
-      background: linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
-      border-radius: 10px;
-      padding: 20px;
-      box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
-  }
+#calendar {
+  width: 100%;
+  max-width: 900px;
+  margin: 20px auto;
+  box-sizing: border-box;
+  overflow-x: auto;
+}
   /* Contenedor general del calendario */
   .fc {
     background-color: #f8e1f4;
@@ -171,3 +166,16 @@ li {
   .fc-timegrid-slot {
     height: 30px !important;
   }
+  @media (max-width: 480px) {
+  .fc-toolbar-title {
+    font-size: 1rem;
+  }
+
+  .fc-timegrid-slot-label, .fc-timegrid-slot {
+    font-size: 0.75rem;
+  }
+
+  .fc .fc-col-header-cell {
+    font-size: 0.8rem;
+  }
+}
