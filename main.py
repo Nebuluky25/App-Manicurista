@@ -209,9 +209,14 @@ async def editar_cita(
         "notas": notas,
         "servicio": servicio
     }).eq("id", str(id)).execute()
-    if result.status_code != 200:
+
+    print(result)  # opcional para ver la respuesta
+
+    if result.status != 200:
         return JSONResponse({"error": "Error al editar cita"}, status_code=500)
+    
     return JSONResponse({"message": "Cita editada"})
+
 
 @app.get("/api/citas", dependencies=[Depends(verify_api_key)])
 async def api_citas():
