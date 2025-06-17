@@ -71,20 +71,12 @@ async def clientes(
 
 
 
-@app.get("/clientes/{id}", response_class=HTMLResponse, name="cliente_detalle")
-async def cliente_detalle(request: Request, id: UUID):
-    response = supabase_client.table("clientes").select("*").eq("id", str(id)).single().execute()
-    if not response.data:
-        return HTMLResponse("<h1>Cliente no encontrado</h1>", status_code=404)
-    return templates.TemplateResponse("cliente_detalle.html", {
-        "request": request,
-        "cliente": response.data
-    })
-
+# Mostrar formulario para nuevo cliente (sin UUID)
 @app.get("/clientes/nuevo", response_class=HTMLResponse, name="nuevo_cliente_form")
 async def nuevo_cliente_form(request: Request):
     return templates.TemplateResponse("cliente_form.html", {"request": request, "cliente": None})
 
+# Procesar formulario para crear nuevo cliente
 @app.post("/clientes/nuevo", dependencies=[Depends(verify_api_key)], name="nuevo_cliente")
 async def nuevo_cliente(
     nombre: str = Form(...),
@@ -100,6 +92,7 @@ async def nuevo_cliente(
     }).execute()
     return RedirectResponse(url="/clientes", status_code=status.HTTP_303_SEE_OTHER)
 
+# Mostrar formulario para editar cliente (con UUID)
 @app.get("/clientes/editar/{id}", response_class=HTMLResponse, name="editar_cliente_form")
 async def editar_cliente_form(request: Request, id: UUID):
     response = supabase_client.table("clientes").select("*").eq("id", str(id)).single().execute()
@@ -110,6 +103,7 @@ async def editar_cliente_form(request: Request, id: UUID):
         "cliente": response.data
     })
 
+# Procesar edición de cliente
 @app.post("/clientes/editar/{id}", dependencies=[Depends(verify_api_key)], name="editar_cliente")
 async def editar_cliente(
     id: UUID,
@@ -126,10 +120,22 @@ async def editar_cliente(
     }).eq("id", str(id)).execute()
     return RedirectResponse(url="/clientes", status_code=status.HTTP_303_SEE_OTHER)
 
+# Eliminar cliente
 @app.post("/clientes/eliminar/{id}", dependencies=[Depends(verify_api_key)], name="eliminar_cliente")
 async def eliminar_cliente(id: UUID):
     supabase_client.table("clientes").delete().eq("id", str(id)).execute()
     return RedirectResponse(url="/clientes", status_code=status.HTTP_303_SEE_OTHER)
+
+# Mostrar detalle del cliente (con UUID)
+@app.get("/clientes/{id}", response_class=HTMLResponse, name="cliente_detalle")
+async def cliente_detalle(request: Request, id: UUID):
+    response = supabase_client.table("clientes").select("*").eq("id", str(id)).single().execute()
+    if not response.data:
+        return HTMLResponse("<h1>Cliente no encontrado</h1>", status_code=404)
+    return templates.TemplateResponse("cliente_detalle.html", {
+        "request": request,
+        "cliente": response.data
+    })
 
 # ---------- CITAS ----------
 
