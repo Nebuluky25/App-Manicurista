@@ -7,11 +7,11 @@
 
 <div id="calendar"></div>
 
-<!-- Inputs ocultos para la fecha y hora al crear cita -->
+<!-- Inputs ocultos para pasar fecha y hora al formulario nueva cita -->
 <input type="hidden" id="inputFecha" name="fecha">
 <input type="hidden" id="inputHora" name="hora">
 
-<!-- Modal para nueva cita -->
+<!-- Modal para crear nueva cita -->
 <div id="modal" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%);
     background:linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
     padding: 25px 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(196, 102, 188, 0.7);
@@ -44,7 +44,7 @@
     </label>
 
     <div style="display:flex; justify-content: space-between; margin-top: 10px;">
-      <button type="submit" style="background:#7b3a8d; color:#fff; border:none; border-radius:6px; padding: 8px 16px; cursor:pointer;">Crear cita</button>
+      <button type="submit" style="background:#7b3a8d; color:linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%); border:none; border-radius:6px; padding: 8px 16px; cursor:pointer;">Crear cita</button>
       <button type="button" onclick="closeModal()" style="background:#c466bc; color:#fff; border:none; border-radius:6px; padding: 8px 16px; cursor:pointer;">Cancelar</button>
     </div>
   </form>
@@ -52,7 +52,7 @@
 
 <!-- Modal para editar cita -->
 <div id="modal-editar" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%);
-    background:#fff; padding:25px 30px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.2);
+    background:linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%); padding:25px 30px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.2);
     z-index:1000; width:320px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #333;">
   
   <form id="form-editar-cita" method="post" style="display:flex; flex-direction: column; gap: 12px;">
@@ -83,8 +83,8 @@
     </label>
 
     <div style="display:flex; justify-content: space-between; margin-top: 10px;">
-      <button type="submit" style="background:#7b3a8d; color:#fff; border:none; border-radius:6px; padding: 8px 16px; cursor:pointer;">Guardar cambios</button>
-      <button type="button" onclick="closeEditModal()" style="background:#c466bc; color:#fff; border:none; border-radius:6px; padding: 8px 16px; cursor:pointer;">Cancelar</button>
+      <button type="submit" style="background:#7b3a8d; color:linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%); border:none; border-radius:6px; padding: 8px 16px; cursor:pointer;">Guardar cambios</button>
+      <button type="button" onclick="closeEditModal()" style="background:#c466bc; color:linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%); border:none; border-radius:6px; padding: 8px 16px; cursor:pointer;">Cancelar</button>
     </div>
   </form>
 </div>
@@ -97,6 +97,7 @@ console.log("API key usada:", "{{ api_key }}");
 
 document.addEventListener('DOMContentLoaded', async function() {
   try {
+    // Carga las citas del backend con la API key
     const res = await fetch("{{ request.url_for('api_citas') }}", {
       headers: { "x-api-key": "{{ api_key }}" }
     });
@@ -130,24 +131,35 @@ document.addEventListener('DOMContentLoaded', async function() {
       hiddenDays: [0],
       events: events,
       selectable: true,
+
+      // Cuando seleccionas un rango horario para nueva cita
       select(info) {
-        document.getElementById('inputFecha').value = info.startStr.slice(0,10);
-        document.getElementById('inputHora').value = info.startStr.slice(11,16);
-        // También actualizar inputs del formulario
-        document.getElementById('inputFechaForm').value = info.startStr.slice(0,10);
-        document.getElementById('inputHoraForm').value = info.startStr.slice(11,16);
+        const fecha = info.startStr.slice(0,10);
+        const hora = info.startStr.slice(11,16);
+
+        // Setear inputs ocultos y formulario del modal nueva cita
+        document.getElementById('inputFecha').value = fecha;
+        document.getElementById('inputHora').value = hora;
+
+        document.getElementById('inputFechaForm').value = fecha;
+        document.getElementById('inputHoraForm').value = hora;
+
         openModal();
       },
+
+      // Cuando clicas en una cita existente para editar
       eventClick(info) {
         const event = info.event;
+        const props = event.extendedProps || {};
+
         document.getElementById('edit-id').value = event.id;
-        document.getElementById('edit-cliente').value = event.extendedProps.cliente_id || '';
+        document.getElementById('edit-cliente').value = props.cliente_id || '';
         document.getElementById('edit-fecha').value = event.startStr.slice(0,10);
         document.getElementById('edit-hora').value = event.startStr.slice(11,16);
         document.getElementById('edit-servicio').value = event.title || '';
-        document.getElementById('edit-notas').value = event.extendedProps.notas || '';
+        document.getElementById('edit-notas').value = props.notas || '';
 
-        document.getElementById('modal-editar').style.display = 'block';
+        openEditModal();
       }
     });
 
@@ -158,13 +170,17 @@ document.addEventListener('DOMContentLoaded', async function() {
   }
 });
 
-// Funciones para abrir y cerrar modales
+// Abrir y cerrar modales
 function openModal() {
   document.getElementById('modal').style.display = 'block';
 }
 
 function closeModal() {
   document.getElementById('modal').style.display = 'none';
+}
+
+function openEditModal() {
+  document.getElementById('modal-editar').style.display = 'block';
 }
 
 function closeEditModal() {
