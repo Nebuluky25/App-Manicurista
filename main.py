@@ -1,4 +1,5 @@
 import os
+from uuid import UUID
 from fastapi import FastAPI, Request, Form, status, Depends, Header, HTTPException
 from fastapi.responses import RedirectResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
@@ -157,7 +158,13 @@ async def nueva_cita_form(request: Request, fecha: str = '', hora: str = ''):
     return templates.TemplateResponse("cita_form.html", {"request": request, "clientes": response.data, "fecha": fecha, "hora": hora})
 
 @app.post("/citas/nueva", name="nueva_cita")
-async def nueva_cita(cliente_id: UUID = Form(...), fecha: str = Form(...), hora: str = Form(...), notas: str = Form(None), servicio: str = Form(None)):
+async def nueva_cita(
+    cliente_id: UUID = Form(...),
+    fecha: str = Form(...),
+    hora: str = Form(...),
+    notas: str = Form(None),
+    servicio: str = Form(None)
+):
     supabase_client.table("citas").insert({
         "cliente_id": str(cliente_id),
         "fecha": fecha,
@@ -173,8 +180,22 @@ async def editar_cita_form(request: Request, id: UUID):
     clientes = supabase_client.table("clientes").select("id, nombre, apellidos").execute()
     return templates.TemplateResponse("cita_form.html", {"request": request, "cita": cita.data, "clientes": clientes.data})
 
+
+
+@app.post("/citas/cancelar/{id}", name="cancelar_cita")
+async def cancelar_cita(id: UUID):
+    supabase_client.table("citas").delete().eq("id", str(id)).execute()
+    return RedirectResponse(url="/citas", status_code=status.HTTP_303_SEE_OTHER)
+
 @app.post("/citas/editar/{id}", name="editar_cita")
-async def editar_cita(id: UUID, cliente_id: UUID = Form(...), fecha: str = Form(...), hora: str = Form(...), notas: str = Form(None), servicio: str = Form(None)):
+async def editar_cita(
+    id: UUID,
+    cliente_id: UUID = Form(...),
+    fecha: str = Form(...),
+    hora: str = Form(...),
+    notas: str = Form(None),
+    servicio: str = Form(None)
+):
     supabase_client.table("citas").update({
         "cliente_id": str(cliente_id),
         "fecha": fecha,
@@ -183,13 +204,6 @@ async def editar_cita(id: UUID, cliente_id: UUID = Form(...), fecha: str = Form(
         "servicio": servicio
     }).eq("id", str(id)).execute()
     return RedirectResponse(url="/citas", status_code=status.HTTP_303_SEE_OTHER)
-
-@app.post("/citas/cancelar/{id}", name="cancelar_cita")
-async def cancelar_cita(id: UUID):
-    supabase_client.table("citas").delete().eq("id", str(id)).execute()
-    return RedirectResponse(url="/citas", status_code=status.HTTP_303_SEE_OTHER)
-
-
 
 @app.get("/api/citas", dependencies=[Depends(verify_api_key)])
 async def api_citas():
