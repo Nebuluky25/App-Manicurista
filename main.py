@@ -165,14 +165,16 @@ async def nueva_cita(
     notas: str = Form(None),
     servicio: str = Form(None)
 ):
-    supabase_client.table("citas").insert({
+    result = supabase_client.table("citas").insert({
         "cliente_id": str(cliente_id),
         "fecha": fecha,
         "hora": hora,
         "notas": notas,
         "servicio": servicio
     }).execute()
-    return RedirectResponse(url="/citas", status_code=status.HTTP_303_SEE_OTHER)
+    if result.status_code != 201 and result.status_code != 200:
+        return JSONResponse({"error": "Error al crear cita"}, status_code=500)
+    return JSONResponse({"message": "Cita creada"})
 
 @app.get("/citas/editar/{id}", response_class=HTMLResponse)
 async def editar_cita_form(request: Request, id: UUID):
@@ -181,11 +183,13 @@ async def editar_cita_form(request: Request, id: UUID):
     return templates.TemplateResponse("cita_form.html", {"request": request, "cita": cita.data, "clientes": clientes.data})
 
 
-
 @app.post("/citas/cancelar/{id}", name="cancelar_cita")
 async def cancelar_cita(id: UUID):
-    supabase_client.table("citas").delete().eq("id", str(id)).execute()
-    return RedirectResponse(url="/citas", status_code=status.HTTP_303_SEE_OTHER)
+    result = supabase_client.table("citas").delete().eq("id", str(id)).execute()
+    if result.status_code != 200:
+        return JSONResponse({"error": "Error al cancelar cita"}, status_code=500)
+    return JSONResponse({"message": "Cita cancelada"})
+
 
 @app.post("/citas/editar/{id}", name="editar_cita")
 async def editar_cita(
@@ -196,14 +200,16 @@ async def editar_cita(
     notas: str = Form(None),
     servicio: str = Form(None)
 ):
-    supabase_client.table("citas").update({
+    result = supabase_client.table("citas").update({
         "cliente_id": str(cliente_id),
         "fecha": fecha,
         "hora": hora,
         "notas": notas,
         "servicio": servicio
     }).eq("id", str(id)).execute()
-    return RedirectResponse(url="/citas", status_code=status.HTTP_303_SEE_OTHER)
+    if result.status_code != 200:
+        return JSONResponse({"error": "Error al editar cita"}, status_code=500)
+    return JSONResponse({"message": "Cita editada"})
 
 @app.get("/api/citas", dependencies=[Depends(verify_api_key)])
 async def api_citas():
