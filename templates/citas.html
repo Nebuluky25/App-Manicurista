@@ -11,7 +11,7 @@
     background:linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
     padding:25px 30px; border-radius:12px; box-shadow:0 4px 15px rgba(196,102,188,0.7);
     z-index:1000; width:320px;">
-  <form method="post" action="/citas/nueva" style="display:flex; flex-direction:column; gap:12px;">
+  <form id="form-nueva-cita" style="display:flex; flex-direction:column; gap:12px;">
     <label>Cliente:
       <select name="cliente_id" required>
         {% for cliente in clientes %}
@@ -35,12 +35,7 @@
     background:linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
     padding:25px 30px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.2);
     z-index:1000; width:320px;">
-  <!--
-    Nota importante: para que el formulario POST a /citas/editar/{id} funcione, 
-    el atributo action debe incluir el ID en la URL.
-    Como el id cambia según el evento, lo setearemos dinámicamente con JS.
-  -->
-  <form id="form-editar-cita" method="post" style="display:flex; flex-direction:column; gap:12px;">
+  <form id="form-editar-cita" style="display:flex; flex-direction:column; gap:12px;">
     <input type="hidden" id="edit-id" name="id">
     <label>Cliente:
       <select id="edit-cliente" name="cliente_id" required>
@@ -58,10 +53,7 @@
       <button type="button" onclick="closeEditModal()">Cancelar</button>
     </div>
   </form>
-  <form id="form-cancelar-cita" method="post" style="margin-top:8px;">
-    <!-- Para cancelar cita por POST -->
-    <button type="submit" style="background:#d9534f; color:#fff; border:none; padding:8px; border-radius:6px;">Cancelar cita</button>
-  </form>
+  <button id="btn-eliminar-cita" style="margin-top:8px; background:#d9534f; color:#fff; border:none; padding:8px; border-radius:6px; width:100%;">Cancelar cita</button>
 </div>
 {% endblock %}
 
@@ -71,8 +63,11 @@
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/locales-all.global.min.js"></script>
 
 <script>
+let calendar; // global para refrescar eventos
+
 document.addEventListener('DOMContentLoaded', async () => {
   try {
+    // Cargar eventos iniciales
     const res = await fetch("{{ request.url_for('api_citas') }}", {
       headers: { "x-api-key": "{{ api_key }}" }
     });
@@ -80,7 +75,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const events = await res.json();
 
     const calendarEl = document.getElementById('calendar');
-    const calendar = new FullCalendar.Calendar(calendarEl, {
+    calendar = new FullCalendar.Calendar(calendarEl, {
       locale: 'es',
       initialView: 'timeGridWeek',
       headerToolbar: {
@@ -114,19 +109,77 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('edit-servicio').value = ev.title || '';
         document.getElementById('edit-notas').value = props.notas || '';
 
-        // Setear action del form editar con el id
-        document.getElementById('form-editar-cita').action = `/citas/editar/${ev.id}`;
-
-        // Setear action y método para cancelar cita
-        const formCancelar = document.getElementById('form-cancelar-cita');
-        formCancelar.action = `/citas/cancelar/${ev.id}`;
-        formCancelar.method = "post";
-
         openEditModal();
       }
     });
 
     calendar.render();
+
+    // Form crear cita
+    document.getElementById('form-nueva-cita').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const data = new FormData(form);
+      const body = new URLSearchParams();
+      for (const pair of data) body.append(pair[0], pair[1]);
+
+      try {
+        const res = await fetch("/citas/nueva", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: body.toString()
+        });
+        if (!res.ok) throw new Error(`Error al crear cita: ${res.status}`);
+
+        closeModal();
+        calendar.refetchEvents();
+      } catch (error) {
+        alert(error.message);
+      }
+    });
+
+    // Form editar cita
+    document.getElementById('form-editar-cita').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const id = document.getElementById('edit-id').value;
+      const data = new FormData(form);
+      const body = new URLSearchParams();
+      for (const pair of data) body.append(pair[0], pair[1]);
+
+      try {
+        const res = await fetch(`/citas/editar/${id}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: body.toString()
+        });
+        if (!res.ok) throw new Error(`Error al editar cita: ${res.status}`);
+
+        closeEditModal();
+        calendar.refetchEvents();
+      } catch (error) {
+        alert(error.message);
+      }
+    });
+
+    // Botón eliminar cita
+    document.getElementById('btn-eliminar-cita').addEventListener('click', async () => {
+      const id = document.getElementById('edit-id').value;
+      if (!confirm("¿Seguro que quieres cancelar esta cita?")) return;
+
+      try {
+        const res = await fetch(`/citas/cancelar/${id}`, {
+          method: "POST"
+        });
+        if (!res.ok) throw new Error(`Error al cancelar cita: ${res.status}`);
+
+        closeEditModal();
+        calendar.refetchEvents();
+      } catch (error) {
+        alert(error.message);
+      }
+    });
+
   } catch (e) {
     console.error('Error inicializando calendario:', e);
   }
