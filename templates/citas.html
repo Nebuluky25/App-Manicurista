@@ -1,6 +1,25 @@
 {% extends "base.html" %}
 {% block title %}Citas{% endblock %}
 
+{% block extra_css %}
+<style>
+  #calendar {
+    max-width: 900px;
+    margin: 20px auto;
+    background: linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
+
+    /* Mejor soporte táctil en móviles */
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+</style>
+{% endblock %}
+
 {% block content %}
 <h1>Calendario de Citas</h1>
 
@@ -67,7 +86,6 @@ let calendar; // global para refrescar eventos
 
 document.addEventListener('DOMContentLoaded', async () => {
   try {
-    // Cargar eventos iniciales
     const res = await fetch("{{ request.url_for('api_citas') }}", {
       headers: { "x-api-key": "{{ api_key }}" }
     });
@@ -89,9 +107,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         { daysOfWeek: [1,2,3,4,5,6], startTime: '10:00', endTime: '13:00' },
         { daysOfWeek: [1,2,3,4,5,6], startTime: '16:00', endTime: '20:00' }
       ],
-      hiddenDays: [0],  // Domingo oculto
+      hiddenDays: [0],
       events,
       selectable: true,
+      selectLongPressDelay: 0,
+      eventLongPressDelay: 0,
+      longPressDelay: 0,
       select(info) {
         document.getElementById('inputFechaForm').value = info.startStr.slice(0,10);
         document.getElementById('inputHoraForm').value = info.startStr.slice(11,16);
@@ -101,7 +122,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         const ev = info.event;
         const props = ev.extendedProps || {};
 
-        // Rellenar modal editar
         document.getElementById('edit-id').value = ev.id;
         document.getElementById('edit-cliente').value = props.cliente_id || '';
         document.getElementById('edit-fecha').value = ev.startStr.slice(0,10);
@@ -115,7 +135,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     calendar.render();
 
-    // Form crear cita
     document.getElementById('form-nueva-cita').addEventListener('submit', async (e) => {
       e.preventDefault();
       const form = e.target;
@@ -138,7 +157,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     });
 
-    // Form editar cita
     document.getElementById('form-editar-cita').addEventListener('submit', async (e) => {
       e.preventDefault();
       const form = e.target;
@@ -162,7 +180,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     });
 
-    // Botón eliminar cita
     document.getElementById('btn-eliminar-cita').addEventListener('click', async () => {
       const id = document.getElementById('edit-id').value;
       if (!confirm("¿Seguro que quieres cancelar esta cita?")) return;

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>{% block title %}Puro Love Beauty{% endblock %}</title>
   <link rel="apple-touch-icon" href="{{ request.url_for('static', path='img/apple-touch-icon.png') }}">
   <link rel="stylesheet" href="{{ request.url_for('static', path='css/style.css') }}">
@@ -72,7 +72,15 @@
       border-radius: 10px;
       padding: 20px;
       box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
-    }
+
+        /* Añadir para mejor soporte táctil en móviles */
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+    
+
 
     .fc {
       background-color: #f8e1f4;
