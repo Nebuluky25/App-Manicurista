@@ -77,7 +77,7 @@ async def nuevo_cliente_form(request: Request):
     return templates.TemplateResponse("cliente_form.html", {"request": request, "cliente": None})
 
 # Procesar formulario para crear nuevo cliente
-@app.post("/clientes/nuevo", dependencies=[Depends(verify_api_key)], name="nuevo_cliente")
+@app.post("/clientes/nuevo",name="nuevo_cliente")
 async def nuevo_cliente(
     nombre: str = Form(...),
     apellidos: str = Form(...),
@@ -104,7 +104,7 @@ async def editar_cliente_form(request: Request, id: UUID):
     })
 
 # Procesar edición de cliente
-@app.post("/clientes/editar/{id}", dependencies=[Depends(verify_api_key)], name="editar_cliente")
+@app.post("/clientes/editar/{id}", name="editar_cliente")
 async def editar_cliente(
     id: UUID,
     nombre: str = Form(...),
@@ -121,7 +121,7 @@ async def editar_cliente(
     return RedirectResponse(url="/clientes", status_code=status.HTTP_303_SEE_OTHER)
 
 # Eliminar cliente
-@app.post("/clientes/eliminar/{id}", dependencies=[Depends(verify_api_key)], name="eliminar_cliente")
+@app.post("/clientes/eliminar/{id}", name="eliminar_cliente")
 async def eliminar_cliente(id: UUID):
     supabase_client.table("clientes").delete().eq("id", str(id)).execute()
     return RedirectResponse(url="/clientes", status_code=status.HTTP_303_SEE_OTHER)
@@ -157,7 +157,7 @@ async def nueva_cita_form(request: Request, fecha: str = '', hora: str = ''):
     response = supabase_client.table("clientes").select("id, nombre, apellidos").order("nombre").execute()
     return templates.TemplateResponse("cita_form.html", {"request": request, "clientes": response.data, "fecha": fecha, "hora": hora})
 
-@app.post("/citas/nueva", dependencies=[Depends(verify_api_key)])
+@app.post("/citas/nueva", name="nueva_cita")
 async def nueva_cita(cliente_id: UUID = Form(...), fecha: str = Form(...), hora: str = Form(...), notas: str = Form(None), servicio: str = Form(None)):
     supabase_client.table("citas").insert({
         "cliente_id": str(cliente_id),
@@ -174,7 +174,7 @@ async def editar_cita_form(request: Request, id: UUID):
     clientes = supabase_client.table("clientes").select("id, nombre, apellidos").execute()
     return templates.TemplateResponse("cita_form.html", {"request": request, "cita": cita.data, "clientes": clientes.data})
 
-@app.post("/citas/editar/{id}", dependencies=[Depends(verify_api_key)])
+@app.post("/citas/editar/{id}", name="editar_cita")
 async def editar_cita(id: UUID, cliente_id: UUID = Form(...), fecha: str = Form(...), hora: str = Form(...), notas: str = Form(None), servicio: str = Form(None)):
     supabase_client.table("citas").update({
         "cliente_id": str(cliente_id),
@@ -185,7 +185,7 @@ async def editar_cita(id: UUID, cliente_id: UUID = Form(...), fecha: str = Form(
     }).eq("id", str(id)).execute()
     return RedirectResponse(url="/citas", status_code=status.HTTP_303_SEE_OTHER)
 
-@app.post("/citas/cancelar/{id}", dependencies=[Depends(verify_api_key)])
+@app.post("/citas/cancelar/{id}", name="cancelar_cita")
 async def cancelar_cita(id: UUID):
     supabase_client.table("citas").delete().eq("id", str(id)).execute()
     return RedirectResponse(url="/citas", status_code=status.HTTP_303_SEE_OTHER)
