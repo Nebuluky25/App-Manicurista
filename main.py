@@ -142,14 +142,13 @@ async def cliente_detalle(request: Request, id: UUID):
 
 @app.get("/citas", response_class=HTMLResponse)
 async def citas(request: Request):
-    # ... obtienes clientes o lo que necesites
     clientes = supabase_client.table("clientes").select("id, nombre, apellidos").execute()
-    api_key = os.environ.get("SUPABASE_API_TOKEN", "")
     return templates.TemplateResponse("citas.html", {
         "request": request,
         "clientes": clientes.data or [],
         "api_key": SUPABASE_API_TOKEN,
     })
+
 
 
 @app.get("/citas/nueva", response_class=HTMLResponse)
