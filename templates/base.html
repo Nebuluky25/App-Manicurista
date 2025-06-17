@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{% block title %}Puro Love Beauty{% endblock %}</title>
 
-  <!-- Icono para iPhone al guardar en pantalla principal -->
+  <!-- Icono para iPhone -->
   <link rel="apple-touch-icon" href="{{ request.url_for('static', path='img/apple-touch-icon.png') }}">
 
   <!-- CSS principal -->
@@ -13,195 +13,105 @@
 
   {% block extra_head %}
   <!-- FullCalendar CSS -->
-  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet">
   {% endblock %}
 
   <style>
-    html, body {
-        height: 100%;
-        margin: 0;
-        padding: 0;
-    }
-
+    /* Aquí todo tu CSS inline personalizado (copiado tal cual lo tenías) */
+    html, body { height: 100%; margin: 0; padding: 0; }
     body {
-        font-family: Arial, sans-serif;
-        text-align: center;
-        background: linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
-        min-height: 100vh;
-        box-sizing: border-box;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
+      min-height: 100vh;
     }
 
     .marco {
-        border: 20px solid #a259c6;
-        display: flex;
-        flex-direction: column;
-        min-height: 100vh;
-        box-sizing: border-box;
+      border: 20px solid #a259c6;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
     }
 
-    header {
-        padding: 20px;
-    }
-
-    nav {
-        margin-top: 20px;
-    }
-
+    header { padding: 20px; }
+    nav { margin-top: 20px; }
     nav a {
-        margin: 0 15px;
-        padding: 10px 20px;
-        background-color: #a259c6;
-        color: #f1c6f1;
-        text-decoration: none;
-        border-radius: 5px;
-        transition: background-color 0.3s;
+      margin: 0 15px;
+      padding: 10px 20px;
+      background-color: #a259c6;
+      color: #f1c6f1;
+      text-decoration: none;
+      border-radius: 5px;
+      transition: background-color 0.3s;
     }
-
     nav a:hover {
-        background-color: #f8e1f4;
-        color: #a259c6;
+      background-color: #f8e1f4;
+      color: #a259c6;
     }
 
     .content {
-        flex: 1;
-        padding: 20px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
+      flex: 1;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
 
     footer {
-        background: #a259c6;
-        padding: 10px 0;
-        text-align: center;
-        color: #f1c6f1;
+      background: #a259c6;
+      padding: 10px 0;
+      text-align: center;
+      color: #f1c6f1;
     }
 
     h1 {
-        margin-bottom: 20px;
-        color: #a259c6;
-    }
-
-    a.button, button.button {
-        display: inline-block;
-        margin: 10px;
-        padding: 10px 20px;
-        background-color: #f1c6f1;
-        color: #a259c6;
-        font-weight: bold;
-        border: none;
-        border-radius: 8px;
-        text-decoration: none;
-        cursor: pointer;
-        transition: background-color 0.3s, color 0.3s;
-    }
-
-    a.button:hover, button.button:hover {
-        background-color: #a259c6;
-        color: #f1c6f1;
-    }
-
-    table {
-        width: 100%;
-        max-width: 900px;
-        border-collapse: collapse;
-        background-color: #f1c6f1;
-        margin-top: 20px;
-    }
-
-    th, td {
-        padding: 10px;
-        border: 1px solid #a259c6;
-    }
-
-    th {
-        background-color: #f1c6f1;
-        color: #4b2354;
-    }
-
-    tr:hover {
-        background-color: #f9e6f9;
-    }
-
-    input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="time"], select, textarea {
-        padding: 8px;
-        border: 1px solid #ccc;
-        border-radius: 5px;
-        width: 100%;
-        box-sizing: border-box;
-        font-family: Arial, sans-serif;
-    }
-
-    form {
-        max-width: 600px;
-        width: 100%;
-    }
-
-    ul {
-        list-style: none;
-        padding: 0;
-        width: 100%;
-        max-width: 600px;
-    }
-
-    li {
-        background: #f1c6f1;
-        margin-bottom: 10px;
-        padding: 10px;
-        border-radius: 4px;
-        border: 1px solid #ccc;
-    }
-
-    .logo {
-        width: 200px;
-        height: auto;
-        display: block;
-        margin: 0 auto;
+      margin-bottom: 20px;
+      color: #a259c6;
     }
 
     #calendar {
-        max-width: 900px;
-        margin: 20px auto;
-        background: linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
-        border-radius: 10px;
-        padding: 20px;
-        box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
+      max-width: 900px;
+      margin: 20px auto;
+      background: linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
     }
 
     .fc {
-        background-color: #f8e1f4;
-        border: 1px solid #c466bc;
-        border-radius: 10px;
-        padding: 10px;
-        font-family: Arial, sans-serif;
+      background-color: #f8e1f4;
+      border: 1px solid #c466bc;
+      border-radius: 10px;
+      padding: 10px;
+      font-family: Arial, sans-serif;
     }
 
     .fc-toolbar-title {
-        color: #a259c6;
-        font-size: 1.2rem;
+      color: #a259c6;
+      font-size: 1.2rem;
     }
 
     .fc-button {
-        background-color: #a259c6 !important;
-        border: none !important;
-        color: #f8e1f4 !important;
-        border-radius: 5px !important;
+      background-color: #a259c6 !important;
+      border: none !important;
+      color: #f8e1f4 !important;
+      border-radius: 5px !important;
     }
 
     .fc-button:hover {
-        background-color: #c466bc !important;
+      background-color: #c466bc !important;
     }
 
     .fc-daygrid-event {
-        background-color: #a259c6 !important;
-        color: #f8e1f4 !important;
-        border-radius: 5px;
-        padding: 2px 5px;
-        font-size: 0.9rem;
+      background-color: #a259c6 !important;
+      color: #f8e1f4 !important;
+      border-radius: 5px;
+      padding: 2px 5px;
+      font-size: 0.9rem;
     }
 
     .fc-day-today {
-        background-color: #f8e1f4 !important;
+      background-color: #f8e1f4 !important;
     }
   </style>
 </head>

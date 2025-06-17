@@ -10,12 +10,11 @@
 <input type="hidden" id="inputFecha" name="fecha">
 <input type="hidden" id="inputHora" name="hora">
 
-<!-- Modal para crear nueva cita -->
+<!-- Modal para nueva cita -->
 <div id="modal" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%);
     background:linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
     padding:25px 30px; border-radius:12px; box-shadow:0 4px 15px rgba(196, 102, 188, 0.7);
-    z-index:1000; width:320px; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color:#4a235a;">
-
+    z-index:1000; width:320px; font-family:'Segoe UI'; color:#4a235a;">
   <form method="post" action="/citas/nueva" style="display:flex; flex-direction: column; gap: 12px;">
     <label>Cliente:
       <select name="cliente_id" required>
@@ -24,38 +23,24 @@
         {% endfor %}
       </select>
     </label>
-
-    <label>Fecha:
-      <input type="date" id="inputFechaForm" name="fecha" required>
-    </label>
-
-    <label>Hora:
-      <input type="time" id="inputHoraForm" name="hora" required>
-    </label>
-
-    <label>Servicio:
-      <input type="text" name="servicio" placeholder="Servicio">
-    </label>
-
-    <label>Notas:
-      <textarea name="notas" rows="3" placeholder="Notas"></textarea>
-    </label>
-
-    <div style="display:flex; justify-content: space-between; margin-top: 10px;">
-      <button type="submit" style="background:#7b3a8d; color:#fff; border:none; border-radius:6px; padding:8px 16px; cursor:pointer;">Crear cita</button>
-      <button type="button" onclick="closeModal()" style="background:#c466bc; color:#fff; border:none; border-radius:6px; padding:8px 16px; cursor:pointer;">Cancelar</button>
+    <label>Fecha:<input type="date" id="inputFechaForm" name="fecha" required></label>
+    <label>Hora:<input type="time" id="inputHoraForm" name="hora" required></label>
+    <label>Servicio:<input type="text" name="servicio"></label>
+    <label>Notas:<textarea name="notas" rows="3"></textarea></label>
+    <div style="display:flex; justify-content: space-between;">
+      <button type="submit">Crear cita</button>
+      <button type="button" onclick="closeModal()">Cancelar</button>
     </div>
   </form>
 </div>
 
 <!-- Modal para editar cita -->
 <div id="modal-editar" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%);
-    background:linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%); padding:25px 30px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.2);
-    z-index:1000; width:320px; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color:#333;">
-  
+    background:linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
+    padding:25px 30px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.2);
+    z-index:1000; width:320px; font-family:'Segoe UI'; color:#333;">
   <form id="form-editar-cita" method="post" action="/citas/editar" style="display:flex; flex-direction: column; gap: 12px;">
     <input type="hidden" id="edit-id" name="id">
-    
     <label>Cliente:
       <select id="edit-cliente" name="cliente_id" required>
         {% for cliente in clientes %}
@@ -63,26 +48,13 @@
         {% endfor %}
       </select>
     </label>
-    
-    <label>Fecha:
-      <input type="date" id="edit-fecha" name="fecha" required>
-    </label>
-    
-    <label>Hora:
-      <input type="time" id="edit-hora" name="hora" required>
-    </label>
-    
-    <label>Servicio:
-      <input type="text" id="edit-servicio" name="servicio" placeholder="Servicio">
-    </label>
-    
-    <label>Notas:
-      <textarea id="edit-notas" name="notas" rows="3" placeholder="Notas"></textarea>
-    </label>
-
-    <div style="display:flex; justify-content: space-between; margin-top: 10px;">
-      <button type="submit" style="background:#7b3a8d; color:#fff; border:none; border-radius:6px; padding:8px 16px; cursor:pointer;">Guardar cambios</button>
-      <button type="button" onclick="closeEditModal()" style="background:#c466bc; color:#fff; border:none; border-radius:6px; padding:8px 16px; cursor:pointer;">Cancelar</button>
+    <label>Fecha:<input type="date" id="edit-fecha" name="fecha" required></label>
+    <label>Hora:<input type="time" id="edit-hora" name="hora" required></label>
+    <label>Servicio:<input type="text" id="edit-servicio" name="servicio"></label>
+    <label>Notas:<textarea id="edit-notas" name="notas" rows="3"></textarea></label>
+    <div style="display:flex; justify-content: space-between;">
+      <button type="submit">Guardar cambios</button>
+      <button type="button" onclick="closeEditModal()">Cancelar</button>
     </div>
   </form>
 </div>
@@ -91,24 +63,17 @@
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.js"></script>
 <script>
-console.log("API key usada:", "{{ api_key }}");
-
-document.addEventListener('DOMContentLoaded', async function() {
+document.addEventListener('DOMContentLoaded', async function () {
   try {
     const res = await fetch("{{ request.url_for('api_citas') }}", {
       headers: { "x-api-key": "{{ api_key }}" }
     });
 
-    if (!res.ok) {
-      throw new Error(`Error al obtener citas: ${res.status} ${res.statusText}`);
-    }
+    if (!res.ok) throw new Error("Error al obtener citas");
 
     const events = await res.json();
-    console.log('Eventos cargados:', events);
 
     const calendarEl = document.getElementById('calendar');
-    if (!calendarEl) return;
-
     const calendar = new FullCalendar.Calendar(calendarEl, {
       initialView: 'timeGridWeek',
       headerToolbar: {
@@ -125,31 +90,20 @@ document.addEventListener('DOMContentLoaded', async function() {
       hiddenDays: [0],
       events: events,
       selectable: true,
-
       select(info) {
-        const fecha = info.startStr.slice(0,10);
-        const hora = info.startStr.slice(11,16);
-
-        document.getElementById('inputFecha').value = fecha;
-        document.getElementById('inputHora').value = hora;
-
-        document.getElementById('inputFechaForm').value = fecha;
-        document.getElementById('inputHoraForm').value = hora;
-
+        document.getElementById('inputFechaForm').value = info.startStr.slice(0, 10);
+        document.getElementById('inputHoraForm').value = info.startStr.slice(11, 16);
         openModal();
       },
-
       eventClick(info) {
         const event = info.event;
         const props = event.extendedProps || {};
-
         document.getElementById('edit-id').value = event.id;
         document.getElementById('edit-cliente').value = props.cliente_id || '';
-        document.getElementById('edit-fecha').value = event.startStr.slice(0,10);
-        document.getElementById('edit-hora').value = event.startStr.slice(11,16);
+        document.getElementById('edit-fecha').value = event.startStr.slice(0, 10);
+        document.getElementById('edit-hora').value = event.startStr.slice(11, 16);
         document.getElementById('edit-servicio').value = event.title || '';
         document.getElementById('edit-notas').value = props.notas || '';
-
         openEditModal();
       }
     });
@@ -157,22 +111,19 @@ document.addEventListener('DOMContentLoaded', async function() {
     calendar.render();
 
   } catch (error) {
-    console.error('Error al inicializar calendario:', error);
+    console.error("Error al inicializar calendario:", error);
   }
 });
 
 function openModal() {
   document.getElementById('modal').style.display = 'block';
 }
-
 function closeModal() {
   document.getElementById('modal').style.display = 'none';
 }
-
 function openEditModal() {
   document.getElementById('modal-editar').style.display = 'block';
 }
-
 function closeEditModal() {
   document.getElementById('modal-editar').style.display = 'none';
 }
