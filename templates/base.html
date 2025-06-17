@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{% block title %}Puro Love Beauty{% endblock %}</title>
-  <h1 style="color: #a259c6;">Puro Love Beauty</h1>
 
   <!-- Icono para iPhone al guardar en pantalla principal -->
   <link rel="apple-touch-icon" href="{{ request.url_for('static', path='img/apple-touch-icon.png') }}">
@@ -12,7 +11,10 @@
   <!-- CSS principal -->
   <link rel="stylesheet" href="{{ request.url_for('static', path='css/style.css') }}">
 
-  {% block extra_head %}{% endblock %}
+  {% block extra_head %}
+  <!-- FullCalendar CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet" />
+  {% endblock %}
 
   <style>
     html, body {
@@ -121,12 +123,13 @@
         background-color: #f9e6f9;
     }
 
-    input[type="text"], input[type="email"], input[type="tel"] {
+    input[type="text"], input[type="email"], input[type="tel"], input[type="date"], input[type="time"], select, textarea {
         padding: 8px;
         border: 1px solid #ccc;
         border-radius: 5px;
         width: 100%;
         box-sizing: border-box;
+        font-family: Arial, sans-serif;
     }
 
     form {
@@ -157,9 +160,9 @@
     }
 
     #calendar {
-        max-width: 800px;
+        max-width: 900px;
         margin: 20px auto;
-        background: #f1c6f1;
+        background: #fff;
         border-radius: 10px;
         padding: 20px;
         box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);

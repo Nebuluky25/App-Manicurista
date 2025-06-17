@@ -3,11 +3,9 @@
 {% block title %}Citas{% endblock %}
 
 {% block content %}
-<h1 style="text-align:center; margin-bottom: 20px;">Calendario de Citas</h1>
+<h1>Calendario de Citas</h1>
 
-<div style="max-width: 900px; margin: 0 auto; padding: 0 15px;">
-  <div id="calendar" style="max-width: 900px; margin: 0 auto; height: 650px; border: 1px solid #ccc; border-radius: 8px; background:#fff;"></div>
-</div>
+<div id="calendar"></div>
 
 <!-- Inputs ocultos para la fecha y hora al crear cita -->
 <input type="hidden" id="inputFecha" name="fecha">
@@ -22,7 +20,7 @@
 
   <form method="post" action="/citas/nueva" style="display:flex; flex-direction: column; gap: 12px;">
     <label>Cliente:
-      <select name="cliente_id" required style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid #c466bc;">
+      <select name="cliente_id" required>
         {% for cliente in clientes %}
           <option value="{{ cliente.id }}">{{ cliente.nombre }} {{ cliente.apellidos }}</option>
         {% endfor %}
@@ -30,19 +28,19 @@
     </label>
 
     <label>Fecha:
-      <input type="date" id="inputFechaForm" name="fecha" required style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid #c466bc;">
+      <input type="date" id="inputFechaForm" name="fecha" required>
     </label>
 
     <label>Hora:
-      <input type="time" id="inputHoraForm" name="hora" required style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid #c466bc;">
+      <input type="time" id="inputHoraForm" name="hora" required>
     </label>
 
     <label>Servicio:
-      <input type="text" name="servicio" style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid #c466bc;">
+      <input type="text" name="servicio" placeholder="Servicio">
     </label>
 
     <label>Notas:
-      <textarea name="notas" rows="3" style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid #c466bc; resize: vertical;"></textarea>
+      <textarea name="notas" rows="3" placeholder="Notas"></textarea>
     </label>
 
     <div style="display:flex; justify-content: space-between; margin-top: 10px;">
@@ -61,7 +59,7 @@
     <input type="hidden" id="edit-id" name="id">
     
     <label>Cliente:
-      <select id="edit-cliente" name="cliente_id" required style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid #888;">
+      <select id="edit-cliente" name="cliente_id" required>
         {% for cliente in clientes %}
           <option value="{{ cliente.id }}">{{ cliente.nombre }} {{ cliente.apellidos }}</option>
         {% endfor %}
@@ -69,19 +67,19 @@
     </label>
     
     <label>Fecha:
-      <input type="date" id="edit-fecha" name="fecha" required style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid #888;">
+      <input type="date" id="edit-fecha" name="fecha" required>
     </label>
     
     <label>Hora:
-      <input type="time" id="edit-hora" name="hora" required style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid #888;">
+      <input type="time" id="edit-hora" name="hora" required>
     </label>
     
     <label>Servicio:
-      <input type="text" id="edit-servicio" name="servicio" style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid #888;">
+      <input type="text" id="edit-servicio" name="servicio" placeholder="Servicio">
     </label>
     
     <label>Notas:
-      <textarea id="edit-notas" name="notas" rows="3" style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid #888; resize: vertical;"></textarea>
+      <textarea id="edit-notas" name="notas" rows="3" placeholder="Notas"></textarea>
     </label>
 
     <div style="display:flex; justify-content: space-between; margin-top: 10px;">
@@ -135,7 +133,7 @@ document.addEventListener('DOMContentLoaded', async function() {
       select(info) {
         document.getElementById('inputFecha').value = info.startStr.slice(0,10);
         document.getElementById('inputHora').value = info.startStr.slice(11,16);
-        // Set also in modal inputs
+        // También actualizar inputs del formulario
         document.getElementById('inputFechaForm').value = info.startStr.slice(0,10);
         document.getElementById('inputHoraForm').value = info.startStr.slice(11,16);
         openModal();
@@ -149,28 +147,26 @@ document.addEventListener('DOMContentLoaded', async function() {
         document.getElementById('edit-servicio').value = event.title || '';
         document.getElementById('edit-notas').value = event.extendedProps.notas || '';
 
-        document.getElementById('form-editar-cita').action = `/citas/editar/${event.id}`;
-
-        openEditModal();
+        document.getElementById('modal-editar').style.display = 'block';
       }
     });
 
     calendar.render();
 
   } catch (error) {
-    console.error('Error cargando el calendario:', error);
+    console.error('Error al inicializar calendario:', error);
   }
 });
 
+// Funciones para abrir y cerrar modales
 function openModal() {
   document.getElementById('modal').style.display = 'block';
 }
+
 function closeModal() {
   document.getElementById('modal').style.display = 'none';
 }
-function openEditModal() {
-  document.getElementById('modal-editar').style.display = 'block';
-}
+
 function closeEditModal() {
   document.getElementById('modal-editar').style.display = 'none';
 }
