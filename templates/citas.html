@@ -3,68 +3,91 @@
 {% block title %}Citas{% endblock %}
 
 {% block content %}
-<h1>Calendario de Citas</h1>
+<h1 style="text-align:center; margin-bottom: 20px;">Calendario de Citas</h1>
 
-<div id="calendar"></div>
+<div style="max-width: 900px; margin: 0 auto; padding: 0 15px;">
+  <div id="calendar" style="max-width: 900px; margin: 0 auto; height: 650px; border: 1px solid #ccc; border-radius: 8px; background:#fff;"></div>
+</div>
 
 <!-- Inputs ocultos para la fecha y hora al crear cita -->
 <input type="hidden" id="inputFecha" name="fecha">
 <input type="hidden" id="inputHora" name="hora">
 
-<!-- Modal para nueva cita (simplificado, agrega tu formulario completo aquí) -->
+<!-- Modal para nueva cita -->
 <div id="modal" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%);
-    background:#fff; padding:20px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,0.2); z-index:1000;">
-  <form method="post" action="/citas/nueva">
+    background:linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
+    padding: 25px 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(196, 102, 188, 0.7);
+    z-index: 1000; width: 320px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #4a235a;">
+
+  <form method="post" action="/citas/nueva" style="display:flex; flex-direction: column; gap: 12px;">
     <label>Cliente:
-      <select name="cliente_id" required>
+      <select name="cliente_id" required style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid #c466bc;">
         {% for cliente in clientes %}
           <option value="{{ cliente.id }}">{{ cliente.nombre }} {{ cliente.apellidos }}</option>
         {% endfor %}
       </select>
-    </label><br>
+    </label>
+
     <label>Fecha:
-      <input type="date" id="inputFechaForm" name="fecha" required>
-    </label><br>
+      <input type="date" id="inputFechaForm" name="fecha" required style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid #c466bc;">
+    </label>
+
     <label>Hora:
-      <input type="time" id="inputHoraForm" name="hora" required>
-    </label><br>
+      <input type="time" id="inputHoraForm" name="hora" required style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid #c466bc;">
+    </label>
+
     <label>Servicio:
-      <input type="text" name="servicio">
-    </label><br>
+      <input type="text" name="servicio" style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid #c466bc;">
+    </label>
+
     <label>Notas:
-      <textarea name="notas"></textarea>
-    </label><br>
-    <button type="submit">Crear cita</button>
-    <button type="button" onclick="closeModal()">Cancelar</button>
+      <textarea name="notas" rows="3" style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid #c466bc; resize: vertical;"></textarea>
+    </label>
+
+    <div style="display:flex; justify-content: space-between; margin-top: 10px;">
+      <button type="submit" style="background:#7b3a8d; color:#fff; border:none; border-radius:6px; padding: 8px 16px; cursor:pointer;">Crear cita</button>
+      <button type="button" onclick="closeModal()" style="background:#c466bc; color:#fff; border:none; border-radius:6px; padding: 8px 16px; cursor:pointer;">Cancelar</button>
+    </div>
   </form>
 </div>
 
 <!-- Modal para editar cita -->
 <div id="modal-editar" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%);
-    background:#fff; padding:20px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,0.2); z-index:1000;">
-  <form id="form-editar-cita" method="post">
+    background:#fff; padding:25px 30px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.2);
+    z-index:1000; width:320px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #333;">
+  
+  <form id="form-editar-cita" method="post" style="display:flex; flex-direction: column; gap: 12px;">
     <input type="hidden" id="edit-id" name="id">
+    
     <label>Cliente:
-      <select id="edit-cliente" name="cliente_id" required>
+      <select id="edit-cliente" name="cliente_id" required style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid #888;">
         {% for cliente in clientes %}
           <option value="{{ cliente.id }}">{{ cliente.nombre }} {{ cliente.apellidos }}</option>
         {% endfor %}
       </select>
-    </label><br>
+    </label>
+    
     <label>Fecha:
-      <input type="date" id="edit-fecha" name="fecha" required>
-    </label><br>
+      <input type="date" id="edit-fecha" name="fecha" required style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid #888;">
+    </label>
+    
     <label>Hora:
-      <input type="time" id="edit-hora" name="hora" required>
-    </label><br>
+      <input type="time" id="edit-hora" name="hora" required style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid #888;">
+    </label>
+    
     <label>Servicio:
-      <input type="text" id="edit-servicio" name="servicio">
-    </label><br>
+      <input type="text" id="edit-servicio" name="servicio" style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid #888;">
+    </label>
+    
     <label>Notas:
-      <textarea id="edit-notas" name="notas"></textarea>
-    </label><br>
-    <button type="submit">Guardar cambios</button>
-    <button type="button" onclick="closeEditModal()">Cancelar</button>
+      <textarea id="edit-notas" name="notas" rows="3" style="width: 100%; padding: 6px; border-radius: 6px; border: 1px solid #888; resize: vertical;"></textarea>
+    </label>
+
+    <div style="display:flex; justify-content: space-between; margin-top: 10px;">
+      <button type="submit" style="background:#7b3a8d; color:#fff; border:none; border-radius:6px; padding: 8px 16px; cursor:pointer;">Guardar cambios</button>
+      <button type="button" onclick="closeEditModal()" style="background:#c466bc; color:#fff; border:none; border-radius:6px; padding: 8px 16px; cursor:pointer;">Cancelar</button>
+    </div>
   </form>
 </div>
 {% endblock %}
