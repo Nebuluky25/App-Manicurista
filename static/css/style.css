@@ -6,7 +6,7 @@ body {
   margin: 0;
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
-  color: #333; /* Texto base */
+  color: #333;
 }
 
 .content {
@@ -54,61 +54,76 @@ li:hover {
   margin: 0 auto 30px auto;
   filter: drop-shadow(0 0 4px rgba(162, 89, 198, 0.3));
 }
+
 /* Frase debajo del logo */
 .welcome-text {
   font-family: 'Brush Script MT', cursive, 'Lucida Handwriting', cursive, Arial, sans-serif;
   color: #000000;
   font-size: 1.6rem;
   text-align: center;
-  margin: 10px 0 15px 0;
+  margin: 10px 0 15px;
   user-select: none;
-  /* Puedes ajustar más la fuente o agregar sombras para más estilo */
   text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
 }
 
-/* Centrar botones debajo de la frase con espacio */
+/* Navegación */
 nav {
   display: flex;
   justify-content: center;
-  gap: 40px; /* espacio entre botones */
-  margin-top: 0; /* ajusta si quieres más o menos separación */
+  gap: 40px;
+  margin-top: 0;
 }
 
-/* Opcional: ancho fijo para los botones para que sean uniformes */
 nav a {
   min-width: 110px;
   text-align: center;
 }
 
-/* Calendario */
+/* Botón historial */
+#btn-historial-citas {
+  display: block;
+  margin: 20px auto 10px auto;
+  padding: 12px 24px;
+  font-size: 1.1rem;
+  background: #c466bc;
+  color: rgb(241, 190, 236);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(196,102,188,0.6);
+  transition: background-color 0.3s ease;
+  touch-action: manipulation;
+}
+#btn-historial-citas:hover {
+  background: #a53a94;
+}
+
+/* FullCalendar base */
 #calendar {
   width: 100%;
   max-width: 900px;
   margin: 20px auto;
   box-sizing: border-box;
-  overflow-x: auto; /* horizontal scroll si falta espacio */
+  overflow-x: auto;
   background-color: #fff;
   border-radius: 12px;
   box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
   padding: 15px;
-
-  /* Altura fija para mostrar 10h * 4 slots/h = 40 slots * 24px slot = 960px */
   height: 960px;
-  overflow-y: hidden; /* sin scroll vertical */
+  overflow-y: hidden;
 }
 
-/* FullCalendar general */
+/* FullCalendar styles */
 .fc {
   background-color: #f8e1f4;
   border: 1px solid #c466bc;
   border-radius: 10px;
   padding: 10px;
-  color: #a259c6; /* Usar color más legible para texto */
+  color: #a259c6;
   font-family: Arial, sans-serif;
   font-size: 0.9rem;
 }
 
-/* Título del calendario */
 .fc-toolbar-title {
   color: #a259c6;
   font-size: 1.3rem;
@@ -116,7 +131,6 @@ nav a {
   margin-bottom: 0.5rem;
 }
 
-/* Botones del calendario */
 .fc-button {
   background-color: #a259c6 !important;
   border: none !important;
@@ -139,7 +153,6 @@ nav a {
   margin-right: 6px;
 }
 
-/* Eventos */
 .fc-daygrid-event,
 .fc-timegrid-event {
   background-color: #a259c6 !important;
@@ -159,48 +172,38 @@ nav a {
   background-color: #bf7bd1 !important;
 }
 
-/* Día actual (más visible y no blanco) */
 .fc-day-today {
   background-color: #f3bdea !important;
 }
 
 .fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number,
-.fc .fc-timegrid-col.fc-day-today .fc-scrollgrid-sync-inner {
+.fc .fc .fc-timegrid-col.fc-day-today .fc-scrollgrid-sync-inner {
   background-color: #d598cb !important;
 }
 
-/* Colores más oscuros para número del día del mes */
 .fc .fc-daygrid-day-number {
   color: #5a2d70;
   font-weight: 700;
 }
 
-/* Colores más oscuros para horas */
 .fc-timegrid-slot-label-cushion {
   color: #5a2d70 !important;
   font-weight: 700;
 }
 
-/* Oculta las horas de pausa (14:00-15:30) */
-.fc-timegrid-slot-label[data-time^="14:"],
-.fc-timegrid-slot[data-time^="14:"],
-.fc-timegrid-slot-label[data-time^="15:"],
-.fc-timegrid-slot[data-time^="15:"] {
-  display: none !important;
-}
-
-/* Oculta 20:00 */
+.fc-timegrid-slot[data-time="14:00:00"],
+.fc-timegrid-slot-label[data-time="14:00:00"],
+.fc-timegrid-slot[data-time="15:00:00"],
+.fc-timegrid-slot-label[data-time="15:00:00"],
 .fc-timegrid-slot[data-time="20:00:00"],
 .fc-timegrid-slot-label[data-time="20:00:00"] {
   display: none !important;
 }
 
-/* Etiqueta para pausa */
 .fc-timegrid-slot[data-time="13:30:00"] {
   border-bottom: 2px dashed #a259c6;
   position: relative;
 }
-
 .fc-timegrid-slot[data-time="13:30:00"]::after {
   content: "Pausa 14:00–16:00";
   position: absolute;
@@ -214,15 +217,47 @@ nav a {
   font-weight: 700;
 }
 
-/* Altura uniforme sin espacio entre horas */
 .fc-timegrid-slot {
-  height: 24px !important; /* ajustado para 960px / 40 slots */
+  height: 24px !important;
   padding: 0 !important;
   margin: 0 !important;
   line-height: 1 !important;
 }
 
-/* RESPONSIVE PARA MÓVILES */
+/* Modales */
+#modal, #modal-editar {
+  display: none;
+  position: fixed;
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #efbce7 0%, #c466bc 100%);
+  padding: 25px 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(196,102,188,0.7);
+  z-index: 1000;
+  width: 320px;
+  overflow-y: auto;
+  max-height: 90vh;
+}
+
+#modal-editar {
+  background: linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
+}
+
+/* Botón eliminar cita */
+#btn-eliminar-cita {
+  margin-top: 8px;
+  background: #d9534f;
+  color: #fff;
+  font-weight: bold;
+  border: none;
+  padding: 8px;
+  border-radius: 6px;
+  width: 100%;
+}
+
+/* Responsive móvil */
 @media (max-width: 480px) {
   body {
     padding: 10px;
@@ -244,22 +279,9 @@ nav a {
     font-size: 1rem;
   }
 
-  /* Botones más pequeños en móvil */
   .fc-button {
     font-size: 0.7rem !important;
     padding: 4px 8px !important;
-  }
-
-  /* Slots más pequeños para móvil */
-  .fc-timegrid-slot-label,
-  .fc-timegrid-slot {
-    font-size: 0.65rem;
-    height: 24px !important;
-  }
-
-  .fc .fc-col-header-cell {
-    font-size: 0.75rem;
-    color: #5a2d70;
   }
 
   #calendar {
@@ -267,21 +289,17 @@ nav a {
     margin: 10px auto;
     box-shadow: none;
     max-width: 100%;
-    height: 960px;  /* mismo alto sin scroll */
-    overflow-y: hidden; /* sin scroll vertical */
+    height: 80vh;
+    overflow-y: auto;
+  }
+
+  .fc-timegrid-slot,
+  .fc-timegrid-slot-label-cushion {
+    height: 20px !important;
+    font-size: 0.75rem;
   }
 
   ul li {
     font-size: 0.9rem;
-  }
-  
-  #btn-historial-citas {
-    background: linear-gradient(135deg, #efbce7 0%, #c466bc 100%);
-    border: none;
-    color: rgb(243, 177, 226); /* o el color que prefieras para el texto */
-    padding: 10px 20px;
-    cursor: pointer;
-    border-radius: 5px; /* opcional, para bordes redondeados */
-    font-weight: bold;
   }
 }

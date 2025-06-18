@@ -7,121 +7,12 @@
   <meta name="description" content="App de gestión para Puro Love Beauty: clientes, citas y más." />
   <meta name="theme-color" content="#a259c6" />
 
-  <!-- Icono Apple Touch -->
   <link rel="apple-touch-icon" href="{{ request.url_for('static', path='img/apple-touch-icon.png') }}" />
-
-  <!-- Estilos generales -->
   <link rel="stylesheet" href="{{ request.url_for('static', path='css/style.css') }}" />
 
   {% block extra_head %}
-  <!-- FullCalendar CSS -->
   <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet" />
   {% endblock %}
-
-  <style>
-    html, body {
-      height: 100%;
-      margin: 0;
-      padding: 0;
-      overflow-x: hidden;
-      font-family: Arial, sans-serif;
-      background: linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
-      min-height: 100vh;
-      color: #333;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    /* Contenedor principal con marco */
-    .marco {
-      border: 20px solid #a259c6;
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-      box-sizing: border-box;
-    }
-
-    /* Header y logo */
-    header {
-      padding: 20px;
-    }
-
-    header img.logo {
-      max-width: 100%;
-      height: auto;
-      filter: drop-shadow(0 0 6px rgba(162, 89, 198, 0.4));
-      display: block;
-      margin: 0 auto;
-    }
-
-    /* Navegación */
-    nav {
-      margin-top: 20px;
-      text-align: center;
-    }
-
-    nav a {
-      margin: 0 10px;
-      padding: 10px 20px;
-      background-color: #a259c6;
-      color: #f1c6f1;
-      text-decoration: none;
-      border-radius: 5px;
-      transition: background-color 0.3s, color 0.3s;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      user-select: none;
-      display: inline-block;
-    }
-
-    nav a:hover,
-    nav a:focus {
-      background-color: #eebae5;
-      color: #a259c6;
-      outline: 3px solid #a259c6;
-      outline-offset: 2px;
-    }
-
-    /* Contenido principal */
-    .content {
-      flex: 1;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      box-sizing: border-box;
-      max-width: 900px;
-      margin: 0 auto;
-    }
-
-    /* Títulos */
-    h1 {
-      margin-bottom: 20px;
-      color: #a259c6;
-      font-weight: 700;
-      text-align: center;
-    }
-
-    /* Footer */
-    footer {
-      padding: 15px 10px;
-      background-color: #a259c6;
-      color: #f1c6f1;
-      text-align: center;
-      font-size: 0.9rem;
-      user-select: none;
-    }
-
-    /* Responsive nav para móviles */
-    @media (max-width: 480px) {
-      nav a {
-        display: block;
-        margin: 8px auto;
-        width: 80%;
-        max-width: 250px;
-      }
-    }
-  </style>
 </head>
 <body>
   <div class="marco">
