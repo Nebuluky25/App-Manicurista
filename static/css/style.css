@@ -61,11 +61,15 @@ li:hover {
   max-width: 900px;
   margin: 20px auto;
   box-sizing: border-box;
-  overflow-x: auto;
+  overflow-x: auto; /* horizontal scroll si falta espacio */
   background-color: #fff;
   border-radius: 12px;
   box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
   padding: 15px;
+
+  /* Altura fija para mostrar 10h * 4 slots/h = 40 slots * 24px slot = 960px */
+  height: 960px;
+  overflow-y: hidden; /* sin scroll vertical */
 }
 
 /* FullCalendar general */
@@ -187,7 +191,7 @@ li:hover {
 
 /* Altura uniforme sin espacio entre horas */
 .fc-timegrid-slot {
-  height: 28px !important;
+  height: 24px !important; /* ajustado para 960px / 40 slots */
   padding: 0 !important;
   margin: 0 !important;
   line-height: 1 !important;
@@ -215,6 +219,13 @@ li:hover {
     font-size: 1rem;
   }
 
+  /* Botones más pequeños en móvil */
+  .fc-button {
+    font-size: 0.7rem !important;
+    padding: 4px 8px !important;
+  }
+
+  /* Slots más pequeños para móvil */
   .fc-timegrid-slot-label,
   .fc-timegrid-slot {
     font-size: 0.65rem;
@@ -226,16 +237,13 @@ li:hover {
     color: #5a2d70;
   }
 
-  .fc-button {
-    font-size: 0.7rem !important;
-    padding: 4px 8px !important;
-  }
-
   #calendar {
     padding: 8px;
     margin: 10px auto;
     box-shadow: none;
     max-width: 100%;
+    height: 960px;  /* mismo alto sin scroll */
+    overflow-y: hidden; /* sin scroll vertical */
   }
 
   ul li {

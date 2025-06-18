@@ -6,19 +6,76 @@
 <h1>Clientes</h1>
 
 <a href="{{ request.url_for('nuevo_cliente_form') }}" class="button">➕ Nuevo Cliente</a>
-
 <!-- Botón para mostrar/ocultar historial -->
-<button onclick="toggleHistorial()" class="button" style="margin-top: 20px;">📋 Historial de clientes</button>
+<button onclick="toggleHistorial()" class="button" style="
+  margin-top: 20px;
+  background-color: #a259c6;
+  color: #f8e1f4;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+">
+  📋 Historial de clientes
+</button>
 
 <!-- Filtro de búsqueda -->
-<form method="get" action="{{ request.url_for('clientes') }}" style="max-width: 600px; margin: 20px auto; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
-  <input type="text" name="nombre" placeholder="Nombre" value="{{ request.query_params.get('nombre', '') }}" style="flex: 1 1 45%; padding: 8px; border: 1px solid #dd99d7; border-radius: 5px;">
-  <input type="text" name="apellidos" placeholder="Apellidos" value="{{ request.query_params.get('apellidos', '') }}" style="flex: 1 1 45%; padding: 8px; border: 1px solid #dd99d7; border-radius: 5px;">
-  <input type="text" name="telefono" placeholder="Teléfono" value="{{ request.query_params.get('telefono', '') }}" style="flex: 1 1 45%; padding: 8px; border: 1px solid #dd99d7; border-radius: 5px;">
-  <input type="text" name="correo_electronico" placeholder="Email" value="{{ request.query_params.get('correo_electronico', '') }}" style="flex: 1 1 45%; padding: 8px; border: 1px solid #dd99d7; border-radius: 5px;">
-  <button type="submit" class="button" style="flex: 1 1 100%;">🔍 Buscar</button>
+<form method="get" action="{{ request.url_for('clientes') }}" style="
+  max-width: 600px;
+  margin: 20px auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+">
+  <input type="text" name="nombre" placeholder="Nombre" value="{{ request.query_params.get('nombre', '') }}" style="
+    flex: 1 1 45%;
+    padding: 8px;
+    border: 1px solid #a259c6;
+    border-radius: 5px;
+    color: #5a2d70;
+    font-weight: 600;
+  ">
+  <input type="text" name="apellidos" placeholder="Apellidos" value="{{ request.query_params.get('apellidos', '') }}" style="
+    flex: 1 1 45%;
+    padding: 8px;
+    border: 1px solid #a259c6;
+    border-radius: 5px;
+    color: #5a2d70;
+    font-weight: 600;
+  ">
+  <input type="text" name="telefono" placeholder="Teléfono" value="{{ request.query_params.get('telefono', '') }}" style="
+    flex: 1 1 45%;
+    padding: 8px;
+    border: 1px solid #a259c6;
+    border-radius: 5px;
+    color: #5a2d70;
+    font-weight: 600;
+  ">
+  <input type="text" name="correo_electronico" placeholder="Email" value="{{ request.query_params.get('correo_electronico', '') }}" style="
+    flex: 1 1 45%;
+    padding: 8px;
+    border: 1px solid #a259c6;
+    border-radius: 5px;
+    color: #5a2d70;
+    font-weight: 600;
+  ">
+  <button type="submit" class="button" style="
+    flex: 1 1 100%;
+    background-color: #a259c6;
+    color: #f8e1f4;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  ">
+    🔍 Buscar
+  </button>
 </form>
-
 <!-- Contenedor oculto de historial de clientes -->
 <div id="historialClientes" style="display: none; margin-top: 20px;">
   {% if clientes %}
