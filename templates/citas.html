@@ -85,7 +85,6 @@ document.addEventListener('DOMContentLoaded', () => {
     eventDisplay: 'block',
     eventClick: info => openEditarModal(info.event),
     select: info => {
-      // FullCalendar da start como Date, convertir a ISO strings
       const fecha = info.startStr.substr(0,10);
       const hora = info.startStr.substr(11,5);
       openModal(fecha, hora);
@@ -191,7 +190,6 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('calendar').addEventListener('click', e => {
     const cell = e.target.closest('.fc-timegrid-slot');
     if (cell) {
-      // En FullCalendar 6, data-time no siempre está, se usa data-time el de la columna y el data-date en padre
       const time = cell.getAttribute('data-time') || cell.dataset.time;
       const dayEl = cell.closest('[data-date]');
       if (dayEl && time) {

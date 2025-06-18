@@ -15,6 +15,7 @@
   {% endblock %}
 </head>
 <body>
+
   <header>
     <img src="{{ request.url_for('static', path='img/logo.png') }}" alt="Logo Puro Love Beauty" class="logo" />
     <nav>
@@ -33,5 +34,6 @@
 
   <script src="{{ request.url_for('static', path='js/main.js') }}"></script>
   {% block extra_js %}{% endblock %}
+
 </body>
 </html>

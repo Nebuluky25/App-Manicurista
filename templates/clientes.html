@@ -8,12 +8,12 @@
 <a href="{{ request.url_for('nuevo_cliente_form') }}" class="button nuevo-cliente-btn">➕ Nuevo Cliente</a>
 
 <!-- Botón para mostrar/ocultar historial -->
-<button onclick="toggleHistorial()" class="button historial-btn">
+<button id="btn-toggle-historial" class="button historial-btn">
   📋 Historial de clientes
 </button>
 
 <!-- Filtro de búsqueda -->
-<form method="get" action="{{ request.url_for('clientes') }}" class="form-filtro-clientes">
+<form method="get" action="{{ request.url_for('clientes') }}" class="form-filtro-clientes" style="margin-top: 1rem; margin-bottom: 1rem;">
   <input type="text" name="nombre" placeholder="Nombre" value="{{ request.query_params.get('nombre', '') }}" class="input-filtro">
   <input type="text" name="apellidos" placeholder="Apellidos" value="{{ request.query_params.get('apellidos', '') }}" class="input-filtro">
   <input type="text" name="telefono" placeholder="Teléfono" value="{{ request.query_params.get('telefono', '') }}" class="input-filtro">
@@ -22,9 +22,9 @@
 </form>
 
 <!-- Contenedor oculto de historial de clientes -->
-<div id="historialClientes" class="tabla-clientes-container">
+<div id="historialClientes" class="tabla-clientes-container" style="display:none;">
   {% if clientes %}
-  <table class="tabla-clientes">
+  <table class="tabla-clientes" style="width:100%; border-collapse: collapse;">
     <thead>
       <tr>
         <th>Nombre</th>
@@ -61,18 +61,20 @@
   <p class="sin-clientes">No hay clientes registrados.</p>
   {% endif %}
 </div>
+{% endblock %}
 
-<!-- Script para alternar visibilidad -->
+{% block extra_js %}
 <script>
   document.getElementById('btn-toggle-historial').addEventListener('click', () => {
-  const divHistorial = document.getElementById('historial-clientes');
-  if (divHistorial.style.display === 'none') {
-    divHistorial.style.display = 'block';
-  } else {
-    divHistorial.style.display = 'none';
-  }
-});
+    const divHistorial = document.getElementById('historialClientes');
+    if (divHistorial.style.display === 'none' || divHistorial.style.display === '') {
+      divHistorial.style.display = 'block';
+    } else {
+      divHistorial.style.display = 'none';
+    }
+  });
 
+  // Función alternativa para toggle (por si la quieres usar)
   function toggleHistorial() {
     const div = document.getElementById("historialClientes");
     div.style.display = div.style.display === "none" ? "block" : "none";
