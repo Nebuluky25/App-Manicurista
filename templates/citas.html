@@ -163,32 +163,33 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Configuración inicial
   const calendarEl = document.getElementById('calendar');
   calendar = new FullCalendar.Calendar(calendarEl, {
-    initialView: 'timeGridWeek',
-    locale: 'es',
-    firstDay: 1,
-    height: 550,
-    slotMinTime: "10:00:00",
-    slotMaxTime: "20:00:00",
-    nowIndicator: true,
-    dayHeaderFormat: { weekday: 'short', day: 'numeric', omitCommas: true },
-    hiddenDays: [0], // domingo oculto en semanal
-    businessHours: [
-      { daysOfWeek: [1,2,3,4,5], startTime: '10:00', endTime: '13:00' },
-      { daysOfWeek: [1,2,3,4,5], startTime: '16:00', endTime: '20:00' }
-    ],
-    selectable: true,
-    selectMirror: true,
-    selectOverlap: false,
-    events: "{{ request.url_for('api_citas') }}",
-    eventDisplay: 'block',
-    eventClick: info => openEditarModal(info.event),
-    select: info => openModal(info.startStr, info.startStr.substr(11,5)),
-    headerToolbar: {
-      left: 'prev,next today',
-      center: 'title',
-      right: 'timeGridWeek,dayGridMonth'
-    }
-  });
+  initialView: 'timeGridWeek',
+  locale: 'es',
+  firstDay: 1,
+  height: 700,           // coincide con CSS desktop
+  slotMinTime: "10:00:00",
+  slotMaxTime: "20:00:00",  // justo hasta las 20h
+  nowIndicator: true,
+  dayHeaderFormat: { weekday: 'short', day: 'numeric', omitCommas: true },
+  hiddenDays: [0],
+  businessHours: [
+    { daysOfWeek: [1,2,3,4,5], startTime: '10:00', endTime: '13:00' },
+    { daysOfWeek: [1,2,3,4,5], startTime: '16:00', endTime: '20:00' }
+  ],
+  selectable: true,
+  selectMirror: true,
+  selectOverlap: false,
+  events: "{{ request.url_for('api_citas') }}",
+  eventDisplay: 'block',
+  eventClick: info => openEditarModal(info.event),
+  select: info => openModal(info.startStr, info.startStr.substr(11,5)),
+  headerToolbar: {
+    left: 'prev,next today',
+    center: 'title',
+    right: 'timeGridWeek,dayGridMonth'
+  }
+});
+
 
   calendar.render();
 

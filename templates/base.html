@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <title>{% block title %}Puro Love Beauty{% endblock %}</title>
+  <meta name="description" content="App de gestión para Puro Love Beauty: clientes, citas y más." />
+  <meta name="theme-color" content="#a259c6" />
 
   <!-- Icono Apple Touch -->
   <link rel="apple-touch-icon" href="{{ request.url_for('static', path='img/apple-touch-icon.png') }}" />
@@ -27,7 +29,6 @@
       min-height: 100vh;
       color: #333;
       -webkit-tap-highlight-color: transparent;
-      /* Removed user-select:none here for better usability */
     }
 
     /* Contenedor principal con marco */
@@ -48,11 +49,14 @@
       max-width: 100%;
       height: auto;
       filter: drop-shadow(0 0 6px rgba(162, 89, 198, 0.4));
+      display: block;
+      margin: 0 auto;
     }
 
     /* Navegación */
     nav {
       margin-top: 20px;
+      text-align: center;
     }
 
     nav a {
@@ -63,18 +67,19 @@
       text-decoration: none;
       border-radius: 5px;
       transition: background-color 0.3s, color 0.3s;
-      display: inline-block;
       font-size: 1rem;
       font-weight: 600;
-      user-select: none;
       cursor: pointer;
+      user-select: none;
+      display: inline-block;
     }
 
     nav a:hover,
     nav a:focus {
       background-color: #eebae5;
       color: #a259c6;
-      outline: none;
+      outline: 3px solid #a259c6;
+      outline-offset: 2px;
     }
 
     /* Contenido principal */
@@ -94,15 +99,34 @@
       margin-bottom: 20px;
       color: #a259c6;
       font-weight: 700;
+      text-align: center;
     }
 
-  
+    /* Footer */
+    footer {
+      padding: 15px 10px;
+      background-color: #a259c6;
+      color: #f1c6f1;
+      text-align: center;
+      font-size: 0.9rem;
+      user-select: none;
+    }
+
+    /* Responsive nav para móviles */
+    @media (max-width: 480px) {
+      nav a {
+        display: block;
+        margin: 8px auto;
+        width: 80%;
+        max-width: 250px;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="marco">
     <header>
-      <img src="{{ request.url_for('static', path='img/logo.png') }}" alt="Logo" class="logo" />
+      <img src="{{ request.url_for('static', path='img/logo.png') }}" alt="Logo Puro Love Beauty" class="logo" />
       <nav>
         <a href="{{ request.url_for('clientes') }}" aria-label="Ir a Clientes">Clientes</a>
         <a href="{{ request.url_for('citas') }}" aria-label="Ir a Citas">Citas</a>
@@ -113,7 +137,7 @@
       {% block content %}{% endblock %}
     </main>
 
-    <footer>&copy; Mi App</footer>
+    <footer>&copy; 2025 Puro Love Beauty</footer>
   </div>
 
   <script src="{{ request.url_for('static', path='js/main.js') }}"></script>

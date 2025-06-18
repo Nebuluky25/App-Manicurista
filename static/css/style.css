@@ -80,7 +80,6 @@ nav a {
   text-align: center;
 }
 
-
 /* Calendario */
 #calendar {
   width: 100%;
@@ -274,5 +273,15 @@ nav a {
 
   ul li {
     font-size: 0.9rem;
+  }
+  
+  #btn-historial-citas {
+    background: linear-gradient(135deg, #efbce7 0%, #c466bc 100%);
+    border: none;
+    color: rgb(243, 177, 226); /* o el color que prefieras para el texto */
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 5px; /* opcional, para bordes redondeados */
+    font-weight: bold;
   }
 }
