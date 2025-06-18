@@ -339,64 +339,46 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Soporte para seleccionar slots en móvil clicando sobre ellos
-  calendarEl.addEventListener('click', (e) => {
-    if (calendar.view.type !== 'timeGridWeek') return;
-    if (e.target.closest('.fc-event')) return;
-    const slot = e.target.closest('.fc-timegrid-slot');
-    if (slot) {
-      let time = slot.getAttribute('data-time') || slot.dataset.time;
-      let date = calendar.view.currentStartStr.substr(0,10);
-      if (!time) return;
-      if (!horaEsValida(time)) return;
-      openModal(date, time.substr(0,5));
-    }
-  });
-
-  // Botón móvil para abrir modal nueva cita
-  document.getElementById('btn-nueva-cita-movil').addEventListener('click', () => {
-    openModal();
-  });
-
-  // Abrir modal nueva cita, opcionalmente con fecha y hora pre-llenadas
-  function openModal(fecha = '', hora = '') {
+  // Abrir modal nueva cita con fecha y hora
+  function openModal(fecha, hora) {
     const modal = document.getElementById('modal');
     modal.style.display = 'block';
     const form = document.getElementById('form-nueva-cita');
     form.reset();
-    if (fecha) form.fecha.value = fecha;
-    if (hora) form.hora.value = hora;
+    form.fecha.value = fecha;
+    form.hora.value = hora;
   }
-
-  function closeModal() {
+  window.closeModal = () => {
     document.getElementById('modal').style.display = 'none';
-  }
+  };
 
-  // Abrir modal editar cita con datos
+  // Abrir modal editar cita con datos del evento
   function openEditarModal(event) {
     const modal = document.getElementById('modal-editar');
     modal.style.display = 'block';
-    const form = document.getElementById('form-editar-cita');
-    form.reset();
     document.getElementById('edit-id').value = event.id;
-    document.getElementById('edit-cliente').value = event.extendedProps.cliente_id;
+    document.getElementById('edit-cliente').value = event.extendedProps.cliente_id || '';
     document.getElementById('edit-fecha').value = event.startStr.substr(0,10);
     document.getElementById('edit-hora').value = event.startStr.substr(11,5);
     document.getElementById('edit-servicio').value = event.extendedProps.servicio || '';
     document.getElementById('edit-notas').value = event.extendedProps.notas || '';
   }
-
-  function closeEditModal() {
+  window.closeEditModal = () => {
     document.getElementById('modal-editar').style.display = 'none';
-  }
-
-  // Cerrar modales al hacer click fuera
-  window.onclick = function(event) {
-    const modal = document.getElementById('modal');
-    const modalEdit = document.getElementById('modal-editar');
-    if (event.target == modal) closeModal();
-    if (event.target == modalEdit) closeEditModal();
   };
+
+  // Botón móvil para abrir modal nueva cita (fecha y hora vacíos)
+  document.getElementById('btn-nueva-cita-movil').addEventListener('click', () => {
+    openModal('', '');
+  });
+
+  // Cerrar modales con ESC
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeModal();
+      closeEditModal();
+    }
+  });
 });
 </script>
 {% endblock %}

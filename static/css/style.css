@@ -400,4 +400,16 @@ li:hover {
     max-height: 60vh;
     top: 5%;
   }
+
+  /* Aquí tus nuevas reglas */
+  /* Calendario más grande */
+  #calendar {
+    height: 350px !important;
+    max-height: 350px !important;
+  }
+
+  /* Más espacio entre elementos dentro de .content en clientes */
+  body.clientes .content > * {
+    margin-bottom: 20px;
+  }
 }
