@@ -2,16 +2,22 @@
 {% block title %}Citas{% endblock %}
 
 {% block content %}
-<main class="content" style="margin-top: 1em; padding: 1em;">
-  <h1 style="margin-bottom: 1em;">Calendario de Citas</h1>
+<main class="content" style="margin-top: 1em; padding: 1em; max-width: 1000px; margin-left:auto; margin-right:auto;">
+  <h1 style="margin-bottom: 1em; font-size:1.8rem; text-align:center;">Calendario de Citas</h1>
 
-  <button id="btn-historial-citas" type="button" style="margin-bottom: 1em;">Historial de Citas (vista mensual)</button>
+  <div style="text-align:center; margin-bottom: 1em;">
+    <button id="btn-historial-citas" type="button" 
+      style="padding: 0.6em 1.2em; font-size: 1rem; border-radius: 8px; border:none; background:#4CAF50; color:#fff; cursor:pointer;">
+      Historial de Citas (vista mensual)
+    </button>
+  </div>
 
-  <div id="calendar"></div>
+  <div id="calendar" style="max-width: 100%; margin: 0 auto;"></div>
 
   <!-- Modal nueva cita -->
-  <div id="modal" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%); background:#fff; padding:20px; border:1px solid #ccc; z-index:1000; width:90%; max-width:400px; border-radius: 12px;">
-    <form id="form-nueva-cita" style="display:flex; flex-direction:column; gap:12px;">
+  <div id="modal" class="modal" style="display:none;">
+    <form id="form-nueva-cita" class="modal-form">
+      <h2 style="text-align:center; margin-bottom: 1em;">Nueva Cita</h2>
       <label>Cliente:
         <select name="cliente_id" required>
           {% for cliente in clientes %}
@@ -21,18 +27,19 @@
       </label>
       <label>Fecha:<input type="date" name="fecha" required></label>
       <label>Hora:<input type="time" name="hora" required></label>
-      <label>Servicio:<input type="text" name="servicio"></label>
-      <label>Notas:<textarea name="notas" rows="3"></textarea></label>
-      <div style="display:flex; justify-content:space-between;">
-        <button type="submit">Crear cita</button>
-        <button type="button" onclick="closeModal()">Cancelar</button>
+      <label>Servicio:<input type="text" name="servicio" placeholder="Servicio (opcional)"></label>
+      <label>Notas:<textarea name="notas" rows="3" placeholder="Notas (opcional)"></textarea></label>
+      <div class="modal-buttons">
+        <button type="submit" class="btn-primary">Crear cita</button>
+        <button type="button" onclick="closeModal()" class="btn-secondary">Cancelar</button>
       </div>
     </form>
   </div>
 
   <!-- Modal editar cita -->
-  <div id="modal-editar" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%); background:#fff; padding:20px; border:1px solid #ccc; z-index:1000; width:90%; max-width:400px; border-radius: 12px;">
-    <form id="form-editar-cita" style="display:flex; flex-direction:column; gap:12px;">
+  <div id="modal-editar" class="modal" style="display:none;">
+    <form id="form-editar-cita" class="modal-form">
+      <h2 style="text-align:center; margin-bottom: 1em;">Editar Cita</h2>
       <input type="hidden" id="edit-id" name="id">
       <label>Cliente:
         <select id="edit-cliente" name="cliente_id" required>
@@ -43,16 +50,123 @@
       </label>
       <label>Fecha:<input type="date" id="edit-fecha" name="fecha" required></label>
       <label>Hora:<input type="time" id="edit-hora" name="hora" required></label>
-      <label>Servicio:<input type="text" id="edit-servicio" name="servicio"></label>
-      <label>Notas:<textarea id="edit-notas" name="notas" rows="3"></textarea></label>
-      <div style="display:flex; justify-content:space-between;">
-        <button type="submit">Guardar cambios</button>
-        <button type="button" onclick="closeEditModal()">Cancelar</button>
+      <label>Servicio:<input type="text" id="edit-servicio" name="servicio" placeholder="Servicio (opcional)"></label>
+      <label>Notas:<textarea id="edit-notas" name="notas" rows="3" placeholder="Notas (opcional)"></textarea></label>
+      <div class="modal-buttons">
+        <button type="submit" class="btn-primary">Guardar cambios</button>
+        <button type="button" onclick="closeEditModal()" class="btn-secondary">Cancelar</button>
       </div>
+      <button id="btn-eliminar-cita" type="button" class="btn-delete">Cancelar cita</button>
     </form>
-    <button id="btn-eliminar-cita" style="margin-top:10px; background:#e74c3c; color:white; border:none; padding:8px; cursor:pointer; width:100%; border-radius: 6px;">Cancelar cita</button>
   </div>
 </main>
+
+<style>
+  /* Modal fondo y centrado */
+  .modal {
+    position: fixed;
+    top: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fff;
+    padding: 20px 25px;
+    border: 1px solid #ccc;
+    z-index: 1000;
+    width: 90%;
+    max-width: 400px;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+
+  .modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  label {
+    font-weight: 600;
+    font-size: 1rem;
+  }
+
+  select, input[type="date"], input[type="time"], input[type="text"], textarea {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 1rem;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+    margin-top: 4px;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  .modal-buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  button {
+    font-size: 1rem;
+    padding: 10px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: none;
+  }
+
+  .btn-primary {
+    background-color: #3498db;
+    color: white;
+    flex: 1;
+  }
+  .btn-secondary {
+    background-color: #95a5a6;
+    color: white;
+    flex: 1;
+  }
+  .btn-delete {
+    margin-top: 12px;
+    background-color: #e74c3c;
+    color: white;
+    width: 100%;
+    border-radius: 8px;
+  }
+
+  /* Responsive calendar container */
+  #calendar {
+    font-size: 14px;
+  }
+
+  @media (max-width: 480px) {
+    h1 {
+      font-size: 1.5rem;
+    }
+    button#btn-historial-citas {
+      font-size: 0.9rem;
+      padding: 0.5em 1em;
+    }
+    .modal {
+      top: 5%;
+      max-height: 90vh;
+      padding: 15px 20px;
+    }
+    label {
+      font-size: 0.9rem;
+    }
+    select, input, textarea {
+      font-size: 0.9rem;
+    }
+    button {
+      font-size: 0.9rem;
+      padding: 8px 12px;
+    }
+  }
+</style>
 {% endblock %}
 
 {% block extra_js %}
@@ -183,6 +297,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // Añadimos soporte para seleccionar slots clicando sobre ellos en móvil
   calendarEl.addEventListener('click', (e) => {
     if (calendar.view.type !== 'timeGridWeek') return;
     if (e.target.closest('.fc-event')) return;
@@ -202,6 +317,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // Funciones para abrir/cerrar modales
   window.openModal = (fecha, hora) => {
     document.getElementById('modal').style.display = 'block';
     const form = document.getElementById('form-nueva-cita');
