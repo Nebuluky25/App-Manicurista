@@ -103,7 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
       calendar.setOption('hiddenDays', [0]);
       calendar.setOption('businessHours', [
         { daysOfWeek: [1,2,3,4,5], startTime: '10:00', endTime: '13:00' },
-        { daysOfWeek: [1,2,3,4,5], startTime: '16:00', endTime: '20:00' }
+        { daysOfWeek: [1,2,3,4,5], startTime: '16:00', endTime: '21:00' }
       ]);
       calendar.setOption('slotMinTime', minTime);
       calendar.setOption('slotMaxTime', maxTime);
@@ -112,13 +112,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  const horaEsValida = h => (h >= "10:00" && h < "13:00") || (h >= "16:00" && h < "20:00");
+  const horaEsValida = h => (h >= "10:00" && h < "13:00") || (h >= "16:00" && h < "21:00");
 
   document.getElementById('form-nueva-cita').addEventListener('submit', async e => {
     e.preventDefault();
     const form = e.target;
     const data = Object.fromEntries(new FormData(form));
-    if (!horaEsValida(data.hora)) return alert("Hora inválida: debe ser de 10–13 o 16–20.");
+    if (!horaEsValida(data.hora)) return alert("Hora inválida: debe ser de 10–13 o 16–21.");
     await fetch("{{ request.url_for('api_citas') }}", {
       method: 'POST',
       headers: { 'Content-Type':'application/json', 'x-api-key': "{{ api_key }}" },
@@ -133,7 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
     e.preventDefault();
     const form = e.target;
     const data = Object.fromEntries(new FormData(form));
-    if (!horaEsValida(data.hora)) return alert("Hora inválida: debe ser de 10–13 o 16–20.");
+    if (!horaEsValida(data.hora)) return alert("Hora inválida: debe ser de 10–13 o 16–21.");
     await fetch(`{{ request.url_for('api_citas') }}/${data.id}`, {
       method: 'PUT',
       headers: { 'Content-Type':'application/json', 'x-api-key': "{{ api_key }}" },

@@ -1,28 +1,67 @@
-/* General */
-body {
-  font-family: Arial, sans-serif;
-  background-color: #f0f0f0;
-  padding: 20px;
+/* Base y fondo general */
+html, body {
+  height: 100%;
   margin: 0;
+  padding: 0;
   overflow-x: hidden;
-  -webkit-tap-highlight-color: transparent;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
+  min-height: 100vh;
   color: #333;
+  -webkit-tap-highlight-color: transparent;
+
+  /* Centramos todo el contenido */
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* vertical */
+  align-items: center;     /* horizontal */
+  text-align: center;
+  box-sizing: border-box;
+  padding: 20px;
 }
 
-.content {
-  margin-top: auto;
-  margin-bottom: 40px;
-  padding: 10px;
+/* Contenedor principal con marco */
+.marco {
+  border: 20px solid #a259c6;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   box-sizing: border-box;
+
+  /* Centramos contenido dentro */
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 20px;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+/* Contenido */
+.content {
   max-width: 900px;
-  margin-left: auto;
-  margin-right: auto;
+  width: 100%;
+  padding: 10px 15px;
+  box-sizing: border-box;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 auto;
 }
 
 /* Textos */
 h1, h2 {
   color: #333;
   margin-bottom: 0.5em;
+}
+
+h1 {
+  color: #a259c6;
+  font-weight: 700;
+  margin-bottom: 20px;
+  text-align: center;
 }
 
 /* Listas */
@@ -77,26 +116,47 @@ nav {
 nav a {
   min-width: 110px;
   text-align: center;
+  margin: 0 10px;
+  padding: 10px 20px;
+  background-color: #a259c6;
+  color: #f1c6f1;
+  text-decoration: none;
+  border-radius: 5px;
+  transition: background-color 0.3s, color 0.3s;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  display: inline-block;
 }
 
-/* Botón historial */
+nav a:hover,
+nav a:focus {
+  background-color: #eebae5;
+  color: #a259c6;
+  outline: 3px solid #a259c6;
+  outline-offset: 2px;
+}
+
+/* Botón historial con degradado */
 #btn-historial-citas {
   display: block;
   margin: 20px auto 10px auto;
   padding: 12px 24px;
   font-size: 1.1rem;
-  background: #c466bc;
-  color: rgb(241, 190, 236);
+  font-weight: 600;
+  background: linear-gradient(135deg, #efbce7 0%, #c466bc 100%);
+  color: #fff;
   border: none;
   border-radius: 8px;
   cursor: pointer;
   box-shadow: 0 4px 10px rgba(196,102,188,0.6);
-  transition: background-color 0.3s ease;
+  transition: background 0.3s ease;
   touch-action: manipulation;
 }
 
 #btn-historial-citas:hover {
-  background: #a53a94;
+  background: linear-gradient(135deg, #c466bc 0%, #a259c6 100%);
 }
 
 /* FullCalendar base */
@@ -196,8 +256,8 @@ nav a {
 .fc-timegrid-slot-label[data-time="14:00:00"],
 .fc-timegrid-slot[data-time="15:00:00"],
 .fc-timegrid-slot-label[data-time="15:00:00"],
-.fc-timegrid-slot[data-time="20:00:00"],
-.fc-timegrid-slot-label[data-time="20:00:00"] {
+.fc-timegrid-slot[data-time="21:00:00"],
+.fc-timegrid-slot-label[data-time="21:00:00"] {
   display: none !important;
 }
 
@@ -325,29 +385,4 @@ nav a {
   .form-filtro-clientes {
     max-width: 600px;
     margin: 20px auto;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
-  }
-
-  .input-filtro {
-    flex: 1 1 45%;
-    padding: 8px;
-    border: 1px solid #a259c6;
-    border-radius: 5px;
-    color: #5a2d70;
-    font-weight: 600;
-  }
-
-  .btn-buscar {
-    flex: 1 1 100%;
-    background-color: #a259c6;
-    color: #f6c4ee;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 5px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-}
+    display: flex
