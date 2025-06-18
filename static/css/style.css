@@ -73,7 +73,7 @@ li {
 .fc-button {
   background-color: #a259c6 !important;
   border: none !important;
-  color: #f8e1f4 !important;
+  color: #efb9e6 !important;
   border-radius: 4px !important;
   padding: 4px 8px;
   font-size: 0.75rem;
@@ -92,7 +92,7 @@ li {
 .fc-daygrid-event,
 .fc-timegrid-event {
   background-color: #a259c6 !important;
-  color: #f8e1f4 !important;
+  color: #f1b2e6 !important;
   border: none !important;
   border-radius: 5px;
   padding: 2px 4px;
@@ -152,7 +152,7 @@ li {
   top: 2px;
   font-size: 0.7rem;
   color: #a259c6;
-  background: #f8e1f4;
+  background: #f5bfec;
   padding: 2px 6px;
   border-radius: 4px;
   font-weight: bold;
