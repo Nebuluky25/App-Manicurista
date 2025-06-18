@@ -54,6 +54,32 @@ li:hover {
   margin: 0 auto 30px auto;
   filter: drop-shadow(0 0 4px rgba(162, 89, 198, 0.3));
 }
+/* Frase debajo del logo */
+.welcome-text {
+  font-family: 'Brush Script MT', cursive, 'Lucida Handwriting', cursive, Arial, sans-serif;
+  color: #000000;
+  font-size: 1.6rem;
+  text-align: center;
+  margin: 10px 0 15px 0;
+  user-select: none;
+  /* Puedes ajustar más la fuente o agregar sombras para más estilo */
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+}
+
+/* Centrar botones debajo de la frase con espacio */
+nav {
+  display: flex;
+  justify-content: center;
+  gap: 40px; /* espacio entre botones */
+  margin-top: 0; /* ajusta si quieres más o menos separación */
+}
+
+/* Opcional: ancho fijo para los botones para que sean uniformes */
+nav a {
+  min-width: 110px;
+  text-align: center;
+}
+
 
 /* Calendario */
 #calendar {

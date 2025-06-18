@@ -2,10 +2,14 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <title>{% block title %}Puro Love Beauty{% endblock %}</title>
-  <link rel="apple-touch-icon" href="{{ request.url_for('static', path='img/apple-touch-icon.png') }}">
-  <link rel="stylesheet" href="{{ request.url_for('static', path='css/style.css') }}">
+
+  <!-- Icono Apple Touch -->
+  <link rel="apple-touch-icon" href="{{ request.url_for('static', path='img/apple-touch-icon.png') }}" />
+
+  <!-- Estilos generales -->
+  <link rel="stylesheet" href="{{ request.url_for('static', path='css/style.css') }}" />
 
   {% block extra_head %}
   <!-- FullCalendar CSS -->
@@ -13,273 +17,273 @@
   {% endblock %}
 
   <style>
-   html, body {
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    overflow-x: hidden;
-    font-family: Arial, sans-serif;
-    background: linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
-    min-height: 100vh;
-    color: #333;
-    -webkit-tap-highlight-color: transparent;
-    /* Removed user-select:none here for better usability */
-  }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
+      min-height: 100vh;
+      color: #333;
+      -webkit-tap-highlight-color: transparent;
+      /* Removed user-select:none here for better usability */
+    }
 
-  /* Contenedor principal con marco */
-  .marco {
-    border: 20px solid #a259c6;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    box-sizing: border-box;
-  }
-
-  /* Header y logo */
-  header {
-    padding: 20px;
-  }
-
-  header img.logo {
-    max-width: 100%;
-    height: auto;
-    filter: drop-shadow(0 0 6px rgba(162, 89, 198, 0.4));
-  }
-
-  /* Navegación */
-  nav {
-    margin-top: 20px;
-  }
-
-  nav a {
-    margin: 0 10px;
-    padding: 10px 20px;
-    background-color: #a259c6;
-    color: #f1c6f1;
-    text-decoration: none;
-    border-radius: 5px;
-    transition: background-color 0.3s, color 0.3s;
-    display: inline-block;
-    font-size: 1rem;
-    font-weight: 600;
-    user-select: none;
-    cursor: pointer;
-  }
-
-  nav a:hover,
-  nav a:focus {
-    background-color: #f8e1f4;
-    color: #a259c6;
-    outline: none;
-  }
-
-  /* Contenido principal */
-  .content {
-    flex: 1;
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    box-sizing: border-box;
-    max-width: 900px;
-    margin: 0 auto;
-  }
-
-  /* Títulos */
-  h1 {
-    margin-bottom: 20px;
-    color: #a259c6;
-    font-weight: 700;
-  }
-
-  /* Calendario */
-  #calendar {
-    width: 100%;
-    max-width: 900px;
-    margin: 20px auto;
-    background: linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
-    border-radius: 10px;
-    padding: 20px;
-    box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
-    touch-action: manipulation;
-    -webkit-user-select: none;
-    user-select: none;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  /* FullCalendar base */
-  .fc {
-    background-color: #f8e1f4;
-    border: 1px solid #c466bc;
-    border-radius: 10px;
-    padding: 10px;
-    font-family: Arial, sans-serif;
-    color: #5a2d70;
-    user-select: none;
-  }
-
-  .fc-toolbar-title {
-    color: #a259c6;
-    font-size: 1.2rem;
-    font-weight: 700;
-  }
-
-  /* Botones FullCalendar */
-  .fc-button {
-    background-color: #a259c6 !important;
-    border: none !important;
-    color: #f8e1f4 !important;
-    border-radius: 5px !important;
-    padding: 6px 12px !important;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.3s ease !important;
-  }
-
-  .fc-button:hover,
-  .fc-button:focus {
-    background-color: #c466bc !important;
-    outline: none;
-  }
-
-  /* Eventos */
-  .fc-daygrid-event {
-    background-color: #a259c6 !important;
-    color: #f8e1f4 !important;
-    border-radius: 5px;
-    padding: 4px 8px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: default;
-    user-select: none;
-    transition: background-color 0.25s ease;
-  }
-
-  .fc-daygrid-event:hover {
-    background-color: #bf7bd1 !important;
-  }
-
-  /* Día actual */
-  .fc-day-today {
-    background-color: #f8e1f4 !important;
-  }
-
-  /* Oculta horas de pausa (14:00 a 16:00) */
-  .fc-timegrid-slot-label[data-time^="14:"],
-  .fc-timegrid-slot[data-time^="14:"],
-  .fc-timegrid-slot-label[data-time^="15:"],
-  .fc-timegrid-slot[data-time^="15:"],
-  .fc-timegrid-slot-label[data-time^="16:"],
-  .fc-timegrid-slot[data-time^="16:"] {
-    display: none !important;
-  }
-
-  /* Oculta 20:00 */
-  .fc-timegrid-slot[data-time="20:00:00"],
-  .fc-timegrid-slot-label[data-time="20:00:00"] {
-    display: none !important;
-  }
-
-  /* Etiqueta para pausa */
-  .fc-timegrid-slot[data-time="13:30:00"] {
-    border-bottom: 2px dashed #a259c6;
-    position: relative;
-  }
-
-  .fc-timegrid-slot[data-time="13:30:00"]::after {
-    content: "Pausa 14:00–16:00";
-    position: absolute;
-    left: 6px;
-    top: 2px;
-    font-size: 0.75rem;
-    color: #a259c6;
-    background: #f5bfec;
-    padding: 2px 8px;
-    border-radius: 4px;
-    font-weight: 700;
-  }
-
-  /* Altura uniforme sin espacio entre horas */
-  .fc-timegrid-slot {
-    height: 28px !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    line-height: 1 !important;
-  }
-
-  /* RESPONSIVE PARA MÓVILES */
-  @media (max-width: 480px) {
+    /* Contenedor principal con marco */
     .marco {
-      border: none;
-      padding: 10px;
-    }
-
-    header {
-      padding: 10px;
-    }
-
-    header img.logo {
-      width: 80%;
-      max-width: 250px;
-      height: auto;
-    }
-
-    nav {
+      border: 20px solid #a259c6;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-top: 10px;
-      align-items: center;
-    }
-
-    nav a {
-      font-size: 0.9rem;
-      padding: 8px 12px;
-      width: 90%;
+      min-height: 100vh;
       box-sizing: border-box;
     }
 
-    .content {
-      padding: 10px;
-      width: 100%;
-      max-width: none;
+    /* Header y logo */
+    header {
+      padding: 20px;
     }
 
-    #calendar {
+    header img.logo {
       max-width: 100%;
+      height: auto;
+      filter: drop-shadow(0 0 6px rgba(162, 89, 198, 0.4));
+    }
+
+    /* Navegación */
+    nav {
+      margin-top: 20px;
+    }
+
+    nav a {
+      margin: 0 10px;
+      padding: 10px 20px;
+      background-color: #a259c6;
+      color: #f1c6f1;
+      text-decoration: none;
+      border-radius: 5px;
+      transition: background-color 0.3s, color 0.3s;
+      display: inline-block;
+      font-size: 1rem;
+      font-weight: 600;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    nav a:hover,
+    nav a:focus {
+      background-color: #eebae5;
+      color: #a259c6;
+      outline: none;
+    }
+
+    /* Contenido principal */
+    .content {
+      flex: 1;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-sizing: border-box;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    /* Títulos */
+    h1 {
+      margin-bottom: 20px;
+      color: #a259c6;
+      font-weight: 700;
+    }
+
+    /* Calendario */
+    #calendar {
+      width: 100%;
+      max-width: 900px;
+      margin: 20px auto;
+      background: linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* FullCalendar base */
+    .fc {
+      background-color: #f7baed;
+      border: 1px solid #c466bc;
+      border-radius: 10px;
       padding: 10px;
-      box-shadow: none;
+      font-family: Arial, sans-serif;
+      color: #5a2d70;
+      user-select: none;
     }
 
-    /* Ajusta tamaño del título del calendario */
     .fc-toolbar-title {
-      font-size: 1rem !important;
+      color: #a259c6;
+      font-size: 1.2rem;
+      font-weight: 700;
     }
 
-    /* Botones FullCalendar más pequeños en móvil */
+    /* Botones FullCalendar */
     .fc-button {
-      padding: 4px 8px !important;
-      font-size: 0.75rem !important;
+      background-color: #a259c6 !important;
+      border: none !important;
+      color: #f5beeb !important;
+      border-radius: 5px !important;
+      padding: 6px 12px !important;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.3s ease !important;
     }
 
-    /* Ajusta tamaño y altura de las horas en vista timegrid */
-    .fc-timegrid-slot-label,
-    .fc-timegrid-slot {
-      font-size: 0.65rem !important;
-      height: 24px !important;
+    .fc-button:hover,
+    .fc-button:focus {
+      background-color: #c466bc !important;
+      outline: none;
     }
 
-    /* Ajusta tamaño texto y altura eventos */
+    /* Eventos */
     .fc-daygrid-event {
-      font-size: 0.75rem !important;
-      padding: 3px 6px !important;
+      background-color: #a259c6 !important;
+      color: #f8d4f2 !important;
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: default;
+      user-select: none;
+      transition: background-color 0.25s ease;
     }
 
-    footer {
-      font-size: 0.8rem;
-      padding: 5px;
+    .fc-daygrid-event:hover {
+      background-color: #bf7bd1 !important;
     }
-  }
+
+    /* Día actual */
+    .fc-day-today {
+      background-color: #f7c3ef !important;
+    }
+
+    /* Oculta horas de pausa (14:00 a 16:00) */
+    .fc-timegrid-slot-label[data-time^="14:"],
+    .fc-timegrid-slot[data-time^="14:"],
+    .fc-timegrid-slot-label[data-time^="15:"],
+    .fc-timegrid-slot[data-time^="15:"],
+    .fc-timegrid-slot-label[data-time^="16:"],
+    .fc-timegrid-slot[data-time^="16:"] {
+      display: none !important;
+    }
+
+    /* Oculta 20:00 */
+    .fc-timegrid-slot[data-time="20:00:00"],
+    .fc-timegrid-slot-label[data-time="20:00:00"] {
+      display: none !important;
+    }
+
+    /* Etiqueta para pausa */
+    .fc-timegrid-slot[data-time="13:30:00"] {
+      border-bottom: 2px dashed #a259c6;
+      position: relative;
+    }
+
+    .fc-timegrid-slot[data-time="13:30:00"]::after {
+      content: "Pausa 14:00–16:00";
+      position: absolute;
+      left: 6px;
+      top: 2px;
+      font-size: 0.75rem;
+      color: #a259c6;
+      background: #f5bfec;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    /* Altura uniforme sin espacio entre horas */
+    .fc-timegrid-slot {
+      height: 28px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      line-height: 1 !important;
+    }
+
+    /* RESPONSIVE PARA MÓVILES */
+    @media (max-width: 480px) {
+      .marco {
+        border: none;
+        padding: 10px;
+      }
+
+      header {
+        padding: 10px;
+      }
+
+      header img.logo {
+        width: 80%;
+        max-width: 250px;
+        height: auto;
+      }
+
+      nav {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-top: 10px;
+        align-items: center;
+      }
+
+      nav a {
+        font-size: 0.9rem;
+        padding: 8px 12px;
+        width: 90%;
+        box-sizing: border-box;
+      }
+
+      .content {
+        padding: 10px;
+        width: 100%;
+        max-width: none;
+      }
+
+      #calendar {
+        max-width: 100%;
+        padding: 10px;
+        box-shadow: none;
+      }
+
+      /* Ajusta tamaño del título del calendario */
+      .fc-toolbar-title {
+        font-size: 1rem !important;
+      }
+
+      /* Botones FullCalendar más pequeños en móvil */
+      .fc-button {
+        padding: 4px 8px !important;
+        font-size: 0.75rem !important;
+      }
+
+      /* Ajusta tamaño y altura de las horas en vista timegrid */
+      .fc-timegrid-slot-label,
+      .fc-timegrid-slot {
+        font-size: 0.65rem !important;
+        height: 24px !important;
+      }
+
+      /* Ajusta tamaño texto y altura eventos */
+      .fc-daygrid-event {
+        font-size: 0.75rem !important;
+        padding: 3px 6px !important;
+      }
+
+      footer {
+        font-size: 0.8rem;
+        padding: 5px;
+      }
+    }
   </style>
 </head>
 <body>

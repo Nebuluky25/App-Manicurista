@@ -241,7 +241,7 @@ function closeModal() {
 function openEditarModal(event) {
   document.getElementById('modal-editar').style.display = 'block';
   document.getElementById('edit-id').value = event.id;
-  document.getElementById('edit-cliente').value = event.extendedProps.cliente_id;
+  document.getElementById('edit-cliente').value = event.extendedProps.cliente_id || '';
   document.getElementById('edit-fecha').value = event.startStr.substr(0,10);
   document.getElementById('edit-hora').value = event.startStr.substr(11,5);
   document.getElementById('edit-servicio').value = event.extendedProps.servicio || '';
@@ -283,7 +283,7 @@ async function crearCita(e) {
 async function editarCita(e) {
   e.preventDefault();
   const form = e.target;
-  const id = form.id.value;
+  const id = form.querySelector('input[name="id"]').value;
   const data = {
     cliente_id: form.cliente_id.value,
     fecha: form.fecha.value,
