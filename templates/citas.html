@@ -10,99 +10,15 @@
     border-radius: 10px;
     padding: 20px;
     box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
+
+    /* Mejor soporte táctil en móviles */
     touch-action: manipulation;
     -webkit-user-select: none;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
 
-  .fc {
-    font-size: 0.85rem;
-    background-color: #f8e1f4;
-    border-radius: 10px;
-    color: #a259c6;
-  }
-
-  .fc-toolbar-title {
-    color: #5a2d70;
-    font-size: 1.1rem;
-    font-weight: bold;
-  }
-
-  .fc-button {
-    background-color: #a259c6 !important;
-    color: #f8e1f4 !important;
-    border: none !important;
-    border-radius: 4px !important;
-    padding: 4px 8px;
-    font-size: 0.75rem;
-  }
-
-  .fc-button:hover {
-    background-color: #c466bc !important;
-  }
-
-  .fc-daygrid-event, .fc-timegrid-event {
-    background-color: #a259c6 !important;
-    color: #f8e1f4 !important;
-    border: none !important;
-    border-radius: 5px;
-    padding: 2px 4px;
-    font-size: 0.75rem;
-  }
-
-  .fc-day-today {
-    background-color: #ffe0fa !important;
-  }
-
-  .fc .fc-daygrid-day-number {
-    color: #5a2d70;
-    font-weight: bold;
-  }
-
-  .fc-timegrid-slot-label-cushion {
-    color: #5a2d70 !important;
-    font-weight: bold;
-  }
-
-  .fc-timegrid-slot {
-    height: 28px !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    line-height: 1 !important;
-  }
-
-  .fc-timegrid-slot-label[data-time="14:00:00"],
-  .fc-timegrid-slot-label[data-time="14:30:00"],
-  .fc-timegrid-slot-label[data-time="15:00:00"],
-  .fc-timegrid-slot-label[data-time="15:30:00"],
-  .fc-timegrid-slot[data-time="14:00:00"],
-  .fc-timegrid-slot[data-time="14:30:00"],
-  .fc-timegrid-slot[data-time="15:00:00"],
-  .fc-timegrid-slot[data-time="15:30:00"],
-  .fc-timegrid-slot[data-time="20:00:00"],
-  .fc-timegrid-slot-label[data-time="20:00:00"] {
-    display: none !important;
-  }
-
-  .fc-timegrid-slot[data-time="13:30:00"] {
-    border-bottom: 2px dashed #a259c6;
-    position: relative;
-  }
-
-  .fc-timegrid-slot[data-time="13:30:00"]::after {
-    content: "Pausa 14:00–16:00";
-    position: absolute;
-    left: 5px;
-    top: 2px;
-    font-size: 0.7rem;
-    color: #a259c6;
-    background: #f8e1f4;
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-weight: bold;
-  }
-
+  /* Ajustes para móvil (iPhone vertical) */
   @media (max-width: 480px) {
     #calendar {
       max-width: 100vw !important;
@@ -124,18 +40,21 @@
       padding: 10px !important;
     }
 
-    .fc-timegrid-slot {
-      height: 22px !important;
+    body, .marco {
+      border-width: 10px !important;
     }
 
+    /* Reducir altura de los slots para mayor densidad */
+    .fc-timegrid-slot {
+      height: 20px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+
+    /* Etiquetas de hora más pequeñas */
     .fc-timegrid-slot-label-cushion {
       font-size: 0.75rem !important;
       line-height: 1rem !important;
-    }
-
-    .fc .fc-col-header-cell {
-      font-size: 0.75rem;
-      color: #5a2d70;
     }
   }
 </style>
@@ -143,13 +62,196 @@
 
 {% block content %}
 <h1>Calendario de Citas</h1>
+
 <div id="calendar"></div>
 
-<!-- Modales... (no modificados) -->
-{{ super() }}
+<!-- Modal para nueva cita -->
+<div id="modal" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%);
+    background:linear-gradient(135deg, #efbce7 0%, #c466bc 100%);
+    padding:25px 30px; border-radius:12px; box-shadow:0 4px 15px rgba(196,102,188,0.7);
+    z-index:1000; width:320px;">
+  <form id="form-nueva-cita" style="display:flex; flex-direction:column; gap:12px;">
+    <label>Cliente:
+      <select name="cliente_id" required>
+        {% for cliente in clientes %}
+          <option value="{{ cliente.id }}">{{ cliente.nombre }} {{ cliente.apellidos }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Fecha:<input type="date" id="inputFechaForm" name="fecha" required></label>
+    <label>Hora:<input type="time" id="inputHoraForm" name="hora" required></label>
+    <label>Servicio:<input type="text" name="servicio"></label>
+    <label>Notas:<textarea name="notas" rows="3"></textarea></label>
+    <div style="display:flex; justify-content:space-between;">
+      <button type="submit">Crear cita</button>
+      <button type="button" onclick="closeModal()">Cancelar</button>
+    </div>
+  </form>
+</div>
+
+<!-- Modal para editar cita -->
+<div id="modal-editar" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%);
+    background:linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
+    padding:25px 30px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.2);
+    z-index:1000; width:320px;">
+  <form id="form-editar-cita" style="display:flex; flex-direction:column; gap:12px;">
+    <input type="hidden" id="edit-id" name="id">
+    <label>Cliente:
+      <select id="edit-cliente" name="cliente_id" required>
+        {% for cliente in clientes %}
+          <option value="{{ cliente.id }}">{{ cliente.nombre }} {{ cliente.apellidos }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Fecha:<input type="date" id="edit-fecha" name="fecha" required></label>
+    <label>Hora:<input type="time" id="edit-hora" name="hora" required></label>
+    <label>Servicio:<input type="text" id="edit-servicio" name="servicio"></label>
+    <label>Notas:<textarea id="edit-notas" name="notas" rows="3"></textarea></label>
+    <div style="display:flex; justify-content:space-between;">
+      <button type="submit">Guardar cambios</button>
+      <button type="button" onclick="closeEditModal()">Cancelar</button>
+    </div>
+  </form>
+  <button id="btn-eliminar-cita" style="margin-top:8px; background:#d9534f; color:#cf9fc7; border:none; padding:8px; border-radius:6px; width:100%;">Cancelar cita</button>
+</div>
 {% endblock %}
 
 {% block extra_js %}
-<!-- FullCalendar y lógica JavaScript -->
-{{ super() }}
+<!-- FullCalendar -->
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/locales-all.global.min.js"></script>
+
+<script>
+let calendar; // global para refrescar eventos
+
+document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const res = await fetch("{{ request.url_for('api_citas') }}", {
+      headers: { "x-api-key": "{{ api_key }}" }
+    });
+    if (!res.ok) throw new Error(`Error ${res.status}`);
+    const events = await res.json();
+
+    const calendarEl = document.getElementById('calendar');
+    calendar = new FullCalendar.Calendar(calendarEl, {
+      locale: 'es',
+      initialView: 'timeGridWeek',
+      headerToolbar: {
+        left: 'prev,next today',
+        center: 'title',
+        right: 'timeGridWeek,timeGridDay'
+      },
+      slotMinTime: '10:00:00',
+      slotMaxTime: '20:00:00',  // justo 20:00 para no dejar hueco extra
+      slotDuration: '00:15:00', // intervalos de 15 minutos
+
+      businessHours: [
+        { daysOfWeek: [1, 2, 3, 4, 5, 6], startTime: '10:00', endTime: '13:00' },
+        { daysOfWeek: [1, 2, 3, 4, 5, 6], startTime: '16:00', endTime: '20:00' }
+      ],
+
+      hiddenDays: [0], // Domingo oculto
+
+      events,
+      selectable: true,
+      selectLongPressDelay: 0,
+      eventLongPressDelay: 0,
+      longPressDelay: 0,
+
+      select(info) {
+        document.getElementById('inputFechaForm').value = info.startStr.slice(0,10);
+        document.getElementById('inputHoraForm').value = info.startStr.slice(11,16);
+        openModal();
+      },
+
+      eventClick(info) {
+        const ev = info.event;
+        const props = ev.extendedProps || {};
+
+        document.getElementById('edit-id').value = ev.id;
+        document.getElementById('edit-cliente').value = props.cliente_id || '';
+        document.getElementById('edit-fecha').value = ev.startStr.slice(0,10);
+        document.getElementById('edit-hora').value = ev.startStr.slice(11,16);
+        document.getElementById('edit-servicio').value = ev.title || '';
+        document.getElementById('edit-notas').value = props.notas || '';
+
+        openEditModal();
+      }
+    });
+
+    calendar.render();
+
+    // Eventos formularios crear/editar/cancelar cita
+    document.getElementById('form-nueva-cita').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const data = new FormData(form);
+      const body = new URLSearchParams();
+      for (const pair of data) body.append(pair[0], pair[1]);
+
+      try {
+        const res = await fetch("/citas/nueva", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: body.toString()
+        });
+        if (!res.ok) throw new Error(`Error al crear cita: ${res.status}`);
+
+        closeModal();
+        calendar.refetchEvents();
+      } catch (error) {
+        alert(error.message);
+      }
+    });
+
+    document.getElementById('form-editar-cita').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const id = document.getElementById('edit-id').value;
+      const data = new FormData(form);
+      const body = new URLSearchParams();
+      for (const pair of data) body.append(pair[0], pair[1]);
+
+      try {
+        const res = await fetch(`/citas/editar/${id}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: body.toString()
+        });
+        if (!res.ok) throw new Error(`Error al editar cita: ${res.status}`);
+
+        closeEditModal();
+        calendar.refetchEvents();
+      } catch (error) {
+        alert(error.message);
+      }
+    });
+
+    document.getElementById('btn-eliminar-cita').addEventListener('click', async () => {
+      const id = document.getElementById('edit-id').value;
+      if (!confirm("¿Seguro que quieres cancelar esta cita?")) return;
+
+      try {
+        const res = await fetch(`/citas/cancelar/${id}`, {
+          method: "POST"
+        });
+        if (!res.ok) throw new Error(`Error al cancelar cita: ${res.status}`);
+
+        closeEditModal();
+        calendar.refetchEvents();
+      } catch (error) {
+        alert(error.message);
+      }
+    });
+
+  } catch (e) {
+    console.error('Error inicializando calendario:', e);
+  }
+});
+
+function openModal() { document.getElementById('modal').style.display = 'block'; }
+function closeModal(){ document.getElementById('modal').style.display = 'none'; }
+function openEditModal(){ document.getElementById('modal-editar').style.display = 'block'; }
+function closeEditModal(){ document.getElementById('modal-editar').style.display = 'none'; }
+</script>
 {% endblock %}
