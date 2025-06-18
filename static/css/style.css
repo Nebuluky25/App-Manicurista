@@ -1,41 +1,45 @@
-/* Base y fondo general */
+/* Paleta base */
+:root {
+  --primary: #a259c6;
+  --secondary: #c466bc;
+  --accent: #efbce7;
+  --light-bg: #f8e1f4;
+  --text-light: #f1c6f1;
+  --text-dark: #333;
+}
+
+/* Reset y base */
 html, body {
   height: 100%;
   margin: 0;
-  padding: 0;
+  padding: 20px;
   overflow-x: hidden;
   font-family: Arial, sans-serif;
-  background: linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
-  min-height: 100vh;
-  color: #333;
+  background: linear-gradient(135deg, var(--light-bg) 0%, var(--secondary) 100%);
+  color: var(--text-dark);
   -webkit-tap-highlight-color: transparent;
 
-  /* Centramos todo el contenido */
   display: flex;
   flex-direction: column;
-  justify-content: center; /* vertical */
-  align-items: center;     /* horizontal */
+  align-items: center;
+  justify-content: flex-start;
   text-align: center;
   box-sizing: border-box;
-  padding: 20px;
 }
 
-/* Contenedor principal con marco */
+/* Contenedor principal */
 .marco {
-  border: 20px solid #a259c6;
+  border: 20px solid var(--primary);
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  box-sizing: border-box;
-
-  /* Centramos contenido dentro */
   justify-content: center;
   align-items: center;
-  text-align: center;
   padding: 20px;
   width: 100%;
   max-width: 960px;
   margin: 0 auto;
+  box-sizing: border-box;
 }
 
 /* Contenido */
@@ -44,7 +48,6 @@ html, body {
   width: 100%;
   padding: 10px 15px;
   box-sizing: border-box;
-
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -53,20 +56,92 @@ html, body {
 
 /* Textos */
 h1, h2 {
-  color: #333;
+  color: var(--text-dark);
   margin-bottom: 0.5em;
 }
 
 h1 {
-  color: #a259c6;
+  color: var(--primary);
   font-weight: 700;
   margin-bottom: 20px;
   text-align: center;
 }
 
+/* Logo */
+.logo {
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  display: block;
+  margin: 0 auto 30px;
+  filter: drop-shadow(0 0 4px rgba(162, 89, 198, 0.3));
+}
+
+/* Frase bienvenida */
+.welcome-text {
+  font-family: 'Brush Script MT', cursive, Arial, sans-serif;
+  color: #000;
+  font-size: 1.6rem;
+  text-align: center;
+  margin: 10px 0 15px;
+  user-select: none;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+}
+
+/* Navegación */
+nav {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin-top: 0;
+}
+
+/* Botones y enlaces uniformes */
+button,
+nav a,
+#btn-historial-citas,
+#btn-eliminar-cita {
+  background: var(--primary);
+  color: var(--text-light);
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 1rem;
+  box-shadow: 0 4px 8px rgba(162, 89, 198, 0.3);
+  transition: background-color 0.3s ease, color 0.3s ease;
+  text-decoration: none;
+  user-select: none;
+}
+
+button:hover,
+nav a:hover,
+#btn-historial-citas:hover,
+#btn-eliminar-cita:hover {
+  background: var(--accent);
+  color: var(--primary);
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Botón historial específico */
+#btn-historial-citas {
+  margin: 20px auto 10px;
+  display: block;
+}
+
+/* Botón eliminar cita */
+#btn-eliminar-cita {
+  margin-top: 8px;
+  width: 100%;
+  background: #d9534f;
+  color: #fff;
+}
+
 /* Listas */
 ul {
-  list-style-type: none;
+  list-style: none;
   padding: 0;
   margin: 0;
 }
@@ -84,129 +159,51 @@ li:hover {
   background-color: #f9e6f7;
 }
 
-/* Logo */
-.logo {
-  width: 100%;
-  max-width: 500px;
-  height: auto;
-  display: block;
-  margin: 0 auto 30px auto;
-  filter: drop-shadow(0 0 4px rgba(162, 89, 198, 0.3));
-}
-
-/* Frase debajo del logo */
-.welcome-text {
-  font-family: 'Brush Script MT', cursive, 'Lucida Handwriting', cursive, Arial, sans-serif;
-  color: #000000;
-  font-size: 1.6rem;
-  text-align: center;
-  margin: 10px 0 15px;
-  user-select: none;
-  text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
-}
-
-/* Navegación */
-nav {
-  display: flex;
-  justify-content: center;
-  gap: 40px;
-  margin-top: 0;
-}
-
-nav a {
-  min-width: 110px;
-  text-align: center;
-  margin: 0 10px;
-  padding: 10px 20px;
-  background-color: #a259c6;
-  color: #f1c6f1;
-  text-decoration: none;
-  border-radius: 5px;
-  transition: background-color 0.3s, color 0.3s;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  user-select: none;
-  display: inline-block;
-}
-
-nav a:hover,
-nav a:focus {
-  background-color: #eebae5;
-  color: #a259c6;
-  outline: 3px solid #a259c6;
-  outline-offset: 2px;
-}
-
-/* Botón historial con degradado */
-#btn-historial-citas {
-  display: block;
-  margin: 20px auto 10px auto;
-  padding: 12px 24px;
-  font-size: 1.1rem;
-  font-weight: 600;
-  background: linear-gradient(135deg, #efbce7 0%, #c466bc 100%);
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  box-shadow: 0 4px 10px rgba(196,102,188,0.6);
-  transition: background 0.3s ease;
-  touch-action: manipulation;
-}
-
-#btn-historial-citas:hover {
-  background: linear-gradient(135deg, #c466bc 0%, #a259c6 100%);
-}
-
-/* FullCalendar base */
+/* Calendario */
 #calendar {
   width: 100%;
   max-width: 900px;
-  margin: 20px auto;
-  box-sizing: border-box;
-  overflow-x: auto;
+  margin: 5px auto;
+  padding: 15px;
   background-color: #fff;
   border-radius: 12px;
   box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
-  padding: 15px;
-  height: 960px;
-  overflow-y: hidden;
+  box-sizing: border-box;
+  overflow-x: auto;
 }
 
-/* FullCalendar styles */
+/* FullCalendar estilo */
 .fc {
-  background-color: #f8e1f4;
-  border: 1px solid #c466bc;
+  background-color: var(--light-bg);
+  border: 1px solid var(--secondary);
   border-radius: 10px;
   padding: 10px;
-  color: #a259c6;
+  color: var(--primary);
   font-family: Arial, sans-serif;
   font-size: 0.9rem;
 }
 
 .fc-toolbar-title {
-  color: #a259c6;
+  color: var(--primary);
   font-size: 1.3rem;
   font-weight: 700;
   margin-bottom: 0.5rem;
 }
 
 .fc-button {
-  background-color: #a259c6 !important;
+  background-color: var(--primary) !important;
   border: none !important;
-  color: #efb9e6 !important;
+  color: var(--accent) !important;
   border-radius: 4px !important;
   padding: 6px 12px;
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.3s ease;
 }
 
 .fc-button:hover,
 .fc-button:focus {
-  background-color: #c466bc !important;
+  background-color: var(--secondary) !important;
   outline: none;
 }
 
@@ -216,16 +213,14 @@ nav a:focus {
 
 .fc-daygrid-event,
 .fc-timegrid-event {
-  background-color: #a259c6 !important;
-  color: #f1b2e6 !important;
+  background-color: var(--primary) !important;
+  color: var(--accent) !important;
   border: none !important;
   border-radius: 5px;
   padding: 4px 8px;
   font-size: 0.8rem;
   font-weight: 600;
-  cursor: default;
   user-select: none;
-  transition: background-color 0.25s ease;
 }
 
 .fc-daygrid-event:hover,
@@ -235,11 +230,6 @@ nav a:focus {
 
 .fc-day-today {
   background-color: #f3bdea !important;
-}
-
-.fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number,
-.fc .fc .fc-timegrid-col.fc-day-today .fc-scrollgrid-sync-inner {
-  background-color: #d598cb !important;
 }
 
 .fc .fc-daygrid-day-number {
@@ -262,7 +252,7 @@ nav a:focus {
 }
 
 .fc-timegrid-slot[data-time="13:30:00"] {
-  border-bottom: 2px dashed #a259c6;
+  border-bottom: 2px dashed var(--primary);
   position: relative;
 }
 
@@ -272,7 +262,7 @@ nav a:focus {
   left: 6px;
   top: 2px;
   font-size: 0.75rem;
-  color: #a259c6;
+  color: var(--primary);
   background: #f5bfec;
   padding: 2px 8px;
   border-radius: 4px;
@@ -293,7 +283,7 @@ nav a:focus {
   top: 10%;
   left: 50%;
   transform: translateX(-50%);
-  background: linear-gradient(135deg, #efbce7 0%, #c466bc 100%);
+  background: linear-gradient(135deg, var(--accent) 0%, var(--secondary) 100%);
   padding: 25px 30px;
   border-radius: 12px;
   box-shadow: 0 4px 15px rgba(196,102,188,0.7);
@@ -303,23 +293,7 @@ nav a:focus {
   max-height: 90vh;
 }
 
-#modal-editar {
-  background: linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
-}
-
-/* Botón eliminar cita */
-#btn-eliminar-cita {
-  margin-top: 8px;
-  background: #d9534f;
-  color: #fff;
-  font-weight: bold;
-  border: none;
-  padding: 8px;
-  border-radius: 6px;
-  width: 100%;
-}
-
-/* Responsive móvil */
+/* Responsive */
 @media (max-width: 480px) {
   body {
     padding: 10px;
@@ -351,7 +325,7 @@ nav a:focus {
     margin: 10px auto;
     box-shadow: none;
     max-width: 100%;
-    height: 80vh;
+    height: auto;
     overflow-y: auto;
   }
 
@@ -372,14 +346,13 @@ nav a:focus {
 
   .historial-btn {
     margin-top: 20px;
-    background-color: #a259c6;
-    color: #efb3e5;
+    background-color: var(--primary);
+    color: var(--accent);
     border: none;
     padding: 10px 20px;
     border-radius: 5px;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.3s ease;
   }
 
   .form-filtro-clientes {

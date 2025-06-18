@@ -9,7 +9,7 @@
 <div id="calendar"></div>
 
 <!-- Modal nueva cita -->
-<div id="modal">
+<div id="modal" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%); background:#fff; padding:20px; border:1px solid #ccc; z-index:1000;">
   <form id="form-nueva-cita" style="display:flex; flex-direction:column; gap:12px;">
     <label>Cliente:
       <select name="cliente_id" required>
@@ -30,7 +30,7 @@
 </div>
 
 <!-- Modal editar cita -->
-<div id="modal-editar">
+<div id="modal-editar" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%); background:#fff; padding:20px; border:1px solid #ccc; z-index:1000;">
   <form id="form-editar-cita" style="display:flex; flex-direction:column; gap:12px;">
     <input type="hidden" id="edit-id" name="id">
     <label>Cliente:
@@ -49,7 +49,7 @@
       <button type="button" onclick="closeEditModal()">Cancelar</button>
     </div>
   </form>
-  <button id="btn-eliminar-cita">Cancelar cita</button>
+  <button id="btn-eliminar-cita" style="margin-top:10px; background:#e74c3c; color:white; border:none; padding:8px; cursor:pointer;">Cancelar cita</button>
 </div>
 {% endblock %}
 
@@ -58,7 +58,14 @@
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/locales-all.global.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  const minTime = "10:00:00", maxTime = "20:01:00";
+  const minTime = "10:00:00", maxTime = "21:00:00";
+
+  // Definición de horarios de negocio con pausa de 14:00-16:00
+  const businessHours = [
+    { daysOfWeek: [1,2,3,4,5], startTime: '10:00', endTime: '13:00' },
+    { daysOfWeek: [1,2,3,4,5], startTime: '16:00', endTime: '21:00' }
+  ];
+
   const calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
     initialView: 'timeGridWeek',
     locale: 'es',
@@ -68,19 +75,22 @@ document.addEventListener('DOMContentLoaded', () => {
     slotMaxTime: maxTime,
     nowIndicator: true,
     dayHeaderFormat: { weekday: 'short', day: 'numeric', omitCommas: true },
-    hiddenDays: [0],
-    businessHours: [
-      { daysOfWeek: [1,2,3,4,5], startTime: '10:00', endTime: '13:00' },
-      { daysOfWeek: [1,2,3,4,5], startTime: '16:00', endTime: '20:00' }
-    ],
+    hiddenDays: [0], // domingo oculto
+    businessHours: businessHours,
     selectable: true,
     selectMirror: true,
-    selectOverlap: true,
-    unselectAuto: false,
+    selectOverlap: false,
+    unselectAuto: true,
     events: "{{ request.url_for('api_citas') }}",
     eventDisplay: 'block',
     eventClick: info => openEditarModal(info.event),
-    select: info => openModal(info.startStr.substr(0,10), info.startStr.substr(11,5)),
+    select: info => {
+      // FullCalendar da start como Date, convertir a ISO strings
+      const fecha = info.startStr.substr(0,10);
+      const hora = info.startStr.substr(11,5);
+      openModal(fecha, hora);
+      calendar.unselect();
+    },
     headerToolbar: {
       left: 'prev,next today',
       center: 'title',
@@ -89,9 +99,11 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   calendar.render();
 
+  // Botón para cambiar entre vista semanal y mensual (historial)
   document.getElementById('btn-historial-citas').addEventListener('click', () => {
     const vista = calendar.view.type === 'dayGridMonth' ? 'timeGridWeek' : 'dayGridMonth';
     calendar.changeView(vista);
+
     if (vista === 'dayGridMonth') {
       calendar.setOption('hiddenDays', []);
       calendar.setOption('businessHours', false);
@@ -101,10 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
       calendar.setOption('height', 650);
     } else {
       calendar.setOption('hiddenDays', [0]);
-      calendar.setOption('businessHours', [
-        { daysOfWeek: [1,2,3,4,5], startTime: '10:00', endTime: '13:00' },
-        { daysOfWeek: [1,2,3,4,5], startTime: '16:00', endTime: '21:00' }
-      ]);
+      calendar.setOption('businessHours', businessHours);
       calendar.setOption('slotMinTime', minTime);
       calendar.setOption('slotMaxTime', maxTime);
       calendar.setOption('selectable', true);
@@ -112,90 +121,114 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // Validación de hora para que esté dentro de los horarios permitidos
   const horaEsValida = h => (h >= "10:00" && h < "13:00") || (h >= "16:00" && h < "21:00");
 
+  // Crear cita
   document.getElementById('form-nueva-cita').addEventListener('submit', async e => {
     e.preventDefault();
     const form = e.target;
     const data = Object.fromEntries(new FormData(form));
-    if (!horaEsValida(data.hora)) return alert("Hora inválida: debe ser de 10–13 o 16–21.");
-    await fetch("{{ request.url_for('api_citas') }}", {
-      method: 'POST',
-      headers: { 'Content-Type':'application/json', 'x-api-key': "{{ api_key }}" },
-      body: JSON.stringify(data)
-    }).then(res => {
+    if (!horaEsValida(data.hora)) {
+      alert("Hora inválida: debe ser de 10–13 o 16–21.");
+      return;
+    }
+    try {
+      const res = await fetch("{{ request.url_for('api_citas') }}", {
+        method: 'POST',
+        headers: { 'Content-Type':'application/json', 'x-api-key': "{{ api_key }}" },
+        body: JSON.stringify(data)
+      });
       if (!res.ok) throw new Error();
-      closeModal(); calendar.refetchEvents();
-    }).catch(() => alert('Error al crear cita'));
+      closeModal();
+      calendar.refetchEvents();
+    } catch {
+      alert('Error al crear cita');
+    }
   });
 
+  // Editar cita
   document.getElementById('form-editar-cita').addEventListener('submit', async e => {
     e.preventDefault();
     const form = e.target;
     const data = Object.fromEntries(new FormData(form));
-    if (!horaEsValida(data.hora)) return alert("Hora inválida: debe ser de 10–13 o 16–21.");
-    await fetch(`{{ request.url_for('api_citas') }}/${data.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type':'application/json', 'x-api-key': "{{ api_key }}" },
-      body: JSON.stringify(data)
-    }).then(res => {
+    if (!horaEsValida(data.hora)) {
+      alert("Hora inválida: debe ser de 10–13 o 16–21.");
+      return;
+    }
+    try {
+      const res = await fetch(`{{ request.url_for('api_citas') }}/${data.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type':'application/json', 'x-api-key': "{{ api_key }}" },
+        body: JSON.stringify(data)
+      });
       if (!res.ok) throw new Error();
-      closeEditModal(); calendar.refetchEvents();
-    }).catch(() => alert('Error al actualizar cita'));
+      closeEditModal();
+      calendar.refetchEvents();
+    } catch {
+      alert('Error al actualizar cita');
+    }
   });
 
+  // Eliminar cita
   document.getElementById('btn-eliminar-cita').addEventListener('click', async () => {
     const id = document.getElementById('edit-id').value;
     if (!confirm('¿Cancelar esta cita?')) return;
-    await fetch(`{{ request.url_for('api_citas') }}/${id}`, {
-      method: 'DELETE',
-      headers: { 'x-api-key': "{{ api_key }}" }
-    }).then(res => {
+    try {
+      const res = await fetch(`{{ request.url_for('api_citas') }}/${id}`, {
+        method: 'DELETE',
+        headers: { 'x-api-key': "{{ api_key }}" }
+      });
       if (!res.ok) throw new Error();
-      closeEditModal(); calendar.refetchEvents();
-    }).catch(() => alert('Error al cancelar cita'));
+      closeEditModal();
+      calendar.refetchEvents();
+    } catch {
+      alert('Error al cancelar cita');
+    }
   });
 
-  // Compatibilidad táctil adicional para móviles
-  document.getElementById('calendar').addEventListener('touchend', (e) => {
+  // Abrir modal al hacer click en una celda vacía (solo en vista semanal)
+  document.getElementById('calendar').addEventListener('click', e => {
     const cell = e.target.closest('.fc-timegrid-slot');
     if (cell) {
-      const dateStr = cell.getAttribute('data-time') || cell.dataset.time;
+      // En FullCalendar 6, data-time no siempre está, se usa data-time el de la columna y el data-date en padre
+      const time = cell.getAttribute('data-time') || cell.dataset.time;
       const dayEl = cell.closest('[data-date]');
-      if (dayEl) {
+      if (dayEl && time) {
         const fecha = dayEl.dataset.date;
-        const hora = dateStr?.substring(0, 5);
-        if (fecha && hora) openModal(fecha, hora);
+        const hora = time.substring(0,5);
+        openModal(fecha, hora);
       }
     }
   });
+
+  // Funciones para mostrar/ocultar modales
+  window.openModal = (fecha, hora) => {
+    document.getElementById('modal').style.display = 'block';
+    const form = document.getElementById('form-nueva-cita');
+    form.querySelector('input[name="fecha"]').value = fecha;
+    form.querySelector('input[name="hora"]').value = hora;
+  };
+
+  window.closeModal = () => {
+    document.getElementById('modal').style.display = 'none';
+    document.getElementById('form-nueva-cita').reset();
+  };
+
+  window.openEditarModal = (event) => {
+    document.getElementById('modal-editar').style.display = 'block';
+    document.getElementById('edit-id').value = event.id;
+    document.getElementById('edit-cliente').value = event.extendedProps.cliente_id || '';
+    document.getElementById('edit-fecha').value = event.startStr.substr(0,10);
+    document.getElementById('edit-hora').value = event.startStr.substr(11,5);
+    document.getElementById('edit-servicio').value = event.extendedProps.servicio || '';
+    document.getElementById('edit-notas').value = event.extendedProps.notas || '';
+  };
+
+  window.closeEditModal = () => {
+    document.getElementById('modal-editar').style.display = 'none';
+    document.getElementById('form-editar-cita').reset();
+  };
 });
-
-function openModal(fecha, hora) {
-  document.getElementById('modal').style.display = 'block';
-  document.querySelector('#form-nueva-cita input[name="fecha"]').value = fecha;
-  document.querySelector('#form-nueva-cita input[name="hora"]').value = hora;
-}
-
-function closeModal() {
-  document.getElementById('modal').style.display = 'none';
-  document.getElementById('form-nueva-cita').reset();
-}
-
-function openEditarModal(event) {
-  document.getElementById('modal-editar').style.display = 'block';
-  document.getElementById('edit-id').value = event.id;
-  document.getElementById('edit-cliente').value = event.extendedProps.cliente_id || '';
-  document.getElementById('edit-fecha').value = event.startStr.substr(0,10);
-  document.getElementById('edit-hora').value = event.startStr.substr(11,5);
-  document.getElementById('edit-servicio').value = event.extendedProps.servicio || '';
-  document.getElementById('edit-notas').value = event.extendedProps.notas || '';
-}
-
-function closeEditModal() {
-  document.getElementById('modal-editar').style.display = 'none';
-  document.getElementById('form-editar-cita').reset();
-}
 </script>
-
 {% endblock %}

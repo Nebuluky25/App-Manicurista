@@ -64,6 +64,15 @@
 
 <!-- Script para alternar visibilidad -->
 <script>
+  document.getElementById('btn-toggle-historial').addEventListener('click', () => {
+  const divHistorial = document.getElementById('historial-clientes');
+  if (divHistorial.style.display === 'none') {
+    divHistorial.style.display = 'block';
+  } else {
+    divHistorial.style.display = 'none';
+  }
+});
+
   function toggleHistorial() {
     const div = document.getElementById("historialClientes");
     div.style.display = div.style.display === "none" ? "block" : "none";
