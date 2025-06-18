@@ -2,55 +2,57 @@
 {% block title %}Citas{% endblock %}
 
 {% block content %}
-<h1>Calendario de Citas</h1>
+<main class="content" style="margin-top: 1em; padding: 1em;">
+  <h1 style="margin-bottom: 1em;">Calendario de Citas</h1>
 
-<button id="btn-historial-citas" type="button">Historial de Citas (vista mensual)</button>
+  <button id="btn-historial-citas" type="button" style="margin-bottom: 1em;">Historial de Citas (vista mensual)</button>
 
-<div id="calendar"></div>
+  <div id="calendar"></div>
 
-<!-- Modal nueva cita -->
-<div id="modal" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%); background:#fff; padding:20px; border:1px solid #ccc; z-index:1000;">
-  <form id="form-nueva-cita" style="display:flex; flex-direction:column; gap:12px;">
-    <label>Cliente:
-      <select name="cliente_id" required>
-        {% for cliente in clientes %}
-          <option value="{{ cliente.id }}">{{ cliente.nombre }} {{ cliente.apellidos }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <label>Fecha:<input type="date" name="fecha" required></label>
-    <label>Hora:<input type="time" name="hora" required></label>
-    <label>Servicio:<input type="text" name="servicio"></label>
-    <label>Notas:<textarea name="notas" rows="3"></textarea></label>
-    <div style="display:flex; justify-content:space-between;">
-      <button type="submit">Crear cita</button>
-      <button type="button" onclick="closeModal()">Cancelar</button>
-    </div>
-  </form>
-</div>
+  <!-- Modal nueva cita -->
+  <div id="modal" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%); background:#fff; padding:20px; border:1px solid #ccc; z-index:1000; width:90%; max-width:400px; border-radius: 12px;">
+    <form id="form-nueva-cita" style="display:flex; flex-direction:column; gap:12px;">
+      <label>Cliente:
+        <select name="cliente_id" required>
+          {% for cliente in clientes %}
+            <option value="{{ cliente.id }}">{{ cliente.nombre }} {{ cliente.apellidos }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Fecha:<input type="date" name="fecha" required></label>
+      <label>Hora:<input type="time" name="hora" required></label>
+      <label>Servicio:<input type="text" name="servicio"></label>
+      <label>Notas:<textarea name="notas" rows="3"></textarea></label>
+      <div style="display:flex; justify-content:space-between;">
+        <button type="submit">Crear cita</button>
+        <button type="button" onclick="closeModal()">Cancelar</button>
+      </div>
+    </form>
+  </div>
 
-<!-- Modal editar cita -->
-<div id="modal-editar" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%); background:#fff; padding:20px; border:1px solid #ccc; z-index:1000;">
-  <form id="form-editar-cita" style="display:flex; flex-direction:column; gap:12px;">
-    <input type="hidden" id="edit-id" name="id">
-    <label>Cliente:
-      <select id="edit-cliente" name="cliente_id" required>
-        {% for cliente in clientes %}
-          <option value="{{ cliente.id }}">{{ cliente.nombre }} {{ cliente.apellidos }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <label>Fecha:<input type="date" id="edit-fecha" name="fecha" required></label>
-    <label>Hora:<input type="time" id="edit-hora" name="hora" required></label>
-    <label>Servicio:<input type="text" id="edit-servicio" name="servicio"></label>
-    <label>Notas:<textarea id="edit-notas" name="notas" rows="3"></textarea></label>
-    <div style="display:flex; justify-content:space-between;">
-      <button type="submit">Guardar cambios</button>
-      <button type="button" onclick="closeEditModal()">Cancelar</button>
-    </div>
-  </form>
-  <button id="btn-eliminar-cita" style="margin-top:10px; background:#e74c3c; color:white; border:none; padding:8px; cursor:pointer;">Cancelar cita</button>
-</div>
+  <!-- Modal editar cita -->
+  <div id="modal-editar" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%); background:#fff; padding:20px; border:1px solid #ccc; z-index:1000; width:90%; max-width:400px; border-radius: 12px;">
+    <form id="form-editar-cita" style="display:flex; flex-direction:column; gap:12px;">
+      <input type="hidden" id="edit-id" name="id">
+      <label>Cliente:
+        <select id="edit-cliente" name="cliente_id" required>
+          {% for cliente in clientes %}
+            <option value="{{ cliente.id }}">{{ cliente.nombre }} {{ cliente.apellidos }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Fecha:<input type="date" id="edit-fecha" name="fecha" required></label>
+      <label>Hora:<input type="time" id="edit-hora" name="hora" required></label>
+      <label>Servicio:<input type="text" id="edit-servicio" name="servicio"></label>
+      <label>Notas:<textarea id="edit-notas" name="notas" rows="3"></textarea></label>
+      <div style="display:flex; justify-content:space-between;">
+        <button type="submit">Guardar cambios</button>
+        <button type="button" onclick="closeEditModal()">Cancelar</button>
+      </div>
+    </form>
+    <button id="btn-eliminar-cita" style="margin-top:10px; background:#e74c3c; color:white; border:none; padding:8px; cursor:pointer; width:100%; border-radius: 6px;">Cancelar cita</button>
+  </div>
+</main>
 {% endblock %}
 
 {% block extra_js %}
@@ -60,7 +62,6 @@
 document.addEventListener('DOMContentLoaded', () => {
   const minTime = "10:00:00", maxTime = "21:00:00";
 
-  // Horarios de negocio con pausa 14:00-16:00
   const businessHours = [
     { daysOfWeek: [1,2,3,4,5], startTime: '10:00', endTime: '13:00' },
     { daysOfWeek: [1,2,3,4,5], startTime: '16:00', endTime: '21:00' }
@@ -76,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
     slotMaxTime: maxTime,
     nowIndicator: true,
     dayHeaderFormat: { weekday: 'short', day: 'numeric', omitCommas: true },
-    hiddenDays: [0], // domingo oculto
+    hiddenDays: [0],
     businessHours: businessHours,
     selectable: true,
     selectMirror: true,
@@ -86,8 +87,6 @@ document.addEventListener('DOMContentLoaded', () => {
     eventDisplay: 'block',
     eventClick: info => openEditarModal(info.event),
     select: info => {
-      // Este select funciona bien en desktop para seleccionar rango o celda.
-      // En móvil suele fallar o no activarse, por eso añadimos listener extra abajo.
       const fecha = info.startStr.substr(0,10);
       const hora = info.startStr.substr(11,5);
       openModal(fecha, hora);
@@ -101,7 +100,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   calendar.render();
 
-  // Botón cambiar vista semanal/mensual
   document.getElementById('btn-historial-citas').addEventListener('click', () => {
     const vista = calendar.view.type === 'dayGridMonth' ? 'timeGridWeek' : 'dayGridMonth';
     calendar.changeView(vista);
@@ -123,10 +121,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Validación de hora dentro de horarios
   const horaEsValida = h => (h >= "10:00" && h < "13:00") || (h >= "16:00" && h < "21:00");
 
-  // Crear cita
   document.getElementById('form-nueva-cita').addEventListener('submit', async e => {
     e.preventDefault();
     const form = e.target;
@@ -149,7 +145,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Editar cita
   document.getElementById('form-editar-cita').addEventListener('submit', async e => {
     e.preventDefault();
     const form = e.target;
@@ -172,7 +167,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Eliminar cita
   document.getElementById('btn-eliminar-cita').addEventListener('click', async () => {
     const id = document.getElementById('edit-id').value;
     if (!confirm('¿Cancelar esta cita?')) return;
@@ -189,30 +183,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // ---- MODIFICACIÓN PARA MÓVIL: abrir modal al tocar celda vacía en timeGridWeek ----
-  // Como el evento 'select' no funciona bien en móvil, añadimos listener de toque.
-  // Solo en vista 'timeGridWeek' y para evitar interferir con click en eventos.
-
   calendarEl.addEventListener('click', (e) => {
-    // Solo si estamos en vista semanal
     if (calendar.view.type !== 'timeGridWeek') return;
-
-    // Evitar que clicks en evento abran el modal de creación
     if (e.target.closest('.fc-event')) return;
-
-    // Buscar celda de hora: en FullCalendar 6 el selector suele ser '.fc-timegrid-slot'
     const slot = e.target.closest('.fc-timegrid-slot');
-
     if (slot) {
-      // La celda debe tener atributo data-time
       let time = slot.getAttribute('data-time') || slot.dataset.time;
-      // La columna día tiene atributo data-date en padre cercano
       let dayCell = slot.closest('[data-date]');
       if (time && dayCell) {
-        // Extraemos fecha y hora
         const fecha = dayCell.dataset.date;
         const hora = time.substring(0,5);
-        // Validar hora antes de abrir modal
         if (!horaEsValida(hora)) {
           alert("Hora inválida: debe ser de 10–13 o 16–21.");
           return;
@@ -222,7 +202,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Funciones para mostrar/ocultar modales
   window.openModal = (fecha, hora) => {
     document.getElementById('modal').style.display = 'block';
     const form = document.getElementById('form-nueva-cita');
