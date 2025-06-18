@@ -94,6 +94,7 @@ nav a {
   transition: background-color 0.3s ease;
   touch-action: manipulation;
 }
+
 #btn-historial-citas:hover {
   background: #a53a94;
 }
@@ -204,6 +205,7 @@ nav a {
   border-bottom: 2px dashed #a259c6;
   position: relative;
 }
+
 .fc-timegrid-slot[data-time="13:30:00"]::after {
   content: "Pausa 14:00–16:00";
   position: absolute;
@@ -301,5 +303,51 @@ nav a {
 
   ul li {
     font-size: 0.9rem;
+  }
+
+  .nuevo-cliente-btn {
+    margin-bottom: 20px;
+    display: inline-block;
+  }
+
+  .historial-btn {
+    margin-top: 20px;
+    background-color: #a259c6;
+    color: #efb3e5;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+
+  .form-filtro-clientes {
+    max-width: 600px;
+    margin: 20px auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .input-filtro {
+    flex: 1 1 45%;
+    padding: 8px;
+    border: 1px solid #a259c6;
+    border-radius: 5px;
+    color: #5a2d70;
+    font-weight: 600;
+  }
+
+  .btn-buscar {
+    flex: 1 1 100%;
+    background-color: #a259c6;
+    color: #f6c4ee;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-weight: 700;
+    cursor: pointer;
   }
 }

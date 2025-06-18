@@ -58,7 +58,7 @@
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/locales-all.global.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-  const minTime = "10:00:00", maxTime = "20:00:00";
+  const minTime = "10:00:00", maxTime = "20:01:00";
   const calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
     initialView: 'timeGridWeek',
     locale: 'es',
@@ -75,7 +75,8 @@ document.addEventListener('DOMContentLoaded', () => {
     ],
     selectable: true,
     selectMirror: true,
-    selectOverlap: false,
+    selectOverlap: true,
+    unselectAuto: false,
     events: "{{ request.url_for('api_citas') }}",
     eventDisplay: 'block',
     eventClick: info => openEditarModal(info.event),
@@ -154,6 +155,20 @@ document.addEventListener('DOMContentLoaded', () => {
       closeEditModal(); calendar.refetchEvents();
     }).catch(() => alert('Error al cancelar cita'));
   });
+
+  // Compatibilidad táctil adicional para móviles
+  document.getElementById('calendar').addEventListener('touchend', (e) => {
+    const cell = e.target.closest('.fc-timegrid-slot');
+    if (cell) {
+      const dateStr = cell.getAttribute('data-time') || cell.dataset.time;
+      const dayEl = cell.closest('[data-date]');
+      if (dayEl) {
+        const fecha = dayEl.dataset.date;
+        const hora = dateStr?.substring(0, 5);
+        if (fecha && hora) openModal(fecha, hora);
+      }
+    }
+  });
 });
 
 function openModal(fecha, hora) {
@@ -182,4 +197,5 @@ function closeEditModal() {
   document.getElementById('form-editar-cita').reset();
 }
 </script>
+
 {% endblock %}
