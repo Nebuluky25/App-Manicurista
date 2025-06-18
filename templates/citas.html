@@ -60,7 +60,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   const minTime = "10:00:00", maxTime = "21:00:00";
 
-  // Definición de horarios de negocio con pausa de 14:00-16:00
+  // Horarios de negocio con pausa 14:00-16:00
   const businessHours = [
     { daysOfWeek: [1,2,3,4,5], startTime: '10:00', endTime: '13:00' },
     { daysOfWeek: [1,2,3,4,5], startTime: '16:00', endTime: '21:00' }
@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   calendar.render();
 
-  // Botón para cambiar entre vista semanal y mensual (historial)
+  // Botón cambiar vista semanal/mensual
   document.getElementById('btn-historial-citas').addEventListener('click', () => {
     const vista = calendar.view.type === 'dayGridMonth' ? 'timeGridWeek' : 'dayGridMonth';
     calendar.changeView(vista);
@@ -120,7 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Validación de hora para que esté dentro de los horarios permitidos
+  // Validación de hora dentro de horarios
   const horaEsValida = h => (h >= "10:00" && h < "13:00") || (h >= "16:00" && h < "21:00");
 
   // Crear cita
@@ -186,7 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Abrir modal al hacer click en una celda vacía (solo en vista semanal)
+  // Abrir modal al hacer click en celda vacía (solo vista semanal)
   document.getElementById('calendar').addEventListener('click', e => {
     const cell = e.target.closest('.fc-timegrid-slot');
     if (cell) {

@@ -8,16 +8,16 @@
 <a href="{{ request.url_for('nuevo_cliente_form') }}" class="button nuevo-cliente-btn">➕ Nuevo Cliente</a>
 
 <!-- Botón para mostrar/ocultar historial -->
-<button id="btn-toggle-historial" class="button historial-btn">
+<button id="btn-toggle-historial" class="button historial-btn" aria-expanded="false" aria-controls="historialClientes">
   📋 Historial de clientes
 </button>
 
 <!-- Filtro de búsqueda -->
 <form method="get" action="{{ request.url_for('clientes') }}" class="form-filtro-clientes" style="margin-top: 1rem; margin-bottom: 1rem;">
-  <input type="text" name="nombre" placeholder="Nombre" value="{{ request.query_params.get('nombre', '') }}" class="input-filtro">
-  <input type="text" name="apellidos" placeholder="Apellidos" value="{{ request.query_params.get('apellidos', '') }}" class="input-filtro">
-  <input type="text" name="telefono" placeholder="Teléfono" value="{{ request.query_params.get('telefono', '') }}" class="input-filtro">
-  <input type="text" name="correo_electronico" placeholder="Email" value="{{ request.query_params.get('correo_electronico', '') }}" class="input-filtro">
+  <input type="text" name="nombre" placeholder="Nombre" value="{{ request.query_params.get('nombre', '') }}" class="input-filtro" />
+  <input type="text" name="apellidos" placeholder="Apellidos" value="{{ request.query_params.get('apellidos', '') }}" class="input-filtro" />
+  <input type="text" name="telefono" placeholder="Teléfono" value="{{ request.query_params.get('telefono', '') }}" class="input-filtro" />
+  <input type="text" name="correo_electronico" placeholder="Email" value="{{ request.query_params.get('correo_electronico', '') }}" class="input-filtro" />
   <button type="submit" class="button btn-buscar">🔍 Buscar</button>
 </form>
 
@@ -47,9 +47,9 @@
         <td>{{ c.correo_electronico }}</td>
         <td>
           <div class="acciones-cliente">
-            <a href="{{ request.url_for('editar_cliente_form', id=c.id) }}" class="button btn-accion">✏️</a>
+            <a href="{{ request.url_for('editar_cliente_form', id=c.id) }}" class="button btn-accion" aria-label="Editar cliente {{ c.nombre }} {{ c.apellidos }}">✏️</a>
             <form action="{{ request.url_for('eliminar_cliente', id=c.id) }}" method="post" onsubmit="return confirm('¿Eliminar cliente?');" style="display:inline;">
-              <button type="submit" class="button btn-accion">🗑️</button>
+              <button type="submit" class="button btn-accion" aria-label="Eliminar cliente {{ c.nombre }} {{ c.apellidos }}">🗑️</button>
             </form>
           </div>
         </td>
@@ -67,17 +67,14 @@
 <script>
   document.getElementById('btn-toggle-historial').addEventListener('click', () => {
     const divHistorial = document.getElementById('historialClientes');
+    const btn = document.getElementById('btn-toggle-historial');
     if (divHistorial.style.display === 'none' || divHistorial.style.display === '') {
       divHistorial.style.display = 'block';
+      btn.setAttribute('aria-expanded', 'true');
     } else {
       divHistorial.style.display = 'none';
+      btn.setAttribute('aria-expanded', 'false');
     }
   });
-
-  // Función alternativa para toggle (por si la quieres usar)
-  function toggleHistorial() {
-    const div = document.getElementById("historialClientes");
-    div.style.display = div.style.display === "none" ? "block" : "none";
-  }
 </script>
 {% endblock %}

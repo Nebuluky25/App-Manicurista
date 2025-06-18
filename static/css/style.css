@@ -22,18 +22,18 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start; /* aseguramos que no centre verticalmente */
+  justify-content: flex-start; /* No centrado vertical */
   text-align: center;
   box-sizing: border-box;
 }
 
-/* Contenedor principal */
+/* Contenedor principal (.marco) en el margen centrado */
 .marco {
   border: 20px solid var(--primary);
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  justify-content: center;
+  justify-content: flex-start; /* Arriba, no centrado vertical */
   align-items: center;
   padding: 20px;
   width: 100%;
@@ -42,34 +42,9 @@ html, body {
   box-sizing: border-box;
 }
 
-/* Contenido */
-.content {
-  max-width: 900px;
-  width: 100%;
-  padding: 10px 15px;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin: 0 auto;
-}
-
-/* Textos */
-h1, h2 {
-  color: var(--text-dark);
-  margin-bottom: 0.5em;
-}
-
-h1 {
-  color: var(--primary);
-  font-weight: 700;
-  margin-bottom: 20px;
-  text-align: center;
-}
-
-/* Logo */
+/* Logo grande pero responsivo */
 .logo {
-  width: 100%;
+  width: 200%;
   max-width: 500px;
   height: auto;
   display: block;
@@ -77,23 +52,12 @@ h1 {
   filter: drop-shadow(0 0 4px rgba(162, 89, 198, 0.3));
 }
 
-/* Frase bienvenida */
-.welcome-text {
-  font-family: 'Brush Script MT', cursive, Arial, sans-serif;
-  color: #000;
-  font-size: 1.6rem;
-  text-align: center;
-  margin: 10px 0 15px;
-  user-select: none;
-  text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
-}
-
-/* Navegación */
+/* Navegación justo debajo del logo */
 nav {
   display: flex;
   justify-content: center;
   gap: 40px;
-  margin-top: 0;
+  margin-bottom: 20px;
 }
 
 /* Botones y enlaces uniformes */
@@ -139,6 +103,31 @@ nav a:hover,
   color: #fff;
 }
 
+/* Contenido justo debajo de la navegación */
+.content {
+  max-width: 900px;
+  width: 100%;
+  padding: 10px 15px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 auto;
+}
+
+/* Textos */
+h1, h2 {
+  color: var(--text-dark);
+  margin-bottom: 0.5em;
+}
+
+h1 {
+  color: var(--primary);
+  font-weight: 700;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
 /* Listas */
 ul {
   list-style: none;
@@ -163,7 +152,7 @@ li:hover {
 #calendar {
   width: 100%;
   max-width: 900px;
-  margin: 5px auto;
+  margin: 5px auto 20px;
   padding: 15px;
   background-color: #fff;
   border-radius: 12px;
@@ -242,6 +231,7 @@ li:hover {
   font-weight: 700;
 }
 
+/* Pausa 14:00–16:00 en horario */
 .fc-timegrid-slot[data-time="14:00:00"],
 .fc-timegrid-slot-label[data-time="14:00:00"],
 .fc-timegrid-slot[data-time="15:00:00"],
@@ -290,7 +280,6 @@ li:hover {
   z-index: 1000;
   width: 320px;
   overflow-y: auto;
-  max-height: 90vh;
 }
 
 /* Responsive */
