@@ -162,12 +162,12 @@ nav a {
 
 /* Día actual (más visible y no blanco) */
 .fc-day-today {
-  background-color: #ffe0fa !important;
+  background-color: #f3bdea !important;
 }
 
 .fc .fc-daygrid-day.fc-day-today .fc-daygrid-day-number,
 .fc .fc-timegrid-col.fc-day-today .fc-scrollgrid-sync-inner {
-  background-color: #ffe0fa !important;
+  background-color: #d598cb !important;
 }
 
 /* Colores más oscuros para número del día del mes */
