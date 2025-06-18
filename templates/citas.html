@@ -14,9 +14,12 @@
 
   <div id="calendar" style="max-width: 100%; margin: 0 auto;"></div>
 
+  <!-- Botón flotante para añadir cita (visible solo móvil) -->
+  <button id="btn-nueva-cita-movil" title="Nueva Cita">+</button>
+
   <!-- Modal nueva cita -->
   <div id="modal" class="modal" style="display:none;">
-    <form id="form-nueva-cita" class="modal-form">
+    <form id="form-nueva-cita" class="modal-form" autocomplete="off">
       <h2 style="text-align:center; margin-bottom: 1em;">Nueva Cita</h2>
       <label>Cliente:
         <select name="cliente_id" required>
@@ -38,7 +41,7 @@
 
   <!-- Modal editar cita -->
   <div id="modal-editar" class="modal" style="display:none;">
-    <form id="form-editar-cita" class="modal-form">
+    <form id="form-editar-cita" class="modal-form" autocomplete="off">
       <h2 style="text-align:center; margin-bottom: 1em;">Editar Cita</h2>
       <input type="hidden" id="edit-id" name="id">
       <label>Cliente:
@@ -52,7 +55,7 @@
       <label>Hora:<input type="time" id="edit-hora" name="hora" required></label>
       <label>Servicio:<input type="text" id="edit-servicio" name="servicio" placeholder="Servicio (opcional)"></label>
       <label>Notas:<textarea id="edit-notas" name="notas" rows="3" placeholder="Notas (opcional)"></textarea></label>
-      <div class="modal-buttons">
+      <div class="modal-buttons" style="margin-bottom: 10px;">
         <button type="submit" class="btn-primary">Guardar cambios</button>
         <button type="button" onclick="closeEditModal()" class="btn-secondary">Cancelar</button>
       </div>
@@ -130,16 +133,41 @@
     flex: 1;
   }
   .btn-delete {
-    margin-top: 12px;
+    margin-top: 0;
     background-color: #e74c3c;
     color: white;
     width: 100%;
     border-radius: 8px;
+    padding: 12px 0;
+    font-weight: 700;
   }
 
   /* Responsive calendar container */
   #calendar {
     font-size: 14px;
+  }
+
+  /* Botón flotante móvil */
+  #btn-nueva-cita-movil {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    background-color: #3498db;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 56px;
+    height: 56px;
+    font-size: 32px;
+    line-height: 56px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    cursor: pointer;
+    display: none; /* oculto por defecto */
+    z-index: 1100;
+  }
+  #btn-nueva-cita-movil:hover {
+    background-color: #2980b9;
   }
 
   @media (max-width: 480px) {
@@ -164,6 +192,11 @@
     button {
       font-size: 0.9rem;
       padding: 8px 12px;
+    }
+
+    /* Mostrar botón flotante en móvil */
+    #btn-nueva-cita-movil {
+      display: block;
     }
   }
 </style>
@@ -191,7 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
     slotMaxTime: maxTime,
     nowIndicator: true,
     dayHeaderFormat: { weekday: 'short', day: 'numeric', omitCommas: true },
-    hiddenDays: [0],
+    hiddenDays: [0],  // ocultar domingos
     businessHours: businessHours,
     selectable: true,
     selectMirror: true,
@@ -203,6 +236,11 @@ document.addEventListener('DOMContentLoaded', () => {
     select: info => {
       const fecha = info.startStr.substr(0,10);
       const hora = info.startStr.substr(11,5);
+      if (!horaEsValida(hora)) {
+        alert("Hora inválida: debe ser de 10–13 o 16–21.");
+        calendar.unselect();
+        return;
+      }
       openModal(fecha, hora);
       calendar.unselect();
     },
@@ -235,8 +273,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // Validación hora dentro de los horarios permitidos
   const horaEsValida = h => (h >= "10:00" && h < "13:00") || (h >= "16:00" && h < "21:00");
 
+  // Crear cita
   document.getElementById('form-nueva-cita').addEventListener('submit', async e => {
     e.preventDefault();
     const form = e.target;
@@ -259,6 +299,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // Editar cita
   document.getElementById('form-editar-cita').addEventListener('submit', async e => {
     e.preventDefault();
     const form = e.target;
@@ -281,6 +322,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // Eliminar cita
   document.getElementById('btn-eliminar-cita').addEventListener('click', async () => {
     const id = document.getElementById('edit-id').value;
     if (!confirm('¿Cancelar esta cita?')) return;
@@ -297,52 +339,63 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Añadimos soporte para seleccionar slots clicando sobre ellos en móvil
+  // Soporte para seleccionar slots en móvil clicando sobre ellos
   calendarEl.addEventListener('click', (e) => {
     if (calendar.view.type !== 'timeGridWeek') return;
     if (e.target.closest('.fc-event')) return;
     const slot = e.target.closest('.fc-timegrid-slot');
     if (slot) {
       let time = slot.getAttribute('data-time') || slot.dataset.time;
-      let dayCell = slot.closest('[data-date]');
-      if (time && dayCell) {
-        const fecha = dayCell.dataset.date;
-        const hora = time.substring(0,5);
-        if (!horaEsValida(hora)) {
-          alert("Hora inválida: debe ser de 10–13 o 16–21.");
-          return;
-        }
-        openModal(fecha, hora);
-      }
+      let date = calendar.view.currentStartStr.substr(0,10);
+      if (!time) return;
+      if (!horaEsValida(time)) return;
+      openModal(date, time.substr(0,5));
     }
   });
 
-  // Funciones para abrir/cerrar modales
-  window.openModal = (fecha, hora) => {
-    document.getElementById('modal').style.display = 'block';
+  // Botón móvil para abrir modal nueva cita
+  document.getElementById('btn-nueva-cita-movil').addEventListener('click', () => {
+    openModal();
+  });
+
+  // Abrir modal nueva cita, opcionalmente con fecha y hora pre-llenadas
+  function openModal(fecha = '', hora = '') {
+    const modal = document.getElementById('modal');
+    modal.style.display = 'block';
     const form = document.getElementById('form-nueva-cita');
-    form.querySelector('input[name="fecha"]').value = fecha;
-    form.querySelector('input[name="hora"]').value = hora;
-  };
+    form.reset();
+    if (fecha) form.fecha.value = fecha;
+    if (hora) form.hora.value = hora;
+  }
 
-  window.closeModal = () => {
+  function closeModal() {
     document.getElementById('modal').style.display = 'none';
-    document.getElementById('form-nueva-cita').reset();
-  };
+  }
 
-  window.openEditarModal = (event) => {
-    document.getElementById('modal-editar').style.display = 'block';
+  // Abrir modal editar cita con datos
+  function openEditarModal(event) {
+    const modal = document.getElementById('modal-editar');
+    modal.style.display = 'block';
+    const form = document.getElementById('form-editar-cita');
+    form.reset();
     document.getElementById('edit-id').value = event.id;
-    document.getElementById('edit-cliente').value = event.extendedProps.cliente_id || '';
+    document.getElementById('edit-cliente').value = event.extendedProps.cliente_id;
     document.getElementById('edit-fecha').value = event.startStr.substr(0,10);
     document.getElementById('edit-hora').value = event.startStr.substr(11,5);
     document.getElementById('edit-servicio').value = event.extendedProps.servicio || '';
     document.getElementById('edit-notas').value = event.extendedProps.notas || '';
-  };
+  }
 
-  window.closeEditModal = () => {
+  function closeEditModal() {
     document.getElementById('modal-editar').style.display = 'none';
-    document.getElementById('form-editar-cita').reset();
+  }
+
+  // Cerrar modales al hacer click fuera
+  window.onclick = function(event) {
+    const modal = document.getElementById('modal');
+    const modalEdit = document.getElementById('modal-editar');
+    if (event.target == modal) closeModal();
+    if (event.target == modalEdit) closeEditModal();
   };
 });
 </script>
