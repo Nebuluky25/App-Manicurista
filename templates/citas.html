@@ -3,10 +3,10 @@
 
 {% block extra_css %}
 <style>
-  /* Botón para mostrar calendario */
-  #btn-mostrar-calendario {
+  /* Botón para historial */
+  #btn-historial-citas {
     display: block;
-    margin: 20px auto;
+    margin: 20px auto 10px auto;
     padding: 12px 24px;
     font-size: 1.1rem;
     background: #c466bc;
@@ -17,29 +17,25 @@
     box-shadow: 0 4px 10px rgba(196,102,188,0.6);
     transition: background-color 0.3s ease;
   }
-  #btn-mostrar-calendario:hover {
+  #btn-historial-citas:hover {
     background: #a53a94;
   }
 
   #calendar {
-    max-width: 700px;  /* Más pequeño que antes */
-    margin: 20px auto;
+    max-width: 700px;
+    margin: 0 auto 30px auto;
     background: linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
     border-radius: 10px;
     padding: 15px;
     box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
-
-    /* Mejor soporte táctil en móviles */
     touch-action: manipulation;
     -webkit-user-select: none;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
 
-    /* Al inicio oculto */
-    display: none;
-
-    /* Para evitar scroll */
-    overflow: hidden;
+    /* Altura fija para evitar scroll vertical en escritorio */
+    height: 550px;
+    overflow-y: hidden;
   }
 
   /* Ajustes para móvil (iPhone vertical) */
@@ -49,8 +45,8 @@
       padding: 10px !important;
       box-shadow: none !important;
       margin: 10px auto !important;
-      height: 80vh; /* altura fija para evitar scroll vertical del body */
-      overflow-y: auto; /* scroll interno sólo si hace falta */
+      height: 80vh;
+      overflow-y: auto;
     }
 
     .fc-toolbar-title {
@@ -68,7 +64,7 @@
 
     body, .marco {
       border-width: 10px !important;
-      overflow-x: hidden; /* evitar scroll horizontal */
+      overflow-x: hidden;
     }
 
     /* Reducir altura de los slots para mayor densidad */
@@ -90,7 +86,7 @@
 {% block content %}
 <h1>Calendario de Citas</h1>
 
-<button id="btn-mostrar-calendario" type="button">Mostrar Calendario</button>
+<button id="btn-historial-citas" type="button">Historial de Citas (vista mensual)</button>
 
 <div id="calendar"></div>
 
@@ -152,6 +148,7 @@
 
 <script>
 let calendar; // global para refrescar eventos
+let vistaActual = 'timeGridWeek'; // control de vista activa
 
 document.addEventListener('DOMContentLoaded', async () => {
   try {
@@ -164,11 +161,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     const calendarEl = document.getElementById('calendar');
     calendar = new FullCalendar.Calendar(calendarEl, {
       locale: 'es',
-      initialView: 'timeGridWeek',
+      initialView: vistaActual,
       headerToolbar: {
         left: 'prev,next today',
         center: 'title',
-        right: 'timeGridWeek,timeGridDay'
+        right: 'timeGridWeek,timeGridDay,dayGridMonth'
       },
       slotMinTime: '10:00:00',
       slotMaxTime: '20:00:00',
@@ -210,14 +207,31 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     calendar.render();
 
-    // Evento botón mostrar calendario
-    document.getElementById('btn-mostrar-calendario').addEventListener('click', () => {
-      const cal = document.getElementById('calendar');
-      if (cal.style.display === 'none' || cal.style.display === '') {
-        cal.style.display = 'block';
-        calendar.updateSize();  // para recalcular tamaño
-        // Ocultar botón para no duplicar
-        document.getElementById('btn-mostrar-calendario').style.display = 'none';
+    // Botón historial: cambia vista a dayGridMonth (vista mensual)
+    document.getElementById('btn-historial-citas').addEventListener('click', () => {
+      if (vistaActual !== 'dayGridMonth') {
+        calendar.changeView('dayGridMonth');
+        vistaActual = 'dayGridMonth';
+        document.getElementById('btn-historial-citas').textContent = 'Volver a vista semanal';
+        calendar.setOption('hiddenDays', []); // mostrar domingos en vista mensual
+        calendar.setOption('businessHours', false); // ocultar businessHours en vista mensual
+        calendar.setOption('slotMinTime', null);
+        calendar.setOption('slotMaxTime', null);
+        calendar.setOption('slotDuration', null);
+        calendar.setOption('selectable', false);
+      } else {
+        calendar.changeView('timeGridWeek');
+        vistaActual = 'timeGridWeek';
+        document.getElementById('btn-historial-citas').textContent = 'Historial de Citas (vista mensual)';
+        calendar.setOption('hiddenDays', [0]);
+        calendar.setOption('businessHours', [
+          { daysOfWeek: [1, 2, 3, 4, 5, 6], startTime: '10:00', endTime: '13:00' },
+          { daysOfWeek: [1, 2, 3, 4, 5, 6], startTime: '16:00', endTime: '20:00' }
+        ]);
+        calendar.setOption('slotMinTime', '10:00:00');
+        calendar.setOption('slotMaxTime', '20:00:00');
+        calendar.setOption('slotDuration', '00:15:00');
+        calendar.setOption('selectable', true);
       }
     });
 

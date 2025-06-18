@@ -6,6 +6,7 @@ body {
   margin: 0;
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
+  color: #333; /* Texto base */
 }
 
 .content {
@@ -13,24 +14,35 @@ body {
   margin-bottom: 40px;
   padding: 10px;
   box-sizing: border-box;
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 /* Textos */
 h1, h2 {
   color: #333;
+  margin-bottom: 0.5em;
 }
 
 /* Listas */
 ul {
   list-style-type: none;
   padding: 0;
+  margin: 0;
 }
 
 li {
   background: #fff;
   margin-bottom: 10px;
-  padding: 10px;
+  padding: 10px 15px;
   border-radius: 4px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+  transition: background-color 0.3s ease;
+}
+
+li:hover {
+  background-color: #f9e6f7;
 }
 
 /* Logo */
@@ -39,7 +51,8 @@ li {
   max-width: 500px;
   height: auto;
   display: block;
-  margin: 0 auto;
+  margin: 0 auto 30px auto;
+  filter: drop-shadow(0 0 4px rgba(162, 89, 198, 0.3));
 }
 
 /* Calendario */
@@ -49,6 +62,10 @@ li {
   margin: 20px auto;
   box-sizing: border-box;
   overflow-x: auto;
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
+  padding: 15px;
 }
 
 /* FullCalendar general */
@@ -57,16 +74,17 @@ li {
   border: 1px solid #c466bc;
   border-radius: 10px;
   padding: 10px;
-  color: #e597e5;
+  color: #a259c6; /* Usar color más legible para texto */
   font-family: Arial, sans-serif;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
 }
 
 /* Título del calendario */
 .fc-toolbar-title {
   color: #a259c6;
-  font-size: 1.2rem;
-  font-weight: bold;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
 }
 
 /* Botones del calendario */
@@ -75,17 +93,21 @@ li {
   border: none !important;
   color: #efb9e6 !important;
   border-radius: 4px !important;
-  padding: 4px 8px;
-  font-size: 0.75rem;
-  transition: background-color 0.3s;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
 }
 
-.fc-button:hover {
+.fc-button:hover,
+.fc-button:focus {
   background-color: #c466bc !important;
+  outline: none;
 }
 
-.fc-button-group .fc-button {
-  margin-right: 2px;
+.fc-button-group .fc-button:not(:last-child) {
+  margin-right: 6px;
 }
 
 /* Eventos */
@@ -95,8 +117,17 @@ li {
   color: #f1b2e6 !important;
   border: none !important;
   border-radius: 5px;
-  padding: 2px 4px;
-  font-size: 0.75rem;
+  padding: 4px 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: default;
+  user-select: none;
+  transition: background-color 0.25s ease;
+}
+
+.fc-daygrid-event:hover,
+.fc-timegrid-event:hover {
+  background-color: #bf7bd1 !important;
 }
 
 /* Día actual (más visible y no blanco) */
@@ -112,24 +143,20 @@ li {
 /* Colores más oscuros para número del día del mes */
 .fc .fc-daygrid-day-number {
   color: #5a2d70;
-  font-weight: bold;
+  font-weight: 700;
 }
 
 /* Colores más oscuros para horas */
 .fc-timegrid-slot-label-cushion {
   color: #5a2d70 !important;
-  font-weight: bold;
+  font-weight: 700;
 }
 
-/* Oculta las horas de pausa */
-.fc-timegrid-slot-label[data-time="14:00:00"],
-.fc-timegrid-slot-label[data-time="14:30:00"],
-.fc-timegrid-slot-label[data-time="15:00:00"],
-.fc-timegrid-slot-label[data-time="15:30:00"],
-.fc-timegrid-slot[data-time="14:00:00"],
-.fc-timegrid-slot[data-time="14:30:00"],
-.fc-timegrid-slot[data-time="15:00:00"],
-.fc-timegrid-slot[data-time="15:30:00"] {
+/* Oculta las horas de pausa (14:00-15:30) */
+.fc-timegrid-slot-label[data-time^="14:"],
+.fc-timegrid-slot[data-time^="14:"],
+.fc-timegrid-slot-label[data-time^="15:"],
+.fc-timegrid-slot[data-time^="15:"] {
   display: none !important;
 }
 
@@ -148,14 +175,14 @@ li {
 .fc-timegrid-slot[data-time="13:30:00"]::after {
   content: "Pausa 14:00–16:00";
   position: absolute;
-  left: 5px;
+  left: 6px;
   top: 2px;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: #a259c6;
   background: #f5bfec;
-  padding: 2px 6px;
+  padding: 2px 8px;
   border-radius: 4px;
-  font-weight: bold;
+  font-weight: 700;
 }
 
 /* Altura uniforme sin espacio entre horas */
@@ -170,15 +197,18 @@ li {
 @media (max-width: 480px) {
   body {
     padding: 10px;
+    font-size: 14px;
   }
 
   .content {
     padding: 5px;
+    margin-bottom: 20px;
   }
 
   .logo {
     width: 80%;
     max-width: 250px;
+    margin-bottom: 20px;
   }
 
   .fc-toolbar-title {
@@ -198,13 +228,14 @@ li {
 
   .fc-button {
     font-size: 0.7rem !important;
-    padding: 3px 6px !important;
+    padding: 4px 8px !important;
   }
 
   #calendar {
     padding: 8px;
     margin: 10px auto;
     box-shadow: none;
+    max-width: 100%;
   }
 
   ul li {
