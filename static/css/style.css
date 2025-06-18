@@ -41,9 +41,10 @@ html, body {
   margin: 0; /* Sin margen para pegarse al borde */
   box-sizing: border-box;
   overflow-x: hidden;
+  background: linear-gradient(135deg, var(--light-bg) 0%, var(--secondary) 100%);
 }
 
-/* Logo grande pero responsivo */
+/* Logo dentro de marco - grande pero responsivo */
 .logo {
   width: 100%;
   max-width: 500px;
@@ -51,6 +52,7 @@ html, body {
   display: block;
   margin: 0 auto 30px;
   filter: drop-shadow(0 0 4px rgba(162, 89, 198, 0.3));
+  max-width: calc(100vw - 60px); /* 20px borde*2 + 20px padding*2 */
 }
 
 /* Navegación justo debajo del logo */
@@ -157,15 +159,15 @@ li:hover {
   background-color: #f9e6f7;
 }
 
-/* Calendario */
+/* Calendario sin fondo blanco, con colores de la paleta */
 #calendar {
   width: 100%;
   max-width: none;
   margin: 5px auto 20px;
   padding: 15px;
-  background-color: #fff;
+  background: var(--light-bg);
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
+  box-shadow: 0 4px 12px rgb(162 89 198 / 0.3);
   box-sizing: border-box;
   overflow-x: auto;
 }
@@ -275,7 +277,7 @@ li:hover {
   line-height: 1 !important;
 }
 
-/* Modales */
+/* Modales sin fondo blanco, con degradado acorde a la paleta */
 #modal, #modal-editar {
   display: none;
   position: fixed;
@@ -289,9 +291,17 @@ li:hover {
   z-index: 1000;
   width: 320px;
   overflow-y: auto;
+  color: var(--text-dark);
 }
 
-/* Responsive */
+/* Para evitar scroll horizontal en toda la página */
+body, html {
+  overflow-x: hidden;
+  width: 100vw;
+  max-width: 100vw;
+}
+
+/* Responsive ajustes para móvil */
 @media (max-width: 480px) {
   body {
     padding: 10px; /* Un poco de padding para no tocar bordes en móvil */
@@ -302,11 +312,7 @@ li:hover {
     border-width: 12px;
     width: calc(100vw - 24px);
     padding: 15px;
-  }
-
-  .content {
-    padding: 5px;
-    margin-bottom: 20px;
+    background: linear-gradient(135deg, var(--light-bg) 0%, var(--secondary) 100%);
   }
 
   .logo {
@@ -317,6 +323,11 @@ li:hover {
 
   nav {
     gap: 20px;
+  }
+
+  .content {
+    padding: 5px;
+    margin-bottom: 20px;
   }
 
   .fc-toolbar-title {
@@ -368,5 +379,10 @@ li:hover {
     margin: 20px auto;
     display: flex;
     flex-direction: column;
+  }
+
+  #modal, #modal-editar {
+    width: 90vw;
+    top: 5%;
   }
 }

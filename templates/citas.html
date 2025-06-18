@@ -66,7 +66,8 @@ document.addEventListener('DOMContentLoaded', () => {
     { daysOfWeek: [1,2,3,4,5], startTime: '16:00', endTime: '21:00' }
   ];
 
-  const calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
+  const calendarEl = document.getElementById('calendar');
+  const calendar = new FullCalendar.Calendar(calendarEl, {
     initialView: 'timeGridWeek',
     locale: 'es',
     firstDay: 1,
@@ -85,6 +86,8 @@ document.addEventListener('DOMContentLoaded', () => {
     eventDisplay: 'block',
     eventClick: info => openEditarModal(info.event),
     select: info => {
+      // Este select funciona bien en desktop para seleccionar rango o celda.
+      // En móvil suele fallar o no activarse, por eso añadimos listener extra abajo.
       const fecha = info.startStr.substr(0,10);
       const hora = info.startStr.substr(11,5);
       openModal(fecha, hora);
@@ -186,15 +189,34 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Abrir modal al hacer click en celda vacía (solo vista semanal)
-  document.getElementById('calendar').addEventListener('click', e => {
-    const cell = e.target.closest('.fc-timegrid-slot');
-    if (cell) {
-      const time = cell.getAttribute('data-time') || cell.dataset.time;
-      const dayEl = cell.closest('[data-date]');
-      if (dayEl && time) {
-        const fecha = dayEl.dataset.date;
+  // ---- MODIFICACIÓN PARA MÓVIL: abrir modal al tocar celda vacía en timeGridWeek ----
+  // Como el evento 'select' no funciona bien en móvil, añadimos listener de toque.
+  // Solo en vista 'timeGridWeek' y para evitar interferir con click en eventos.
+
+  calendarEl.addEventListener('click', (e) => {
+    // Solo si estamos en vista semanal
+    if (calendar.view.type !== 'timeGridWeek') return;
+
+    // Evitar que clicks en evento abran el modal de creación
+    if (e.target.closest('.fc-event')) return;
+
+    // Buscar celda de hora: en FullCalendar 6 el selector suele ser '.fc-timegrid-slot'
+    const slot = e.target.closest('.fc-timegrid-slot');
+
+    if (slot) {
+      // La celda debe tener atributo data-time
+      let time = slot.getAttribute('data-time') || slot.dataset.time;
+      // La columna día tiene atributo data-date en padre cercano
+      let dayCell = slot.closest('[data-date]');
+      if (time && dayCell) {
+        // Extraemos fecha y hora
+        const fecha = dayCell.dataset.date;
         const hora = time.substring(0,5);
+        // Validar hora antes de abrir modal
+        if (!horaEsValida(hora)) {
+          alert("Hora inválida: debe ser de 10–13 o 16–21.");
+          return;
+        }
         openModal(fecha, hora);
       }
     }
