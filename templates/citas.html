@@ -64,321 +64,101 @@
   </div>
 </main>
 
-<style>
-  /* Modal fondo y centrado */
-  .modal {
-    position: fixed;
-    top: 10%;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #fff;
-    padding: 20px 25px;
-    border: 1px solid #ccc;
-    z-index: 1000;
-    width: 90%;
-    max-width: 400px;
-    border-radius: 12px;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.2);
-    max-height: 80vh;
-    overflow-y: auto;
-  }
-
-  .modal-form {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  label {
-    font-weight: 600;
-    font-size: 1rem;
-  }
-
-  select, input[type="date"], input[type="time"], input[type="text"], textarea {
-    width: 100%;
-    padding: 8px 10px;
-    font-size: 1rem;
-    border-radius: 8px;
-    border: 1px solid #ccc;
-    box-sizing: border-box;
-    margin-top: 4px;
-  }
-
-  textarea {
-    resize: vertical;
-  }
-
-  .modal-buttons {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  button {
-    font-size: 1rem;
-    padding: 10px 15px;
-    border-radius: 8px;
-    cursor: pointer;
-    border: none;
-  }
-
-  .btn-primary {
-    background-color: #3498db;
-    color: white;
-    flex: 1;
-  }
-  .btn-secondary {
-    background-color: #95a5a6;
-    color: white;
-    flex: 1;
-  }
-  .btn-delete {
-    margin-top: 0;
-    background-color: #e74c3c;
-    color: white;
-    width: 100%;
-    border-radius: 8px;
-    padding: 12px 0;
-    font-weight: 700;
-  }
-
-  /* Responsive calendar container */
-  #calendar {
-    font-size: 14px;
-  }
-
-  /* Botón flotante móvil */
-  #btn-nueva-cita-movil {
-    position: fixed;
-    bottom: 25px;
-    right: 25px;
-    background-color: #3498db;
-    color: white;
-    border: none;
-    border-radius: 50%;
-    width: 56px;
-    height: 56px;
-    font-size: 32px;
-    line-height: 56px;
-    text-align: center;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-    cursor: pointer;
-    display: none; /* oculto por defecto */
-    z-index: 1100;
-  }
-  #btn-nueva-cita-movil:hover {
-    background-color: #2980b9;
-  }
-
-  @media (max-width: 480px) {
-    h1 {
-      font-size: 1.5rem;
-    }
-    button#btn-historial-citas {
-      font-size: 0.9rem;
-      padding: 0.5em 1em;
-    }
-    .modal {
-      top: 5%;
-      max-height: 90vh;
-      padding: 15px 20px;
-    }
-    label {
-      font-size: 0.9rem;
-    }
-    select, input, textarea {
-      font-size: 0.9rem;
-    }
-    button {
-      font-size: 0.9rem;
-      padding: 8px 12px;
-    }
-
-    /* Mostrar botón flotante en móvil */
-    #btn-nueva-cita-movil {
-      display: block;
-    }
-  }
-</style>
-{% endblock %}
-
-{% block extra_js %}
-<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/locales-all.global.min.js"></script>
 <script>
-document.addEventListener('DOMContentLoaded', () => {
-  const minTime = "10:00:00", maxTime = "21:00:00";
+  document.addEventListener('DOMContentLoaded', function() {
+    var calendarEl = document.getElementById('calendar');
 
-  const businessHours = [
-    { daysOfWeek: [1,2,3,4,5], startTime: '10:00', endTime: '13:00' },
-    { daysOfWeek: [1,2,3,4,5], startTime: '16:00', endTime: '21:00' }
-  ];
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+      initialView: 'timeGridWeek',
+      slotMinTime: "10:00:00",
+      slotMaxTime: "20:00:00",
+      allDaySlot: false,
+      editable: false,
+      height: 'auto',
+      contentHeight: 'auto',
+      expandRows: true,
+      dayHeaderFormat: { weekday: 'short', day: 'numeric' },
+      slotLabelFormat: [{ hour: '2-digit', minute: '2-digit', hour12: false }],
+      weekends: false,
+      nowIndicator: true,
+      selectable: true,
+      selectMirror: true,
+      selectOverlap: false,
 
-  const calendarEl = document.getElementById('calendar');
-  const calendar = new FullCalendar.Calendar(calendarEl, {
-    initialView: 'timeGridWeek',
-    locale: 'es',
-    firstDay: 1,
-    height: window.innerWidth <= 480 ? '80vh' : 700,
-    slotMinTime: minTime,
-    slotMaxTime: maxTime,
-    nowIndicator: true,
-    dayHeaderFormat: { weekday: 'short', day: 'numeric', omitCommas: true },
-    hiddenDays: [0],  // ocultar domingos
-    businessHours: businessHours,
-    selectable: true,
-    selectMirror: true,
-    selectOverlap: false,
-    unselectAuto: true,
-    events: "{{ request.url_for('api_citas') }}",
-    eventDisplay: 'block',
-    eventClick: info => openEditarModal(info.event),
-    select: info => {
-      const fecha = info.startStr.substr(0,10);
-      const hora = info.startStr.substr(11,5);
-      if (!horaEsValida(hora)) {
-        alert("Hora inválida: debe ser de 10–13 o 16–21.");
-        calendar.unselect();
-        return;
+      // Definimos horarios laborables con pausa de 14 a 16
+      businessHours: [
+        {
+          daysOfWeek: [1, 2, 3, 4, 5], // Lunes a viernes
+          startTime: '10:00',
+          endTime: '13:00',
+        },
+        {
+          daysOfWeek: [1, 2, 3, 4, 5], 
+          startTime: '16:00',
+          endTime: '20:00',
+        }
+      ],
+
+      // Bloqueamos las horas fuera de businessHours para que no se puedan seleccionar
+      selectAllow: function(selectInfo) {
+        const start = selectInfo.start;
+        const end = selectInfo.end;
+
+        // La selección debe estar dentro de los businessHours
+        return calendar.isBusinessHours(start) && calendar.isBusinessHours(new Date(end.getTime() - 1));
+      },
+
+      events: [], // Aquí cargarás tus citas desde backend
+
+      eventDisplay: 'block',
+      eventBackgroundColor: '#f040f0',
+      eventBorderColor: '#c466bc',
+      eventTextColor: '#fff',
+
+      select: function(info) {
+        // abrir modal para crear cita, pre-llenar fecha y hora
+        openModal(info.startStr.substr(0,10), info.startStr.substr(11,5));
+      },
+
+      eventClick: function(info) {
+        // abrir modal para editar cita con datos info.event.extendedProps
+        openEditModal(info.event);
       }
-      openModal(fecha, hora);
-      calendar.unselect();
-    },
-    headerToolbar: {
-      left: 'prev,next today',
-      center: 'title',
-      right: 'timeGridWeek,dayGridMonth'
-    }
-  });
-  calendar.render();
+    });
 
-  document.getElementById('btn-historial-citas').addEventListener('click', () => {
-    const vista = calendar.view.type === 'dayGridMonth' ? 'timeGridWeek' : 'dayGridMonth';
-    calendar.changeView(vista);
+    calendar.render();
 
-    if (vista === 'dayGridMonth') {
-      calendar.setOption('hiddenDays', []);
-      calendar.setOption('businessHours', false);
-      calendar.setOption('slotMinTime', null);
-      calendar.setOption('slotMaxTime', null);
-      calendar.setOption('selectable', false);
-      calendar.setOption('height', 650);
-    } else {
-      calendar.setOption('hiddenDays', [0]);
-      calendar.setOption('businessHours', businessHours);
-      calendar.setOption('slotMinTime', minTime);
-      calendar.setOption('slotMaxTime', maxTime);
-      calendar.setOption('selectable', true);
-      calendar.setOption('height', window.innerWidth <= 480 ? '80vh' : 700);
-    }
+    // Botón flotante móvil
+    document.getElementById('btn-nueva-cita-movil').addEventListener('click', function() {
+      openModal();
+    });
   });
 
-  // Validación hora dentro de los horarios permitidos
-  const horaEsValida = h => (h >= "10:00" && h < "13:00") || (h >= "16:00" && h < "21:00");
-
-  // Crear cita
-  document.getElementById('form-nueva-cita').addEventListener('submit', async e => {
-    e.preventDefault();
-    const form = e.target;
-    const data = Object.fromEntries(new FormData(form));
-    if (!horaEsValida(data.hora)) {
-      alert("Hora inválida: debe ser de 10–13 o 16–21.");
-      return;
-    }
-    try {
-      const res = await fetch("{{ request.url_for('api_citas') }}", {
-        method: 'POST',
-        headers: { 'Content-Type':'application/json', 'x-api-key': "{{ api_key }}" },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) throw new Error();
-      closeModal();
-      calendar.refetchEvents();
-    } catch {
-      alert('Error al crear cita');
-    }
-  });
-
-  // Editar cita
-  document.getElementById('form-editar-cita').addEventListener('submit', async e => {
-    e.preventDefault();
-    const form = e.target;
-    const data = Object.fromEntries(new FormData(form));
-    if (!horaEsValida(data.hora)) {
-      alert("Hora inválida: debe ser de 10–13 o 16–21.");
-      return;
-    }
-    try {
-      const res = await fetch(`{{ request.url_for('api_citas') }}/${data.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type':'application/json', 'x-api-key': "{{ api_key }}" },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) throw new Error();
-      closeEditModal();
-      calendar.refetchEvents();
-    } catch {
-      alert('Error al actualizar cita');
-    }
-  });
-
-  // Eliminar cita
-  document.getElementById('btn-eliminar-cita').addEventListener('click', async () => {
-    const id = document.getElementById('edit-id').value;
-    if (!confirm('¿Cancelar esta cita?')) return;
-    try {
-      const res = await fetch(`{{ request.url_for('api_citas') }}/${id}`, {
-        method: 'DELETE',
-        headers: { 'x-api-key': "{{ api_key }}" }
-      });
-      if (!res.ok) throw new Error();
-      closeEditModal();
-      calendar.refetchEvents();
-    } catch {
-      alert('Error al cancelar cita');
-    }
-  });
-
-  // Abrir modal nueva cita con fecha y hora
-  function openModal(fecha, hora) {
-    const modal = document.getElementById('modal');
-    modal.style.display = 'block';
-    const form = document.getElementById('form-nueva-cita');
-    form.reset();
+  // Funciones para abrir/cerrar modal creación cita
+  function openModal(fecha = '', hora = '') {
+    document.getElementById('modal').style.display = 'block';
+    var form = document.getElementById('form-nueva-cita');
     form.fecha.value = fecha;
     form.hora.value = hora;
   }
-  window.closeModal = () => {
+  function closeModal() {
     document.getElementById('modal').style.display = 'none';
-  };
+    document.getElementById('form-nueva-cita').reset();
+  }
 
-  // Abrir modal editar cita con datos del evento
-  function openEditarModal(event) {
-    const modal = document.getElementById('modal-editar');
-    modal.style.display = 'block';
+  // Funciones para abrir/cerrar modal editar cita
+  function openEditModal(event) {
+    document.getElementById('modal-editar').style.display = 'block';
     document.getElementById('edit-id').value = event.id;
-    document.getElementById('edit-cliente').value = event.extendedProps.cliente_id || '';
+    document.getElementById('edit-cliente').value = event.extendedProps.cliente_id;
     document.getElementById('edit-fecha').value = event.startStr.substr(0,10);
     document.getElementById('edit-hora').value = event.startStr.substr(11,5);
     document.getElementById('edit-servicio').value = event.extendedProps.servicio || '';
     document.getElementById('edit-notas').value = event.extendedProps.notas || '';
   }
-  window.closeEditModal = () => {
+  function closeEditModal() {
     document.getElementById('modal-editar').style.display = 'none';
-  };
-
-  // Botón móvil para abrir modal nueva cita (fecha y hora vacíos)
-  document.getElementById('btn-nueva-cita-movil').addEventListener('click', () => {
-    openModal('', '');
-  });
-
-  // Cerrar modales con ESC
-  window.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      closeModal();
-      closeEditModal();
-    }
-  });
-});
+    document.getElementById('form-editar-cita').reset();
+  }
 </script>
 {% endblock %}
