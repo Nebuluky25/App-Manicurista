@@ -1,4 +1,5 @@
 import os
+import logging
 from uuid import UUID
 from fastapi import FastAPI, Request, Form, status, Depends, Header, HTTPException
 from fastapi.responses import RedirectResponse, HTMLResponse
@@ -143,10 +144,13 @@ async def cliente_detalle(request: Request, id: UUID):
 async def citas(request: Request):
     response = supabase_client.table("clientes").select("id, nombre, apellidos").execute()
 
-    if response.status_code != 200 or response.data is None:
+    # Log the response for debugging
+    logging.info("Supabase Response: %s", response)
+
+    if response.data is None:
         return templates.TemplateResponse("error.html", {
             "request": request,
-            "message": "Error al obtener clientes."
+            "message": f"Error al obtener clientes: {response.error.message if hasattr(response, 'error') and response.error else 'Error desconocido'}"
         })
 
     return templates.TemplateResponse("citas.html", {
