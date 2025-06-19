@@ -333,10 +333,12 @@ li:hover {
 }
 
 @media (max-width: 480px) {
+  /* Mostrar botón nueva cita en móvil */
   #btn-nueva-cita-movil {
     display: block;
   }
 
+  /* Contenedor marco flexible y centrado */
   .marco {
     display: flex;
     flex-direction: column;
@@ -347,22 +349,40 @@ li:hover {
     border-width: 12px;
     box-sizing: border-box;
   }
-  .logo {
-    width: 50px;
-    max-width: 120px;
+
+  /* Logos por página */
+  body.inicio .logo {
+    width: 90px;
+    max-width: 150px;
     margin-bottom: 10px;
   }
 
+  body.clientes .logo {
+    width: 50px;
+    max-width: 80px;
+    margin-bottom: 10px;
+  }
+
+  body.citas .logo {
+    width: 40px;
+    max-width: 60px;
+    margin-bottom: 10px;
+  }
+
+  /* Navegación con espacio */
   nav {
     gap: 16px;
   }
 
+  /* Botones y enlaces más pequeños y con padding ajustado */
   button,
   nav a {
     font-size: 0.8rem;
     padding: 6px 12px;
+    margin-bottom: 10px;
   }
 
+  /* Contenido general con padding, scroll y ajuste de tamaño */
   .content {
     padding: 5px 8px;
     flex-grow: 1;
@@ -372,7 +392,23 @@ li:hover {
     box-sizing: border-box;
   }
 
+  /* Ajustes específicos para clientes */
+  body.clientes .content {
+    font-size: 1.05rem;
+  }
+
+  body.clientes .content > * {
+    margin-bottom: 20px;
+  }
+
+  /* Titulares en citas */
+  body.citas h1 {
+    font-size: 1.5rem;
+  }
+
+  /* FullCalendar ajustes */
   #calendar {
+    width: 100%;
     height: 80vh;
     padding: 8px;
     margin: 10px auto 15px;
@@ -395,18 +431,16 @@ li:hover {
     font-size: 0.75rem;
   }
 
+  /* Listados */
   ul li {
     font-size: 0.85rem;
   }
 
-  #modal, #modal-editar {
+  /* Modales más pequeños y centrados */
+  #modal,
+  #modal-editar {
     width: 90vw;
     max-height: 60vh;
     top: 5%;
-  }
-
-  /* Más espacio entre elementos dentro de .content en clientes */
-  body.clientes .content > * {
-    margin-bottom: 20px;
   }
 }
