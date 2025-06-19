@@ -184,14 +184,15 @@ async def cliente_detalle(request: Request, id: UUID):
 @app.get("/citas", response_class=HTMLResponse, name="citas")
 async def citas(request: Request):
     response = supabase_client.table("clientes").select("*").execute()
-    if response.status_code != 200:
+
+    if response.error:  # ✅ Esta es la forma correcta
         raise HTTPException(status_code=500, detail="Error al obtener los clientes")
     
     clientes = response.data or []
     return templates.TemplateResponse("citas.html", {
         "request": request,
         "clientes": clientes,
-        "api_key": os.environ.get("API_KEY")
+        "api_key": os.environ.get("SUPABASE_API_TOKEN")
     })
 
 @app.get("/api/citas", response_model=List[Cita], dependencies=[Depends(verify_api_key)])
