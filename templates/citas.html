@@ -107,8 +107,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 });
 
-
+  calendar.on('dateClick', info => {
+    if (vistaActual === 'timeGridWeek') {
+      openModal(info.dateStr, '10:00'); // Hora por defecto
+    }
+  });
   calendar.render();
+  setTimeout(() => {
+    calendar.updateSize();
+  }, 500);
 
   // Botón historial: cambia a vista mensual
   document.getElementById('btn-historial-citas').addEventListener('click', () => {
