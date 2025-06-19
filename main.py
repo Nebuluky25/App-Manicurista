@@ -185,9 +185,9 @@ async def cliente_detalle(request: Request, id: UUID):
 async def citas(request: Request):
     try:
         response_clientes = supabase_client.table("clientes").select("*").execute()
-        if response_clientes.error is not None:
+        if response_clientes.status_code != 200 or response_clientes.data is None:
             raise HTTPException(status_code=500, detail="Error al obtener clientes")
-        clientes = response_clientes.data or []
+        clientes = response_clientes.data
         api_key = SUPABASE_API_TOKEN or "DEFAULT_API_KEY"
         return templates.TemplateResponse("citas.html", {
             "request": request,
