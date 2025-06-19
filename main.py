@@ -1,6 +1,6 @@
 import os
 from uuid import UUID, uuid4
-
+import logging
 
 from fastapi import (
     FastAPI,
@@ -182,18 +182,22 @@ async def cliente_detalle(request: Request, id: UUID):
 
 # ---------- API CITAS (REST con pydantic + API KEY) ----------
 @app.get("/citas", response_class=HTMLResponse, name="citas")
-async def citas():
-    response = supabase_client.table("citas").select("*").execute()
+async def citas(request: Request):
+    logging.info("Entrando a endpoint /citas")
+    response_clientes = supabase_client.table("clientes").select("*").execute()
+    logging.info(f"Status clientes: {response_clientes.status_code}")
+    if response_clientes.status_code != 200:
+        raise HTTPException(status_code=500, detail="Error al obtener clientes")
+
+    clientes = response_clientes.data or []
+    api_key = "TU_API_KEY_AQUI"
+    logging.info(f"Clientes obtenidos: {len(clientes)}")
     
-    # Suponiendo que no hay .error, solo status_code
-    if response.status_code != 200:
-        raise HTTPException(status_code=500, detail="Error al obtener citas")
-
-    citas = [Cita(**cita) for cita in (response.data or [])]
-
-   
-    return templates.TemplateResponse("citas.html", {"request": Request, "citas": citas})
-
+    return templates.TemplateResponse("citas.html", {
+        "request": request,
+        "clientes": clientes,
+        "api_key": api_key
+    })
 
 @app.get("/api/citas", response_model=List[Cita], dependencies=[Depends(verify_api_key)], name="api_citas")
 async def crear_cita(cita: CitaCreate):
