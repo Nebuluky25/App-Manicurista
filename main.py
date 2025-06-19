@@ -7,6 +7,9 @@ from fastapi.templating import Jinja2Templates
 from dotenv import load_dotenv
 from supabase import create_client
 from fastapi.responses import JSONResponse
+from typing import Optional
+from fastapi import Query
+from datetime import datetime
 
 load_dotenv()
 
@@ -234,14 +237,16 @@ async def editar_cita(
 
 
 @app.get("/api/citas", dependencies=[Depends(verify_api_key)])
-async def api_citas():
+async def api_citas(
+    start: Optional[str] = Query(None),
+    end: Optional[str] = Query(None)
+):
     response = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas").execute()
 
     eventos = []
     if response.data:
         for row in response.data:
             hora = row.get("hora") or "00:00:00"
-            # Asegurarse que la hora sea formato HH:MM:SS
             if len(hora) == 5:
                 hora += ":00"
             eventos.append({
@@ -258,24 +263,43 @@ async def api_citas():
 @app.post("/api/citas", dependencies=[Depends(verify_api_key)])
 async def crear_cita_api(data: dict = Body(...)):
     try:
-        # Validar o formatear campos si quieres
+        # Extraer campos esperados
+        cliente_id = data.get("cliente_id")
         fecha = data.get("fecha")
         hora = data.get("hora")
-        if hora and len(hora) == 5:
+        notas = data.get("notas", "")
+        servicio = data.get("servicio", "")
+
+        # Validación básica
+        if not all([cliente_id, fecha, hora]):
+            return JSONResponse({"error": "Faltan campos obligatorios"}, status_code=422)
+
+        # Asegurar formato HH:mm:ss
+        if len(hora) == 5:
             hora += ":00"
+
+        # Preparar los datos
         cita_data = {
-            "cliente_id": data.get("cliente_id"),
+            "cliente_id": cliente_id,
             "fecha": fecha,
             "hora": hora,
-            "notas": data.get("notas"),
-            "servicio": data.get("servicio"),
+            "notas": notas,
+            "servicio": servicio,
         }
+
+        # Insertar en Supabase
         response = supabase_client.table("citas").insert(cita_data).execute()
+
         if response.error:
             return JSONResponse({"error": response.error.message}, status_code=400)
-        return {"message": "Cita creada", "data": response.data}
+
+        return {
+            "message": "Cita creada",
+            "data": response.data[0]  # Devolver la cita creada (dict)
+        }
+
     except Exception as e:
-        return JSONResponse({"error": str(e)}, status_code=400)
+        return JSONResponse({"error": str(e)}, status_code=500)
 
 
 if __name__ == "__main__":
