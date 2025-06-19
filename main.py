@@ -234,15 +234,24 @@ async def editar_cita(
 
 
 @app.get("/api/citas", dependencies=[Depends(verify_api_key)])
-async def api_citas():
-    response = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas").execute()
+async def api_citas(
+    start: Optional[datetime] = Query(None),
+    end: Optional[datetime] = Query(None),
+):
+    query = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas")
+
+    if start and end:
+        # Filtramos citas cuya fecha esté entre start y end (inclusive)
+        # start y end son datetime, pero en tu tabla "fecha" es solo date, por eso usamos start.date()
+        query = query.gte("fecha", start.date()).lte("fecha", end.date())
+
+    response = query.execute()
 
     eventos = []
     if response.data:
         for row in response.data:
             hora = row.get("hora") or "00:00:00"
-            # Asegurarse que la hora sea formato HH:MM:SS
-            if len(hora) == 5:
+            if len(hora) == 5:  # ej: "14:00"
                 hora += ":00"
             eventos.append({
                 "id": row["id"],
@@ -253,6 +262,7 @@ async def api_citas():
                     "notas": row.get("notas") or ""
                 }
             })
+
     return JSONResponse(content=eventos)
 
 
