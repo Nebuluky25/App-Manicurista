@@ -1,5 +1,6 @@
 import os
 from uuid import UUID
+from uuid import uuid4
 from fastapi import FastAPI, Request, Form, status, Depends, Header, HTTPException
 from fastapi.responses import RedirectResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
@@ -255,6 +256,31 @@ async def api_citas():
             })
     return JSONResponse(content=eventos)
 
+@app.post("/api/citas", dependencies=[Depends(verify_api_key)])
+async def crear_cita(
+    cliente_id: UUID = Form(...),
+    fecha: str = Form(...),
+    hora: str = Form(...),
+    notas: str = Form(""),
+    servicio: str = Form(...)
+):
+    nueva_id = uuid4()
+    result = supabase_client.table("citas").insert({
+        "id": str(nueva_id),
+        "cliente_id": str(cliente_id),
+        "fecha": fecha,
+        "hora": hora,
+        "notas": notas,
+        "servicio": servicio
+    }).execute()
+
+    if result.error is not None:
+        return JSONResponse({"error": f"Error al crear cita: {result.error.message}"}, status_code=500)
+
+    if not result.data:
+        return JSONResponse({"error": "Error desconocido al crear cita"}, status_code=500)
+
+    return JSONResponse({"message": "Cita creada correctamente", "id": str(nueva_id)})
 
 if __name__ == "__main__":
     import uvicorn
