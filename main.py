@@ -1,6 +1,6 @@
 import os
 from uuid import UUID, uuid4
-from datetime import date, time
+
 
 from fastapi import (
     FastAPI,
@@ -10,9 +10,9 @@ from fastapi import (
     status,
     Header,
     Depends,
-    Body, Request
+    Request
 )
-from fastapi.responses import JSONResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -192,7 +192,7 @@ async def citas():
     citas = [Cita(**cita) for cita in (response.data or [])]
 
    
-    return templates.TemplateResponse("citas.html", {"request": request, "citas": citas})
+    return templates.TemplateResponse("citas.html", {"request": Request, "citas": citas})
 
 
 @app.get("/api/citas", response_model=List[Cita], dependencies=[Depends(verify_api_key)], name="api_citas")
