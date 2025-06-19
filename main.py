@@ -6,8 +6,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from dotenv import load_dotenv
 from supabase import create_client
-from typing import Optional, List
-from datetime import datetime, date, time
+from typing import Optional
+from datetime import datetime
 
 load_dotenv()
 
@@ -259,31 +259,42 @@ async def api_citas():
 
 
 @app.post("/api/citas", dependencies=[Depends(verify_api_key)])
-async def crear_cita(
-    cliente_id: UUID = Form(...),
-    fecha: str = Form(...),
-    hora: str = Form(...),
-    notas: Optional[str] = Form(""),
-    servicio: str = Form(...)
-):
-    nueva_id = uuid4()
-    result = supabase_client.table("citas").insert({
-        "id": str(nueva_id),
-        "cliente_id": str(cliente_id),
-        "fecha": fecha,
-        "hora": hora,
-        "notas": notas,
-        "servicio": servicio
-    }).execute()
+async def crear_cita(request: Request):
+    try:
+        data = await request.json()
+        cliente_id = data.get("cliente_id")
+        fecha = data.get("fecha")
+        hora = data.get("hora")
+        notas = data.get("notas", "")
+        servicio = data.get("servicio")
 
-    if result.error is not None:
-        return JSONResponse({"error": f"Error al crear cita: {result.error.message}"}, status_code=500)
+        if not all([cliente_id, fecha, hora, servicio]):
+            raise HTTPException(status_code=400, detail="Faltan campos obligatorios")
 
-    if not result.data:
-        return JSONResponse({"error": "Error desconocido al crear cita"}, status_code=500)
+        # Validar fecha y hora
+        try:
+            datetime.strptime(fecha, "%Y-%m-%d")
+            datetime.strptime(hora, "%H:%M")
+        except ValueError:
+            raise HTTPException(status_code=400, detail="Formato de fecha u hora incorrecto")
 
-    return JSONResponse({"message": "Cita creada correctamente", "id": str(nueva_id)})
+        nueva_id = uuid4()
+        resp = supabase_client.table("citas").insert({
+            "id": str(nueva_id),
+            "cliente_id": str(cliente_id),
+            "fecha": fecha,
+            "hora": hora,
+            "notas": notas,
+            "servicio": servicio
+        }).execute()
 
+        if getattr(resp, "error", None):
+            raise HTTPException(status_code=500, detail=resp.error.message)
+
+        return JSONResponse(content={"message": "Cita creada correctamente", "id": str(nueva_id)})
+
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Error al procesar la cita: {str(e)}")
 
 if __name__ == "__main__":
     import uvicorn
