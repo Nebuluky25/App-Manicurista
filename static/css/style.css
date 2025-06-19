@@ -31,21 +31,14 @@ html, body {
 /* Contenedor principal .marco */
 .marco {
   background: linear-gradient(135deg, var(--light-bg) 0%, var(--secondary) 100%);
-  width: 100vw;
-  max-width: 100vw;
-  min-height: 100vh;
-  max-height: 100vh; /* Evitar scroll vertical */
-  box-sizing: border-box;
+
   padding: 15px 20px;
   border: 20px solid var(--primary);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  overflow-x: hidden;
-  overflow-y: hidden; /* Quitar scroll vertical */
-}
 
+  flex-direction: column;
+
+  justify-content: flex-start;
+}
 /* Logo dentro del marco */
 .logo {
   width: 80%;
