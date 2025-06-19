@@ -191,7 +191,7 @@ async function crearCita(e) {
     notas: form.notas.value
   };
   try {
-    const res = await fetch("{{ request.url_for('api_citas') }}", {
+    const res = await fetch("{{ request.url_for('citas') }}", {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
