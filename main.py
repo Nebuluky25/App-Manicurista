@@ -203,9 +203,8 @@ async def citas(request: Request):
 async def crear_cita(cita: CitaCreate):
     data = cita.dict()
     response = supabase_client.table("citas").insert(data).execute()
-    if response.error is not None:
+    if response.status_code != 201 or response.data is None:
         raise HTTPException(status_code=500, detail="Error al crear cita")
-    return response.data[0]
 
 @app.put("/api/citas/{cita_id}", response_model=Cita, dependencies=[Depends(verify_api_key)], name="api_actualizar_cita")
 async def actualizar_cita(cita_id: UUID, cita: CitaUpdate):
