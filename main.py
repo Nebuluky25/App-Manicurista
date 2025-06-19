@@ -140,21 +140,25 @@ async def cliente_detalle(request: Request, id: UUID):
 
 # ---------- CITAS ----------
 
-
 @app.get("/citas", response_class=HTMLResponse)
 async def citas(request: Request):
-    clientes = supabase_client.table("clientes").select("id, nombre, apellidos").execute()
+    response = supabase_client.table("clientes").select("id, nombre, apellidos").execute()
+    if response.status_code != 200:
+        return templates.TemplateResponse("error.html", {"request": request, "message": "Error al obtener clientes"})
+    
     return templates.TemplateResponse("citas.html", {
         "request": request,
-        "clientes": clientes.data or [],
-        "api_key": SUPABASE_API_TOKEN,
+        "clientes": response.data or [],
+        "api_key": os.environ.get("SUPABASE_API_TOKEN"),
     })
-
 
 
 @app.get("/citas/nueva", response_class=HTMLResponse)
 async def nueva_cita_form(request: Request, fecha: str = '', hora: str = ''):
     response = supabase_client.table("clientes").select("id, nombre, apellidos").order("nombre").execute()
+    if response.status_code != 200:
+        return templates.TemplateResponse("error.html", {"request": request, "message": "Error al obtener clientes"})
+    
     return templates.TemplateResponse("cita_form.html", {
         "request": request,
         "clientes": response.data or [],
@@ -178,32 +182,36 @@ async def nueva_cita(
         "notas": notas,
         "servicio": servicio
     }).execute()
-
-    if not result.data:
-        return JSONResponse({"error": "Error al crear la cita"}, status_code=500)
-
-    return JSONResponse({"message": "Cita creada"})
+    
+    if result.error:
+        return JSONResponse({"error": f"Error al crear la cita: {result.error.message}"}, status_code=500)
+    
+    return JSONResponse({"message": "Cita creada"}, status_code=201)
 
 
 @app.get("/citas/editar/{id}", response_class=HTMLResponse)
 async def editar_cita_form(request: Request, id: UUID):
-    cita = supabase_client.table("citas").select("*").eq("id", str(id)).single().execute()
-    clientes = supabase_client.table("clientes").select("id, nombre, apellidos").execute()
+    cita_response = supabase_client.table("citas").select("*").eq("id", str(id)).single().execute()
+    if cita_response.error or cita_response.status_code != 200:
+        return templates.TemplateResponse("error.html", {"request": request, "message": "Cita no encontrada"})
+    
+    clientes_response = supabase_client.table("clientes").select("id, nombre, apellidos").execute()
+    if clientes_response.error or clientes_response.status_code != 200:
+        return templates.TemplateResponse("error.html", {"request": request, "message": "Error al obtener clientes"})
+    
     return templates.TemplateResponse("cita_form.html", {
         "request": request,
-        "cita": cita.data,
-        "clientes": clientes.data or []
+        "cita": cita_response.data,
+        "clientes": clientes_response.data or []
     })
-
 
 
 @app.post("/citas/cancelar/{id}", name="cancelar_cita")
 async def cancelar_cita(id: UUID):
     result = supabase_client.table("citas").delete().eq("id", str(id)).execute()
-
-    if not result.data:
+    if result.error or not result.data:
         return JSONResponse({"error": "Cita no encontrada o no se pudo cancelar"}, status_code=404)
-
+    
     return JSONResponse({"message": "Cita cancelada correctamente"})
 
 
@@ -223,27 +231,27 @@ async def editar_cita(
         "notas": notas,
         "servicio": servicio
     }).eq("id", str(id)).execute()
-
-    if result.error is not None:
+    
+    if result.error:
         return JSONResponse({"error": f"Error al editar cita: {result.error.message}"}, status_code=500)
-
-    if not result.data:  # lista vacía = no se actualizó nada
+    
+    if not result.data:
         return JSONResponse({"error": "Cita no encontrada o sin cambios"}, status_code=404)
-
+    
     return JSONResponse({"message": "Cita editada correctamente"})
 
 
 @app.get("/api/citas", dependencies=[Depends(verify_api_key)])
 async def api_citas():
     response = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas").execute()
-
     eventos = []
+    
     if response.data:
         for row in response.data:
             hora = row.get("hora") or "00:00:00"
-            # Asegurarse que la hora sea formato HH:MM:SS
             if len(hora) == 5:
                 hora += ":00"
+
             eventos.append({
                 "id": row["id"],
                 "title": row.get("servicio") or "Cita",
@@ -253,7 +261,10 @@ async def api_citas():
                     "notas": row.get("notas") or ""
                 }
             })
+    
     return JSONResponse(content=eventos)
+
+
 
 
 if __name__ == "__main__":
