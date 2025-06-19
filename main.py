@@ -186,7 +186,11 @@ async def listar_citas():
     response = supabase_client.table("citas").select("*").execute()
     if response.status_code != 200:
         raise HTTPException(status_code=500, detail="Error al obtener citas")
-    return response.data
+    if not response.data:
+        return []  # Si no hay citas, devuelve lista vacía
+    # Convertir cada dict a Cita para validar y serializar bien
+    citas = [Cita(**cita) for cita in response.data]
+    return citas
 
 @app.post("/api/citas", response_model=Cita, status_code=201, dependencies=[Depends(verify_api_key)])
 async def crear_cita(cita: CitaCreate):
