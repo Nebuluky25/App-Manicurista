@@ -24,15 +24,9 @@
   <a href="{{ request.url_for('clientes') }}" aria-label="Ir a Clientes">Clientes</a>
   <a href="{{ request.url_for('citas') }}" aria-label="Ir a Citas">Citas</a>
   <a href="{{ request.url_for('index') }}" aria-label="Ir a Inicio" class="btn-inicio">Inicio</a>
-</nav>
- 
-      
-    </nav>
+   </nav>
   </header>
-
-  
-  </div>
-
+ {% block content %}{% endblock %}
   <footer>&copy; 2025 Puro Love Beauty</footer>
 
   <script src="{{ request.url_for('static', path='js/main.js') }}"></script>
