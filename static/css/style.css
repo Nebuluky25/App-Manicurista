@@ -335,89 +335,89 @@ li:hover {
 @media (max-width: 480px) {
   /* Mostrar botón nueva cita en móvil */
   #btn-nueva-cita-movil {
-    display: block;
+    display: block !important;
   }
 
   /* Contenedor marco flexible y centrado */
   .marco {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 100%;
-    max-width: 100%;
-    padding: 12px;
-    border-width: 12px;
-    box-sizing: border-box;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 12px !important;
+    border-width: 12px !important;
+    box-sizing: border-box !important;
   }
 
   /* Logos por página */
   body.inicio .logo {
-    width: 90px;
-    max-width: 150px;
-    margin-bottom: 10px;
+    width: 90px !important;
+    max-width: 150px !important;
+    margin-bottom: 10px !important;
   }
 
   body.clientes .logo {
-    width: 50px;
-    max-width: 80px;
-    margin-bottom: 10px;
+    width: 50px !important;
+    max-width: 80px !important;
+    margin-bottom: 10px !important;
   }
 
   body.citas .logo {
-    width: 40px;
-    max-width: 60px;
-    margin-bottom: 10px;
+    width: 40px !important;
+    max-width: 60px !important;
+    margin-bottom: 10px !important;
   }
 
   /* Navegación con espacio */
   nav {
-    gap: 16px;
+    gap: 16px !important;
   }
 
   /* Botones y enlaces más pequeños y con padding ajustado */
   button,
   nav a {
-    font-size: 0.8rem;
-    padding: 6px 12px;
-    margin-bottom: 10px;
+    font-size: 0.8rem !important;
+    padding: 6px 12px !important;
+    margin-bottom: 10px !important;
   }
 
   /* Contenido general con padding, scroll y ajuste de tamaño */
   .content {
-    padding: 5px 8px;
-    flex-grow: 1;
-    width: 100%;
-    max-height: calc(100vh - 180px);
-    overflow-y: auto;
-    box-sizing: border-box;
+    padding: 5px 8px !important;
+    flex-grow: 1 !important;
+    width: 100% !important;
+    max-height: calc(100vh - 180px) !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
   }
 
   /* Ajustes específicos para clientes */
   body.clientes .content {
-    font-size: 1.05rem;
+    font-size: 1.05rem !important;
   }
 
   body.clientes .content > * {
-    margin-bottom: 20px;
+    margin-bottom: 20px !important;
   }
 
   /* Titulares en citas */
   body.citas h1 {
-    font-size: 1.5rem;
+    font-size: 1.5rem !important;
   }
 
   /* FullCalendar ajustes */
   #calendar {
-    width: 100%;
-    height: 80vh;
-    padding: 8px;
-    margin: 10px auto 15px;
-    box-shadow: none;
-    overflow-y: auto;
+    width: 100% !important;
+    height: 80vh !important;
+    padding: 8px !important;
+    margin: 10px auto 15px !important;
+    box-shadow: none !important;
+    overflow-y: auto !important;
   }
 
   .fc-toolbar-title {
-    font-size: 1rem;
+    font-size: 1rem !important;
   }
 
   .fc-button {
@@ -428,19 +428,19 @@ li:hover {
   .fc-timegrid-slot,
   .fc-timegrid-slot-label-cushion {
     height: 20px !important;
-    font-size: 0.75rem;
+    font-size: 0.75rem !important;
   }
 
   /* Listados */
   ul li {
-    font-size: 0.85rem;
+    font-size: 0.85rem !important;
   }
 
   /* Modales más pequeños y centrados */
   #modal,
   #modal-editar {
-    width: 90vw;
-    max-height: 60vh;
-    top: 5%;
+    width: 90vw !important;
+    max-height: 60vh !important;
+    top: 5% !important;
   }
 }
