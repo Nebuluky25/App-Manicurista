@@ -181,6 +181,11 @@ async def cliente_detalle(request: Request, id: UUID):
     })
 
 # ---------- API CITAS (REST con pydantic + API KEY) ----------
+@app.get("/citas", response_class=HTMLResponse, name="citas")
+async def citas(request: Request):
+    # Renderiza la página citas.html o la que uses
+    return templates.TemplateResponse("citas.html", {"request": request})
+
 @app.get("/api/citas", response_model=List[Cita], dependencies=[Depends(verify_api_key)])
 async def listar_citas():
     response = supabase_client.table("citas").select("*").execute()
