@@ -10,7 +10,7 @@ from fastapi import (
     status,
     Header,
     Depends,
-    Body,
+    Body, Request
 )
 from fastapi.responses import JSONResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -191,9 +191,9 @@ async def citas():
 
     citas = [Cita(**cita) for cita in (response.data or [])]
 
-    # Aquí ya generarías el HTML con las citas o lo que corresponda
-    # Por ejemplo, render_template("citas.html", citas=citas) si usas Jinja2
-    return "Aquí iría el HTML con citas"
+   
+    return templates.TemplateResponse("citas.html", {"request": request, "citas": citas})
+
 
 @app.get("/api/citas", response_model=List[Cita], dependencies=[Depends(verify_api_key)], name="api_citas")
 async def crear_cita(cita: CitaCreate):
