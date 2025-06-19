@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 from supabase import create_client
 from typing import Optional
 from datetime import datetime, date
+from dateutil.parser import isoparse  
 
 load_dotenv()
 
@@ -237,18 +238,20 @@ async def editar_cita(
 
 @app.get("/api/citas", dependencies=[Depends(verify_api_key)])
 async def api_citas(
-    start: Optional[datetime] = Query(None),
-    end: Optional[datetime] = Query(None)
+    start: Optional[str] = Query(None),
+    end: Optional[str] = Query(None)
 ):
-    query = supabase_client.table("citas").select("*")
-
-    if start and end:
-        fecha_inicio = start.date().isoformat()
-        fecha_fin = end.date().isoformat()
-        query = query.gte("fecha", fecha_inicio).lte("fecha", fecha_fin)
+    try:
+        if start and end:
+            fecha_inicio = isoparse(start).date().isoformat()
+            fecha_fin = isoparse(end).date().isoformat()
+            query = supabase_client.table("citas").select("*").gte("fecha", fecha_inicio).lte("fecha", fecha_fin)
+        else:
+            query = supabase_client.table("citas").select("*")
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Error al analizar fechas: {str(e)}")
 
     response = query.execute()
-
     if response.error:
         raise HTTPException(status_code=500, detail=response.error.message)
 
@@ -276,6 +279,8 @@ async def api_citas(
 async def crear_cita(request: Request):
     try:
         data = await request.json()
+        print("📥 Datos recibidos:", data)  # Esto te saldrá en los logs de Heroku
+
         cliente_id = data.get("cliente_id")
         fecha = data.get("fecha")
         hora = data.get("hora")
