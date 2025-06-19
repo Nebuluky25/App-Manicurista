@@ -1,26 +1,13 @@
 import os
-from uuid import UUID, uuid4
-import logging
-
-from fastapi import (
-    FastAPI,
-    Request,
-    Form,
-    HTTPException,
-    status,
-    Header,
-    Depends,
-    Request
-)
-from fastapi.responses import HTMLResponse, RedirectResponse
+from uuid import UUID
+from fastapi import FastAPI, Request, Form, status, Depends, Header, HTTPException
+from fastapi.responses import RedirectResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-
-from pydantic import BaseModel, Field
-from typing import Optional, List
-
 from dotenv import load_dotenv
 from supabase import create_client
+from fastapi.responses import JSONResponse
+
 load_dotenv()
 
 # Variables de entorno necesarias
@@ -33,35 +20,6 @@ supabase_client = create_client(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
 
 
 app = FastAPI()
-
-# Pydantic models para las citas
-
-class Cita(BaseModel):
-    id: UUID
-    cliente_id: UUID
-    fecha: str  # Use str for date, convert if needed
-    hora: str   # Use str for time, convert if needed
-    notas: Optional[str] = None
-    servicio: Optional[str] = None
-    recordatorio_enviado: Optional[bool] = False
-    confirmada: Optional[bool] = False
-    cancelada: Optional[bool] = False
-
-class CitaCreate(BaseModel):
-    cliente_id: UUID
-    fecha: str
-    hora: str
-    notas: Optional[str] = None
-    servicio: Optional[str] = None
-
-class CitaUpdate(BaseModel):
-    fecha: Optional[str] = None
-    hora: Optional[str] = None
-    notas: Optional[str] = None
-    servicio: Optional[str] = None
-    recordatorio_enviado: Optional[bool] = None
-    confirmada: Optional[bool] = None
-    cancelada: Optional[bool] = None
 
 # Static and templates setup
 app.mount("/static", StaticFiles(directory="static"), name="static")
@@ -180,62 +138,123 @@ async def cliente_detalle(request: Request, id: UUID):
         "cliente": response.data
     })
 
-# ---------- API CITAS (REST con pydantic + API KEY) ----------
-@app.get("/citas", response_class=HTMLResponse, name="citas")
+# ---------- CITAS ----------
+
+
+@app.get("/citas", response_class=HTMLResponse)
 async def citas(request: Request):
-    response = supabase_client.table("clientes").select("*").execute()
-
-    print("Supabase Response:", response)  # Para depurar
-
-    if response.status_code != 200:
-        raise HTTPException(status_code=500, detail=f"Error al obtener clientes: {response.status_text}")
-
-    clientes = response.data or []
-
-    api_key = os.environ.get("SUPABASE_API_TOKEN")
-
+    clientes = supabase_client.table("clientes").select("id, nombre, apellidos").execute()
     return templates.TemplateResponse("citas.html", {
         "request": request,
-        "clientes": clientes,
-        "api_key": api_key
+        "clientes": clientes.data or [],
+        "api_key": SUPABASE_API_TOKEN,
     })
 
 
-@app.post("/api/citas", response_model=Cita, dependencies=[Depends(verify_api_key)], name="api_citas")
-async def crear_cita(cita: CitaCreate):
-    data = cita.dict()
-    response = supabase_client.table("citas").insert(data).execute()
 
-    if response.status_code != 201 or not response.data:
-        raise HTTPException(status_code=500, detail="Error al crear cita")
-
-    return response.data[0]
-
-
-@app.put("/api/citas/{cita_id}", response_model=Cita, dependencies=[Depends(verify_api_key)], name="api_actualizar_cita")
-async def actualizar_cita(cita_id: UUID, cita: CitaUpdate):
-    resp_check = supabase_client.table("citas").select("*").eq("id", str(cita_id)).execute()
-    if resp_check.status_code != 200 or not resp_check.data:
-        raise HTTPException(status_code=404, detail="Cita no encontrada")
-
-    response = supabase_client.table("citas").update(cita.dict(exclude_unset=True)).eq("id", str(cita_id)).execute()
-    if response.status_code != 200 or not response.data:
-        raise HTTPException(status_code=500, detail="Error al actualizar cita")
-
-    return response.data[0]
+@app.get("/citas/nueva", response_class=HTMLResponse)
+async def nueva_cita_form(request: Request, fecha: str = '', hora: str = ''):
+    response = supabase_client.table("clientes").select("id, nombre, apellidos").order("nombre").execute()
+    return templates.TemplateResponse("cita_form.html", {
+        "request": request,
+        "clientes": response.data or [],
+        "fecha": fecha,
+        "hora": hora
+    })
 
 
-@app.delete("/api/citas/{cita_id}", status_code=204, dependencies=[Depends(verify_api_key)], name="api_eliminar_cita")
-async def eliminar_cita(cita_id: UUID):
-    resp_check = supabase_client.table("citas").select("*").eq("id", str(cita_id)).execute()
-    if resp_check.status_code != 200 or not resp_check.data:
-        raise HTTPException(status_code=404, detail="Cita no encontrada")
+@app.post("/citas/nueva", name="nueva_cita")
+async def nueva_cita(
+    cliente_id: UUID = Form(...),
+    fecha: str = Form(...),
+    hora: str = Form(...),
+    notas: str = Form(None),
+    servicio: str = Form(None)
+):
+    result = supabase_client.table("citas").insert({
+        "cliente_id": str(cliente_id),
+        "fecha": fecha,
+        "hora": hora,
+        "notas": notas,
+        "servicio": servicio
+    }).execute()
 
-    response = supabase_client.table("citas").delete().eq("id", str(cita_id)).execute()
-    if response.status_code != 200:
-        raise HTTPException(status_code=500, detail="Error al eliminar cita")
+    if not result.data:
+        return JSONResponse({"error": "Error al crear la cita"}, status_code=500)
 
-    return  # 204 No Content
+    return JSONResponse({"message": "Cita creada"})
+
+
+@app.get("/citas/editar/{id}", response_class=HTMLResponse)
+async def editar_cita_form(request: Request, id: UUID):
+    cita = supabase_client.table("citas").select("*").eq("id", str(id)).single().execute()
+    clientes = supabase_client.table("clientes").select("id, nombre, apellidos").execute()
+    return templates.TemplateResponse("cita_form.html", {
+        "request": request,
+        "cita": cita.data,
+        "clientes": clientes.data or []
+    })
+
+
+
+@app.post("/citas/cancelar/{id}", name="cancelar_cita")
+async def cancelar_cita(id: UUID):
+    result = supabase_client.table("citas").delete().eq("id", str(id)).execute()
+
+    if not result.data:
+        return JSONResponse({"error": "Cita no encontrada o no se pudo cancelar"}, status_code=404)
+
+    return JSONResponse({"message": "Cita cancelada correctamente"})
+
+
+@app.post("/citas/editar/{id}", name="editar_cita")
+async def editar_cita(
+    id: UUID,
+    cliente_id: UUID = Form(...),
+    fecha: str = Form(...),
+    hora: str = Form(...),
+    notas: str = Form(...),
+    servicio: str = Form(...)
+):
+    result = supabase_client.table("citas").update({
+        "cliente_id": str(cliente_id),
+        "fecha": fecha,
+        "hora": hora,
+        "notas": notas,
+        "servicio": servicio
+    }).eq("id", str(id)).execute()
+
+    if result.error is not None:
+        return JSONResponse({"error": f"Error al editar cita: {result.error.message}"}, status_code=500)
+
+    if not result.data:  # lista vacía = no se actualizó nada
+        return JSONResponse({"error": "Cita no encontrada o sin cambios"}, status_code=404)
+
+    return JSONResponse({"message": "Cita editada correctamente"})
+
+
+@app.get("/api/citas", dependencies=[Depends(verify_api_key)])
+async def api_citas():
+    response = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas").execute()
+
+    eventos = []
+    if response.data:
+        for row in response.data:
+            hora = row.get("hora") or "00:00:00"
+            # Asegurarse que la hora sea formato HH:MM:SS
+            if len(hora) == 5:
+                hora += ":00"
+            eventos.append({
+                "id": row["id"],
+                "title": row.get("servicio") or "Cita",
+                "start": f"{row['fecha']}T{hora}",
+                "extendedProps": {
+                    "cliente_id": row.get("cliente_id"),
+                    "notas": row.get("notas") or ""
+                }
+            })
+    return JSONResponse(content=eventos)
+
 
 if __name__ == "__main__":
     import uvicorn
