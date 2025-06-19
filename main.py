@@ -187,11 +187,15 @@ async def citas(request: Request):
     if response.error or response.status_code != 200:
         raise HTTPException(status_code=500, detail="Error al obtener los clientes")
     clientes = response.data or []
-    return templates.TemplateResponse("citas.html", {
-        "request": request,
-        "clientes": clientes,
-        "api_key": os.environ.get("SUPABASE_API_TOKEN")
-    })
+    return templates.TemplateResponse(
+        "citas.html",
+        {
+            "request": request,
+            "clientes": clientes,
+            "api_key": os.environ.get("SUPABASE_API_TOKEN")
+        }
+    )
+
 
 @app.get("/api/citas", response_model=List[Cita], dependencies=[Depends(verify_api_key)])
 async def listar_citas():
@@ -201,6 +205,7 @@ async def listar_citas():
     citas = [Cita(**cita) for cita in (response.data or [])]
     return citas
 
+
 @app.post("/api/citas", response_model=Cita, status_code=201, dependencies=[Depends(verify_api_key)])
 async def crear_cita(cita: CitaCreate):
     data = cita.dict()
@@ -208,6 +213,7 @@ async def crear_cita(cita: CitaCreate):
     if response.error or response.status_code != 201:
         raise HTTPException(status_code=500, detail="Error al crear cita")
     return response.data[0]
+
 
 @app.put("/api/citas/{cita_id}", response_model=Cita, dependencies=[Depends(verify_api_key)])
 async def actualizar_cita(cita_id: UUID, cita: CitaUpdate):
@@ -219,6 +225,7 @@ async def actualizar_cita(cita_id: UUID, cita: CitaUpdate):
         raise HTTPException(status_code=500, detail="Error al actualizar cita")
     return response.data[0]
 
+
 @app.delete("/api/citas/{cita_id}", status_code=204, dependencies=[Depends(verify_api_key)])
 async def eliminar_cita(cita_id: UUID):
     resp_check = supabase_client.table("citas").select("*").eq("id", str(cita_id)).execute()
@@ -228,7 +235,6 @@ async def eliminar_cita(cita_id: UUID):
     if response.error or response.status_code not in (200, 204):
         raise HTTPException(status_code=500, detail="Error al eliminar cita")
     return
-
 
 if __name__ == "__main__":
     import uvicorn
