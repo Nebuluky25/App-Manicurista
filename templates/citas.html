@@ -59,7 +59,6 @@
 {% endblock %}
 
 {% block extra_js %}
-<!-- FullCalendar -->
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/locales-all.global.min.js"></script>
 
@@ -67,7 +66,7 @@
 let calendar;
 let vistaActual = 'timeGridWeek';
 
-document.addEventListener('DOMContentLoaded', async () => {
+document.addEventListener('DOMContentLoaded', () => {
   const calendarEl = document.getElementById('calendar');
 
   calendar = new FullCalendar.Calendar(calendarEl, {
@@ -94,11 +93,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
         if (!res.ok) throw new Error('No se pudieron cargar las citas');
         const citas = await res.json();
-        // Transformar citas al formato FullCalendar
         const events = citas.map(cita => ({
           id: cita.id,
           title: cita.servicio || 'Cita',
-          start: cita.fecha + 'T' + cita.hora,
+          start: `${cita.fecha}T${cita.hora}`,
           extendedProps: {
             cliente_id: cita.cliente_id,
             notas: cita.notas || '',
@@ -113,7 +111,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     },
     eventDisplay: 'block',
     eventClick: info => openEditarModal(info.event),
-    select: info => openModal(info.startStr.substr(0,10), info.startStr.substr(11,5)),
+    select: info => openModal(info.startStr.slice(0,10), info.startStr.slice(11,16)),
     headerToolbar: {
       left: 'prev,next today',
       center: 'title',
@@ -123,7 +121,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   calendar.render();
 
-  // Botón historial
   document.getElementById('btn-historial-citas').addEventListener('click', () => {
     if (vistaActual !== 'dayGridMonth') {
       calendar.changeView('dayGridMonth');
@@ -150,7 +147,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     calendar.refetchEvents();
   });
 
-  // Formularios
   document.getElementById('form-nueva-cita').addEventListener('submit', crearCita);
   document.getElementById('form-editar-cita').addEventListener('submit', editarCita);
   document.getElementById('btn-eliminar-cita').addEventListener('click', eliminarCita);
@@ -173,8 +169,8 @@ function openEditarModal(event) {
   document.getElementById('modal-editar').style.display = 'block';
   document.getElementById('edit-id').value = event.id;
   document.getElementById('edit-cliente').value = event.extendedProps.cliente_id || '';
-  document.getElementById('edit-fecha').value = event.startStr.substr(0,10);
-  document.getElementById('edit-hora').value = event.startStr.substr(11,5);
+  document.getElementById('edit-fecha').value = event.startStr.slice(0,10);
+  document.getElementById('edit-hora').value = event.startStr.slice(11,16);
   document.getElementById('edit-servicio').value = event.extendedProps.servicio || '';
   document.getElementById('edit-notas').value = event.extendedProps.notas || '';
 }
@@ -241,7 +237,7 @@ async function editarCita(e) {
 
 async function eliminarCita() {
   const id = document.getElementById('edit-id').value;
-  if (!confirm("¿Seguro que quieres eliminar esta cita?")) return;
+  if (!confirm('¿Seguro que quieres cancelar esta cita?')) return;
   try {
     const res = await fetch(`{{ request.url_for('api_citas') }}/${id}`, {
       method: 'DELETE',
