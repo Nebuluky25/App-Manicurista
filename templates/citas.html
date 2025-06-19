@@ -1,7 +1,5 @@
 {% extends "base.html" %}
 {% block title %}Citas{% endblock %}
-{% block body_class %}citas{% endblock %}
-
 {% block content %}
 <h1>Calendario de Citas</h1>
 
@@ -22,8 +20,8 @@
         {% endfor %}
       </select>
     </label>
-    <label>Fecha:<input type="date" name="fecha" required></label>
-    <label>Hora:<input type="time" name="hora" required></label>
+    <label>Fecha:<input type="date" id="inputFechaForm" name="fecha" required></label>
+    <label>Hora:<input type="time" id="inputHoraForm" name="hora" required></label>
     <label>Servicio:<input type="text" name="servicio"></label>
     <label>Notas:<textarea name="notas" rows="3"></textarea></label>
     <div style="display:flex; justify-content:space-between;">
@@ -61,52 +59,67 @@
 {% endblock %}
 
 {% block extra_js %}
+<!-- FullCalendar -->
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/locales-all.global.min.js"></script>
 
 <script>
-let calendar;
-let vistaActual = 'timeGridWeek';
+let calendar; // global para refrescar eventos
+let vistaActual = 'timeGridWeek'; // control de vista activa
 
 document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const res = await fetch("{{ request.url_for('api_citas') }}", {
+      headers: { "x-api-key": "{{ api_key }}" }
+    });
+    if (!res.ok) throw new Error('Error al cargar citas');
+  } catch (error) {
+    alert(error.message);
+  }
+
+  // Configuración inicial
   const calendarEl = document.getElementById('calendar');
   calendar = new FullCalendar.Calendar(calendarEl, {
-    initialView: 'timeGridWeek',
-    locale: 'es',
-    firstDay: 1,
-    height: 700,
-    slotMinTime: "10:00:00",
-    slotMaxTime: "21:00:00",
-    nowIndicator: true,
-    dayHeaderFormat: { weekday: 'short', day: 'numeric', omitCommas: true },
-    hiddenDays: [0],
-    businessHours: [
-      { daysOfWeek: [1,2,3,4,5], startTime: '10:00', endTime: '13:00' },
-      { daysOfWeek: [1,2,3,4,5], startTime: '16:00', endTime: '21:00' }
-    ],
-    selectable: true,
-    selectMirror: true,
-    selectOverlap: false,
-    events: {
-      url: "{{ request.url_for('api_citas') }}",
-      method: "GET",
-      headers: { "x-api-key": "{{ api_key }}" },
-      failure: () => alert("Error al cargar las citas.")
-    },
-    eventDisplay: 'block',
-    eventClick: info => openEditarModal(info.event),
-    select: info => openModal(info.startStr, info.startStr.substr(11,5)),
-    headerToolbar: {
-      left: 'prev,next today',
-      center: 'title',
-      right: 'timeGridWeek,dayGridMonth'
+  initialView: 'timeGridWeek',
+  locale: 'es',
+  firstDay: 1,
+  height: 700,           // coincide con CSS desktop
+  slotMinTime: "10:00:00",
+  slotMaxTime: "21:00:00",  // justo hasta las 21h
+  nowIndicator: true,
+  dayHeaderFormat: { weekday: 'short', day: 'numeric', omitCommas: true },
+  hiddenDays: [0],
+  businessHours: [
+    { daysOfWeek: [1,2,3,4,5], startTime: '10:00', endTime: '13:00' },
+    { daysOfWeek: [1,2,3,4,5], startTime: '16:00', endTime: '21:00' }
+  ],
+  selectable: true,
+  selectMirror: true,
+  selectOverlap: false,
+  events: "{{ request.url_for('api_citas') }}",
+  eventDisplay: 'block',
+  eventClick: info => openEditarModal(info.event),
+  select: info => openModal(info.startStr, info.startStr.substr(11,5)),
+  headerToolbar: {
+    left: 'prev,next today',
+    center: 'title',
+    right: 'timeGridWeek,dayGridMonth'
+  }
+});
+
+  calendar.on('dateClick', info => {
+    if (vistaActual === 'timeGridWeek') {
+      openModal(info.dateStr, '10:00'); // Hora por defecto
     }
   });
-
   calendar.render();
+  setTimeout(() => {
+    calendar.updateSize();
+  }, 500);
 
+  // Botón historial: cambia a vista mensual
   document.getElementById('btn-historial-citas').addEventListener('click', () => {
-    if (vistaActual === 'timeGridWeek') {
+    if (vistaActual !== 'dayGridMonth') {
       calendar.changeView('dayGridMonth');
       calendar.setOption('hiddenDays', []);
       calendar.setOption('businessHours', false);
@@ -123,23 +136,26 @@ document.addEventListener('DOMContentLoaded', async () => {
         { daysOfWeek: [1,2,3,4,5], startTime: '16:00', endTime: '21:00' }
       ]);
       calendar.setOption('slotMinTime', "10:00:00");
-      calendar.setOption('slotMaxTime', "21:00:00");
+      calendar.setOption('slotMaxTime', "20:00:00");
       calendar.setOption('selectable', true);
-      calendar.setOption('height', 700);
+      calendar.setOption('height', 550);
       vistaActual = 'timeGridWeek';
     }
   });
 
+  // Formularios
   document.getElementById('form-nueva-cita').addEventListener('submit', crearCita);
   document.getElementById('form-editar-cita').addEventListener('submit', editarCita);
   document.getElementById('btn-eliminar-cita').addEventListener('click', eliminarCita);
 });
 
-// --- Funciones de Modal ---
+// Funciones para modales
 function openModal(fecha, hora) {
   document.getElementById('modal').style.display = 'block';
-  document.querySelector('#form-nueva-cita input[name="fecha"]').value = fecha.substr(0, 10);
-  document.querySelector('#form-nueva-cita input[name="hora"]').value = hora;
+  const inputFecha = document.querySelector('#form-nueva-cita input[name="fecha"]');
+  const inputHora = document.querySelector('#form-nueva-cita input[name="hora"]');
+  inputFecha.value = fecha.substr(0,10);
+  inputHora.value = hora;
 }
 
 function closeModal() {
@@ -151,8 +167,8 @@ function openEditarModal(event) {
   document.getElementById('modal-editar').style.display = 'block';
   document.getElementById('edit-id').value = event.id;
   document.getElementById('edit-cliente').value = event.extendedProps.cliente_id || '';
-  document.getElementById('edit-fecha').value = event.startStr.substr(0, 10);
-  document.getElementById('edit-hora').value = event.startStr.substr(11, 5);
+  document.getElementById('edit-fecha').value = event.startStr.substr(0,10);
+  document.getElementById('edit-hora').value = event.startStr.substr(11,5);
   document.getElementById('edit-servicio').value = event.extendedProps.servicio || '';
   document.getElementById('edit-notas').value = event.extendedProps.notas || '';
 }
@@ -162,7 +178,6 @@ function closeEditModal() {
   document.getElementById('form-editar-cita').reset();
 }
 
-// --- CRUD con fetch sin Pydantic ---
 async function crearCita(e) {
   e.preventDefault();
   const form = e.target;
@@ -173,7 +188,6 @@ async function crearCita(e) {
     servicio: form.servicio.value,
     notas: form.notas.value
   };
-
   try {
     const res = await fetch("{{ request.url_for('api_citas') }}", {
       method: 'POST',
@@ -183,10 +197,7 @@ async function crearCita(e) {
       },
       body: JSON.stringify(data)
     });
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.detail || 'Error al crear cita');
-    }
+    if (!res.ok) throw new Error('Error al crear cita');
     closeModal();
     calendar.refetchEvents();
   } catch (error) {
@@ -214,10 +225,7 @@ async function editarCita(e) {
       },
       body: JSON.stringify(data)
     });
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.detail || 'Error al editar cita');
-    }
+    if (!res.ok) throw new Error('Error al actualizar cita');
     closeEditModal();
     calendar.refetchEvents();
   } catch (error) {
@@ -228,16 +236,14 @@ async function editarCita(e) {
 async function eliminarCita() {
   const id = document.getElementById('edit-id').value;
   if (!confirm('¿Seguro que quieres cancelar esta cita?')) return;
-
   try {
     const res = await fetch(`{{ request.url_for('api_citas') }}/${id}`, {
       method: 'DELETE',
-      headers: { 'x-api-key': "{{ api_key }}" }
+      headers: {
+        'x-api-key': "{{ api_key }}"
+      }
     });
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.detail || 'Error al cancelar cita');
-    }
+    if (!res.ok) throw new Error('Error al cancelar cita');
     closeEditModal();
     calendar.refetchEvents();
   } catch (error) {
