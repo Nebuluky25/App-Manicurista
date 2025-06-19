@@ -184,10 +184,8 @@ async def cliente_detalle(request: Request, id: UUID):
 @app.get("/citas", response_class=HTMLResponse, name="citas")
 async def citas(request: Request):
     response = supabase_client.table("clientes").select("*").execute()
-
-    if response.error:  # ✅ Esta es la forma correcta
+    if response.error or response.status_code != 200:
         raise HTTPException(status_code=500, detail="Error al obtener los clientes")
-    
     clientes = response.data or []
     return templates.TemplateResponse("citas.html", {
         "request": request,
@@ -198,41 +196,39 @@ async def citas(request: Request):
 @app.get("/api/citas", response_model=List[Cita], dependencies=[Depends(verify_api_key)])
 async def listar_citas():
     response = supabase_client.table("citas").select("*").execute()
-    if response.status_code != 200:
+    if response.error or response.status_code != 200:
         raise HTTPException(status_code=500, detail="Error al obtener citas")
-    if not response.data:
-        return []  # Si no hay citas, devuelve lista vacía
-    # Convertir cada dict a Cita para validar y serializar bien
-    citas = [Cita(**cita) for cita in response.data]
+    citas = [Cita(**cita) for cita in (response.data or [])]
     return citas
 
 @app.post("/api/citas", response_model=Cita, status_code=201, dependencies=[Depends(verify_api_key)])
 async def crear_cita(cita: CitaCreate):
     data = cita.dict()
     response = supabase_client.table("citas").insert(data).execute()
-    if response.status_code != 201:
+    if response.error or response.status_code != 201:
         raise HTTPException(status_code=500, detail="Error al crear cita")
     return response.data[0]
 
 @app.put("/api/citas/{cita_id}", response_model=Cita, dependencies=[Depends(verify_api_key)])
 async def actualizar_cita(cita_id: UUID, cita: CitaUpdate):
     resp_check = supabase_client.table("citas").select("*").eq("id", str(cita_id)).execute()
-    if resp_check.status_code != 200 or len(resp_check.data) == 0:
+    if resp_check.error or resp_check.status_code != 200 or len(resp_check.data) == 0:
         raise HTTPException(status_code=404, detail="Cita no encontrada")
     response = supabase_client.table("citas").update(cita.dict(exclude_unset=True)).eq("id", str(cita_id)).execute()
-    if response.status_code != 200:
+    if response.error or response.status_code != 200:
         raise HTTPException(status_code=500, detail="Error al actualizar cita")
     return response.data[0]
 
 @app.delete("/api/citas/{cita_id}", status_code=204, dependencies=[Depends(verify_api_key)])
 async def eliminar_cita(cita_id: UUID):
     resp_check = supabase_client.table("citas").select("*").eq("id", str(cita_id)).execute()
-    if resp_check.status_code != 200 or len(resp_check.data) == 0:
+    if resp_check.error or resp_check.status_code != 200 or len(resp_check.data) == 0:
         raise HTTPException(status_code=404, detail="Cita no encontrada")
     response = supabase_client.table("citas").delete().eq("id", str(cita_id)).execute()
-    if response.status_code not in (200, 204):
+    if response.error or response.status_code not in (200, 204):
         raise HTTPException(status_code=500, detail="Error al eliminar cita")
     return
+
 
 if __name__ == "__main__":
     import uvicorn
