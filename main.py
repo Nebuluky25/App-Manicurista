@@ -237,14 +237,15 @@ async def editar_cita(
 
 @app.get("/api/citas", dependencies=[Depends(verify_api_key)])
 async def api_citas(
-    start: Optional[date] = Query(None),
-    end: Optional[date] = Query(None)
+    start: Optional[datetime] = Query(None),
+    end: Optional[datetime] = Query(None)
 ):
-    query = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas, confirmada, cancelada")
+    query = supabase_client.table("citas").select("*")
 
-    # Si FullCalendar envía los parámetros, se usan para filtrar
     if start and end:
-        query = query.gte("fecha", start.isoformat()).lte("fecha", end.isoformat())
+        fecha_inicio = start.date().isoformat()
+        fecha_fin = end.date().isoformat()
+        query = query.gte("fecha", fecha_inicio).lte("fecha", fecha_fin)
 
     response = query.execute()
 
@@ -253,7 +254,7 @@ async def api_citas(
 
     eventos = []
     for row in response.data:
-        hora = row.get("hora") or "00:00"
+        hora = row.get("hora", "00:00")
         if len(hora) == 5:
             hora += ":00"
 
@@ -263,7 +264,7 @@ async def api_citas(
             "start": f"{row['fecha']}T{hora}",
             "extendedProps": {
                 "cliente_id": row.get("cliente_id"),
-                "notas": row.get("notas") or "",
+                "notas": row.get("notas", ""),
                 "confirmada": row.get("confirmada"),
                 "cancelada": row.get("cancelada")
             }
