@@ -1,25 +1,8 @@
-{% extends "base.html" %} {% block title %}Citas{% endblock %}
+{% extends "base.html" %}
+{% block title %}Citas{% endblock %}
 
 {% block extra_css %}
-
 <style>
-  #btn-historial-citas {
-    display: block;
-    margin: 20px auto 10px auto;
-    padding: 12px 24px;
-    font-size: 1.1rem;
-    background: #c466bc;
-    color: rgb(241, 190, 236);
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    box-shadow: 0 4px 10px rgba(196,102,188,0.6);
-    transition: background-color 0.3s ease;
-  }
-  #btn-historial-citas:hover {
-    background: #a53a94;
-  }
-
   #calendar {
     max-width: 700px;
     margin: 0 auto 30px auto;
@@ -35,6 +18,26 @@
     overflow-y: hidden;
   }
 
+  #btn-historial-citas,
+  #btn-nueva-cita-fallback {
+    margin: 20px auto 10px auto;
+    padding: 12px 24px;
+    font-size: 1.1rem;
+    background: #c466bc;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(196, 102, 188, 0.6);
+    display: block;
+    transition: background-color 0.3s ease;
+  }
+
+  #btn-historial-citas:hover,
+  #btn-nueva-cita-fallback:hover {
+    background: #a53a94;
+  }
+
   @media (max-width: 480px) {
     #calendar {
       max-width: 100vw !important;
@@ -44,47 +47,54 @@
       height: 80vh;
       overflow-y: auto;
     }
+
     .fc-toolbar-title {
       font-size: 1rem !important;
     }
+
     .fc-button {
       padding: 5px 10px !important;
       font-size: 0.85rem !important;
     }
+
     .content {
       padding: 10px !important;
     }
-    body, .marco {
-      border-width: 10px !important;
-      overflow-x: hidden;
-    }
+
     .fc-timegrid-slot {
       height: 20px !important;
       padding: 0 !important;
       margin: 0 !important;
     }
+
     .fc-timegrid-slot-label-cushion {
       font-size: 0.75rem !important;
       line-height: 1rem !important;
     }
   }
-</style>{% endblock %}
+</style>
+{% endblock %}
 
 {% block content %}
-
 <h1>Calendario de Citas</h1>
+
 <button id="btn-historial-citas" type="button">Historial de Citas (vista mensual)</button>
-<div id="calendar"></div><!-- Modal para nueva cita --><div id="modal" class="modal-cita">
+<button id="btn-nueva-cita-fallback" onclick="openModal(null, null)" style="display:none;">Nueva cita</button>
+
+<div id="calendar"></div>
+
+<!-- Modal Nueva Cita -->
+<div id="modal" class="modal-cita">
   <form id="form-nueva-cita" class="form-cita">
     <label>Cliente:
       <select name="cliente_id" required>
         {% for cliente in clientes %}
-        <option value="{{ cliente.id }}">{{ cliente.nombre }} {{ cliente.apellidos }}</option>
+          <option value="{{ cliente.id }}">{{ cliente.nombre }} {{ cliente.apellidos }}</option>
         {% endfor %}
       </select>
     </label>
-    <label>Fecha:<input type="date" id="inputFechaForm" name="fecha" required></label>
-    <label>Hora:<input type="time" id="inputHoraForm" name="hora" required></label>
+    <label>Fecha:<input type="date" name="fecha" required></label>
+    <label>Hora:<input type="time" name="hora" required></label>
     <label>Servicio:<input type="text" name="servicio"></label>
     <label>Notas:<textarea name="notas" rows="3"></textarea></label>
     <div class="form-buttons">
@@ -92,20 +102,23 @@
       <button type="button" onclick="closeModal()">Cancelar</button>
     </div>
   </form>
-</div><!-- Modal para editar cita --><div id="modal-editar" class="modal-cita">
+</div>
+
+<!-- Modal Editar Cita -->
+<div id="modal-editar" class="modal-cita">
   <form id="form-editar-cita" class="form-cita">
-    <input type="hidden" id="edit-id" name="id">
+    <input type="hidden" name="id" id="edit-id">
     <label>Cliente:
-      <select id="edit-cliente" name="cliente_id" required>
+      <select name="cliente_id" id="edit-cliente" required>
         {% for cliente in clientes %}
-        <option value="{{ cliente.id }}">{{ cliente.nombre }} {{ cliente.apellidos }}</option>
+          <option value="{{ cliente.id }}">{{ cliente.nombre }} {{ cliente.apellidos }}</option>
         {% endfor %}
       </select>
     </label>
-    <label>Fecha:<input type="date" id="edit-fecha" name="fecha" required></label>
-    <label>Hora:<input type="time" id="edit-hora" name="hora" required></label>
-    <label>Servicio:<input type="text" id="edit-servicio" name="servicio"></label>
-    <label>Notas:<textarea id="edit-notas" name="notas" rows="3"></textarea></label>
+    <label>Fecha:<input type="date" name="fecha" id="edit-fecha" required></label>
+    <label>Hora:<input type="time" name="hora" id="edit-hora" required></label>
+    <label>Servicio:<input type="text" name="servicio" id="edit-servicio"></label>
+    <label>Notas:<textarea name="notas" rows="3" id="edit-notas"></textarea></label>
     <div class="form-buttons">
       <button type="submit">Guardar cambios</button>
       <button type="button" onclick="closeEditModal()">Cancelar</button>
@@ -113,66 +126,52 @@
   </form>
   <button id="btn-eliminar-cita" class="btn-danger">Cancelar cita</button>
 </div>
-{% endblock %}{% block extra_js %}
+{% endblock %}
 
-<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script><script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/locales-all.global.min.js"></script><script>
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/locales-all.global.min.js"></script>
+<script>
 let calendar;
 let vistaActual = 'timeGridWeek';
 
-function bindTouchFix() {
-  const calendarEl = document.getElementById('calendar');
-  calendarEl.addEventListener('touchstart', function (e) {
-    const touch = e.changedTouches[0];
-    const simulatedMouseEvent = new MouseEvent('mousedown', {
-      bubbles: true,
-      cancelable: true,
-      clientX: touch.clientX,
-      clientY: touch.clientY
-    });
-    touch.target.dispatchEvent(simulatedMouseEvent);
-  }, false);
-}
-
 document.addEventListener('DOMContentLoaded', async () => {
-  try {
-    await fetch("{{ request.url_for('api_citas') }}", {
-      headers: { "x-api-key": "{{ api_key }}" }
-    });
-  } catch (error) {
-    alert(error.message);
-  }
-
   const calendarEl = document.getElementById('calendar');
-  calendar = new FullCalendar.Calendar(calendarEl, {
-    initialView: 'timeGridWeek',
-    locale: 'es',
-    firstDay: 1,
-    height: 700,
-    slotMinTime: "10:00:00",
-    slotMaxTime: "20:00:00",
-    nowIndicator: true,
-    dayHeaderFormat: { weekday: 'short', day: 'numeric', omitCommas: true },
-    hiddenDays: [0],
-    businessHours: [
-      { daysOfWeek: [1,2,3,4,5], startTime: '10:00', endTime: '13:00' },
-      { daysOfWeek: [1,2,3,4,5], startTime: '16:00', endTime: '20:00' }
-    ],
-    selectable: true,
-    selectMirror: true,
-    selectOverlap: false,
-    events: "{{ request.url_for('api_citas') }}",
-    eventDisplay: 'block',
-    eventClick: info => openEditarModal(info.event),
-    select: info => openModal(info.startStr, info.startStr.substr(11,5)),
-    headerToolbar: {
-      left: 'prev,next today',
-      center: 'title',
-      right: 'timeGridWeek,dayGridMonth'
-    }
-  });
+  const fallbackBtn = document.getElementById('btn-nueva-cita-fallback');
 
-  calendar.render();
-  bindTouchFix();
+  try {
+    calendar = new FullCalendar.Calendar(calendarEl, {
+      initialView: 'timeGridWeek',
+      locale: 'es',
+      firstDay: 1,
+      height: 700,
+      slotMinTime: "10:00:00",
+      slotMaxTime: "20:00:00",
+      nowIndicator: true,
+      hiddenDays: [0],
+      dayHeaderFormat: { weekday: 'short', day: 'numeric', omitCommas: true },
+      businessHours: [
+        { daysOfWeek: [1,2,3,4,5], startTime: '10:00', endTime: '13:00' },
+        { daysOfWeek: [1,2,3,4,5], startTime: '16:00', endTime: '20:00' }
+      ],
+      selectable: true,
+      selectOverlap: false,
+      events: "{{ request.url_for('api_citas') }}",
+      eventDisplay: 'block',
+      eventClick: info => openEditarModal(info.event),
+      select: info => openModal(info.startStr, info.startStr.substr(11, 5)),
+      headerToolbar: {
+        left: 'prev,next today',
+        center: 'title',
+        right: 'timeGridWeek,dayGridMonth'
+      }
+    });
+
+    calendar.render();
+  } catch (error) {
+    console.error("Error cargando el calendario:", error);
+    fallbackBtn.style.display = 'block';
+  }
 
   document.getElementById('btn-historial-citas').addEventListener('click', () => {
     if (vistaActual !== 'dayGridMonth') {
@@ -206,15 +205,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 function openModal(fecha, hora) {
   document.getElementById('modal').style.display = 'block';
-  document.querySelector('#form-nueva-cita input[name="fecha"]').value = fecha.substr(0,10);
-  document.querySelector('#form-nueva-cita input[name="hora"]').value = hora;
+  if (fecha) document.querySelector('#form-nueva-cita input[name="fecha"]').value = fecha.substr(0, 10);
+  if (hora) document.querySelector('#form-nueva-cita input[name="hora"]').value = hora;
 }
-
 function closeModal() {
   document.getElementById('modal').style.display = 'none';
   document.getElementById('form-nueva-cita').reset();
 }
-
 function openEditarModal(event) {
   document.getElementById('modal-editar').style.display = 'block';
   document.getElementById('edit-id').value = event.id;
@@ -224,12 +221,10 @@ function openEditarModal(event) {
   document.getElementById('edit-servicio').value = event.extendedProps.servicio || '';
   document.getElementById('edit-notas').value = event.extendedProps.notas || '';
 }
-
 function closeEditModal() {
   document.getElementById('modal-editar').style.display = 'none';
   document.getElementById('form-editar-cita').reset();
 }
-
 async function crearCita(e) {
   e.preventDefault();
   const form = e.target;
@@ -256,7 +251,6 @@ async function crearCita(e) {
     alert(error.message);
   }
 }
-
 async function editarCita(e) {
   e.preventDefault();
   const form = e.target;
@@ -284,7 +278,6 @@ async function editarCita(e) {
     alert(error.message);
   }
 }
-
 async function eliminarCita() {
   const id = document.getElementById('edit-id').value;
   if (!confirm('¿Seguro que quieres cancelar esta cita?')) return;
@@ -304,8 +297,4 @@ async function eliminarCita() {
 }
 </script>
 {% endblock %}
-
-
-
-
 
