@@ -42,10 +42,10 @@ html, body {
 /* Logo dentro del marco */
 .logo {
   width: 80%;
-  max-width: 400px;
+  max-width: 120px;
   height: auto;
   display: block;
-  margin: 0 auto 20px;
+  margin: 0 auto 15px;
   filter: drop-shadow(0 0 4px rgba(162, 89, 198, 0.3));
   max-width: calc(100vw - 80px); /* Considerando bordes y padding */
   flex-shrink: 0;
@@ -336,9 +336,9 @@ li:hover {
   }
 
   .logo {
-    width: 60px;
-    max-width: 250px;
-    margin-bottom: 15px;
+    width: 50px;
+    max-width: 120px;
+    margin-bottom: 10px;
   }
 
   nav {
