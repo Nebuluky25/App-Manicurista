@@ -78,10 +78,7 @@ async def index(request: Request):
     try:
         return templates.TemplateResponse("base.html", {"request": request})
     except Exception as e:
-        import traceback
-        tb = traceback.format_exc()
-        return HTMLResponse(f"<h1>Error</h1><pre>{tb}</pre>", status_code=500)
-
+        return HTMLResponse(f"<h1>Error</h1><p>{e}</p>", status_code=500)
 
 @app.get("/servicios", response_class=HTMLResponse)
 async def servicios(request: Request):
@@ -184,23 +181,14 @@ async def cliente_detalle(request: Request, id: UUID):
     })
 
 # ---------- API CITAS (REST con pydantic + API KEY) ----------
-@app.get(
-    "/api/citas",
-    response_model=List[Cita],
-    dependencies=[Depends(verify_api_key)]
-)
+@app.get("/api/citas", response_model=List[Cita], dependencies=[Depends(verify_api_key)])
 async def listar_citas():
     response = supabase_client.table("citas").select("*").execute()
     if response.status_code != 200:
         raise HTTPException(status_code=500, detail="Error al obtener citas")
     return response.data
 
-@app.post(
-    "/api/citas",
-    response_model=Cita,
-    status_code=201,
-    dependencies=[Depends(verify_api_key)]
-)
+@app.post("/api/citas", response_model=Cita, status_code=201, dependencies=[Depends(verify_api_key)])
 async def crear_cita(cita: CitaCreate):
     data = cita.dict()
     response = supabase_client.table("citas").insert(data).execute()
@@ -208,11 +196,7 @@ async def crear_cita(cita: CitaCreate):
         raise HTTPException(status_code=500, detail="Error al crear cita")
     return response.data[0]
 
-@app.put(
-    "/api/citas/{cita_id}",
-    response_model=Cita,
-    dependencies=[Depends(verify_api_key)]
-)
+@app.put("/api/citas/{cita_id}", response_model=Cita, dependencies=[Depends(verify_api_key)])
 async def actualizar_cita(cita_id: UUID, cita: CitaUpdate):
     resp_check = supabase_client.table("citas").select("*").eq("id", str(cita_id)).execute()
     if resp_check.status_code != 200 or len(resp_check.data) == 0:
@@ -222,11 +206,7 @@ async def actualizar_cita(cita_id: UUID, cita: CitaUpdate):
         raise HTTPException(status_code=500, detail="Error al actualizar cita")
     return response.data[0]
 
-@app.delete(
-    "/api/citas/{cita_id}",
-    status_code=204,
-    dependencies=[Depends(verify_api_key)]
-)
+@app.delete("/api/citas/{cita_id}", status_code=204, dependencies=[Depends(verify_api_key)])
 async def eliminar_cita(cita_id: UUID):
     resp_check = supabase_client.table("citas").select("*").eq("id", str(cita_id)).execute()
     if resp_check.status_code != 200 or len(resp_check.data) == 0:
