@@ -1,63 +1,3 @@
-{% extends "base.html" %}
-{% block title %}Citas{% endblock %}
-{% block content %}
-<h1>Calendario de Citas</h1>
-
-<button id="btn-historial-citas" type="button">Historial de Citas (vista mensual)</button>
-
-<div id="calendar"></div>
-
-<!-- Modal para nueva cita -->
-<div id="modal" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%);
-    background:linear-gradient(135deg, #efbce7 0%, #c466bc 100%);
-    padding:25px 30px; border-radius:12px; box-shadow:0 4px 15px rgba(196,102,188,0.7);
-    z-index:1000; width:320px;">
-  <form id="form-nueva-cita" style="display:flex; flex-direction:column; gap:12px;">
-    <label>Cliente:
-      <select name="cliente_id" required>
-        {% for cliente in clientes %}
-          <option value="{{ cliente.id }}">{{ cliente.nombre }} {{ cliente.apellidos }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <label>Fecha:<input type="date" id="inputFechaForm" name="fecha" required></label>
-    <label>Hora:<input type="time" id="inputHoraForm" name="hora" required></label>
-    <label>Servicio:<input type="text" name="servicio"></label>
-    <label>Notas:<textarea name="notas" rows="3"></textarea></label>
-    <div style="display:flex; justify-content:space-between;">
-      <button type="submit">Crear cita</button>
-      <button type="button" onclick="closeModal()">Cancelar</button>
-    </div>
-  </form>
-</div>
-
-<!-- Modal para editar cita -->
-<div id="modal-editar" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%);
-    background:linear-gradient(135deg, #f8e1f4 0%, #c466bc 100%);
-    padding:25px 30px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.2);
-    z-index:1000; width:320px;">
-  <form id="form-editar-cita" style="display:flex; flex-direction:column; gap:12px;">
-    <input type="hidden" id="edit-id" name="id">
-    <label>Cliente:
-      <select id="edit-cliente" name="cliente_id" required>
-        {% for cliente in clientes %}
-          <option value="{{ cliente.id }}">{{ cliente.nombre }} {{ cliente.apellidos }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <label>Fecha:<input type="date" id="edit-fecha" name="fecha" required></label>
-    <label>Hora:<input type="time" id="edit-hora" name="hora" required></label>
-    <label>Servicio:<input type="text" id="edit-servicio" name="servicio"></label>
-    <label>Notas:<textarea id="edit-notas" name="notas" rows="3"></textarea></label>
-    <div style="display:flex; justify-content:space-between;">
-      <button type="submit">Guardar cambios</button>
-      <button type="button" onclick="closeEditModal()">Cancelar</button>
-    </div>
-  </form>
-  <button id="btn-eliminar-cita" style="margin-top:8px; background:#d9534f; color:#cf9fc7; border:none; padding:8px; border-radius:6px; width:100%;">Cancelar cita</button>
-</div>
-{% endblock %}
-
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/locales-all.global.min.js"></script>
@@ -183,21 +123,21 @@ function closeEditModal() {
 async function crearCita(e) {
   e.preventDefault();
   const form = e.target;
-  const data = {
-    cliente_id: form.cliente_id.value,
-    fecha: form.fecha.value,
-    hora: form.hora.value,
-    servicio: form.servicio.value,
-    notas: form.notas.value
-  };
+  const formData = new URLSearchParams();
+  formData.append('cliente_id', form.cliente_id.value);
+  formData.append('fecha', form.fecha.value);
+  formData.append('hora', form.hora.value);
+  formData.append('servicio', form.servicio.value);
+  formData.append('notas', form.notas.value);
+
   try {
-    const res = await fetch("{{ request.url_for('api_citas') }}", {
+    const res = await fetch("{{ request.url_for('nueva_cita') }}", {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
+        'Content-Type': 'application/x-www-form-urlencoded',
         'x-api-key': "{{ api_key }}"
       },
-      body: JSON.stringify(data)
+      body: formData.toString()
     });
     if (!res.ok) throw new Error('Error al crear cita');
     closeModal();
@@ -211,21 +151,21 @@ async function editarCita(e) {
   e.preventDefault();
   const form = e.target;
   const id = form.querySelector('input[name="id"]').value;
-  const data = {
-    cliente_id: form.cliente_id.value,
-    fecha: form.fecha.value,
-    hora: form.hora.value,
-    servicio: form.servicio.value,
-    notas: form.notas.value
-  };
+  const formData = new URLSearchParams();
+  formData.append('cliente_id', form.cliente_id.value);
+  formData.append('fecha', form.fecha.value);
+  formData.append('hora', form.hora.value);
+  formData.append('servicio', form.servicio.value);
+  formData.append('notas', form.notas.value);
+
   try {
-    const res = await fetch(`{{ request.url_for('api_citas') }}/${id}`, {
-      method: 'PUT',
+    const res = await fetch(`{{ request.url_for('editar_cita', id='') }}${id}`, {
+      method: 'POST',
       headers: {
-        'Content-Type': 'application/json',
+        'Content-Type': 'application/x-www-form-urlencoded',
         'x-api-key': "{{ api_key }}"
       },
-      body: JSON.stringify(data)
+      body: formData.toString()
     });
     if (!res.ok) throw new Error('Error al editar cita');
     closeEditModal();
