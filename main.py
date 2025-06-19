@@ -183,23 +183,22 @@ async def cliente_detalle(request: Request, id: UUID):
 # ---------- API CITAS (REST con pydantic + API KEY) ----------
 @app.get("/citas", response_class=HTMLResponse, name="citas")
 async def citas(request: Request):
-    try:
-        response_clientes = supabase_client.table("clientes").select("*").execute()
-        # Convierte a dict para acceder sin errores
-        resp_dict = response_clientes.dict() if hasattr(response_clientes, 'dict') else {}
-        if resp_dict.get("status_code") != 200 or resp_dict.get("data") is None:
-            raise HTTPException(status_code=500, detail="Error al obtener clientes")
-        clientes = resp_dict.get("data")
-        api_key = SUPABASE_API_TOKEN or "DEFAULT_API_KEY"
-        return templates.TemplateResponse("citas.html", {
-            "request": request,
-            "clientes": clientes,
-            "api_key": api_key
-        })
-    except Exception as e:
-        import traceback
-        traceback_str = ''.join(traceback.format_exception(None, e, e.__traceback__))
-        return HTMLResponse(f"<h1>Error en /citas</h1><pre>{traceback_str}</pre>", status_code=500)
+    response = supabase_client.table("clientes").select("*").execute()
+
+    print("Supabase Response:", response)  # Para depurar
+
+    if response.error is not None:
+        raise HTTPException(status_code=500, detail=f"Error al obtener clientes: {response.error}")
+
+    clientes = response.data or []
+
+    api_key = os.environ.get("SUPABASE_API_TOKEN")
+
+    return templates.TemplateResponse("citas.html", {
+        "request": request,
+        "clientes": clientes,
+        "api_key": api_key
+    })
 
 
 @app.post("/api/citas", response_model=Cita, dependencies=[Depends(verify_api_key)], name="api_citas")
