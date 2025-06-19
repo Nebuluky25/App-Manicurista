@@ -330,13 +330,9 @@ li:hover {
   }
 
   .marco {
-    padding: 15px;
-    border-width: 12px;
-    width: 100vw;
-    max-width: 100vw;
-    min-height: 100vh;
-    max-height: 100vh;
-    overflow-y: hidden;
+    padding: 12px 12px;            /* menos padding si quieres más espacio útil */
+    border-width: 12px;            /* bordes más delgados si es necesario */
+    overflow-y: auto;              /* permitir scroll si hay mucho contenido */
   }
 
   .logo {
