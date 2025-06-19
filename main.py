@@ -7,7 +7,7 @@ from fastapi.templating import Jinja2Templates
 from dotenv import load_dotenv
 from supabase import create_client
 from typing import Optional
-from datetime import datetime, date
+from datetime import datetime, date, time
 from dateutil.parser import isoparse  
 
 load_dotenv()
@@ -236,91 +236,48 @@ async def editar_cita(
 
 # --- API REST para Citas (con filtros por fecha, para frontend JS) ---
 
-@app.get("/api/citas", dependencies=[Depends(verify_api_key)])
-async def api_citas(
-    start: Optional[str] = Query(None),
-    end: Optional[str] = Query(None)
-):
+from datetime import datetime
+from fastapi import Request, APIRouter
+from fastapi.responses import JSONResponse
+
+@app.get("/api/citas")
+async def listar_citas(request: Request, start: str = None, end: str = None):
     try:
-        if start and end:
-            fecha_inicio = isoparse(start).date().isoformat()
-            fecha_fin = isoparse(end).date().isoformat()
-            query = supabase_client.table("citas").select("*").gte("fecha", fecha_inicio).lte("fecha", fecha_fin)
-        else:
-            query = supabase_client.table("citas").select("*")
+        # Opcionalmente convierte a datetime (si lo vas a filtrar por fecha)
+        if start:
+            start_date = datetime.fromisoformat(start)
+        if end:
+            end_date = datetime.fromisoformat(end)
+
+        supabase = request.app.state.supabase
+        response = supabase.table("citas").select("*").execute()
+        citas = response.data
+
+        return citas
     except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Error al analizar fechas: {str(e)}")
+        return JSONResponse(status_code=500, content={"detail": str(e)})
 
-    response = query.execute()
-    if response.error:
-        raise HTTPException(status_code=500, detail=response.error.message)
 
-    eventos = []
-    for row in response.data:
-        hora = row.get("hora", "00:00")
-        if len(hora) == 5:
-            hora += ":00"
 
-        eventos.append({
-            "id": row["id"],
-            "title": row.get("servicio") or "Cita",
-            "start": f"{row['fecha']}T{hora}",
-            "extendedProps": {
-                "cliente_id": row.get("cliente_id"),
-                "notas": row.get("notas", ""),
-                "confirmada": row.get("confirmada"),
-                "cancelada": row.get("cancelada")
-            }
-        })
 
-    return JSONResponse(content=eventos)
-
-@app.post("/api/citas", dependencies=[Depends(verify_api_key)])
+@app.post("/api/citas")
 async def crear_cita(request: Request):
+    data = await request.json()
+    print("📥 Datos recibidos:", data)
+
     try:
-        data = await request.json()
-        print("📥 Datos recibidos:", data)  # Esto te saldrá en los logs de Heroku
+        # Formatea 'fecha' y 'hora' si es necesario
+        if "fecha" in data and len(data["fecha"]) == 10:
+            data["fecha"] = date.fromisoformat(data["fecha"]).isoformat()
 
-        cliente_id = data.get("cliente_id")
-        fecha = data.get("fecha")
-        hora = data.get("hora")
-        notas = data.get("notas", "")
-        servicio = data.get("servicio", "")
+        if "hora" in data and len(data["hora"]) <= 5:  # ej: 17:00
+            data["hora"] = time.fromisoformat(data["hora"]).isoformat()  # 17:00:00
 
-        # Validación de campos obligatorios
-        if not all([cliente_id, fecha, hora, servicio]):
-            raise HTTPException(status_code=400, detail="Faltan campos obligatorios")
-
-        # Validación de formatos
-        try:
-            datetime.strptime(fecha, "%Y-%m-%d")
-            datetime.strptime(hora, "%H:%M")
-        except ValueError:
-            raise HTTPException(status_code=400, detail="Formato de fecha u hora inválido")
-
-        nueva_id = uuid4()
-        resp = supabase_client.table("citas").insert({
-            "id": str(nueva_id),
-            "cliente_id": str(cliente_id),
-            "fecha": fecha,
-            "hora": hora,
-            "notas": notas,
-            "servicio": servicio
-        }).execute()
-
-        if resp.error:
-            raise HTTPException(status_code=500, detail=resp.error.message)
-
-        return JSONResponse(
-            status_code=201,
-            content={
-                "message": "Cita creada correctamente",
-                "id": str(nueva_id)
-            }
-        )
-
+        supabase = request.app.state.supabase
+        response = supabase.table("citas").insert(data).execute()
+        return {"message": "Cita creada", "data": response.data}
     except Exception as e:
-        raise HTTPException(status_code=400, detail=f"Error al procesar la cita: {str(e)}")
+        return JSONResponse(status_code=400, content={"detail": str(e)})
 
 if __name__ == "__main__":
     import uvicorn
