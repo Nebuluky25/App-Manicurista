@@ -236,51 +236,25 @@ async def editar_cita(
 # --- API REST para Citas (con filtros por fecha, para frontend JS) ---
 
 @app.get("/api/citas", dependencies=[Depends(verify_api_key)])
-async def api_citas(
-    start: Optional[str] = Query(None, description="Fecha/hora ISO inicio filtro, ejemplo: 2025-06-16T00:00:00"),
-    end: Optional[str] = Query(None, description="Fecha/hora ISO fin filtro, ejemplo: 2025-06-16T23:59:59")
-):
-    query = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas")
-
-    # Filtrar fechas en backend por fecha y hora combinados
-    if start and end:
-        try:
-            start_dt = datetime.fromisoformat(start)
-            end_dt = datetime.fromisoformat(end)
-        except ValueError:
-            raise HTTPException(status_code=400, detail="Formato de fecha/hora inválido para start o end")
-
-        # Filtramos por fecha, porque Supabase no permite filtrar datetime directo (fecha + hora separados)
-        query = query.gte("fecha", start_dt.date().isoformat()).lte("fecha", end_dt.date().isoformat())
-
-    result = query.execute()
-    if result.error is not None:
-        raise HTTPException(status_code=500, detail=f"Error al obtener citas: {result.error.message}")
-
-    # Si filtramos con start/end, hacemos filtrado preciso en Python con datetime completo
-    citas = result.data or []
-    if start and end:
-        citas = [
-            c for c in citas
-            if start_dt <= datetime.fromisoformat(c["fecha"] + "T" + (c["hora"] if len(c["hora"]) == 8 else c["hora"] + ":00"))
-            <= end_dt
-        ]
+async def api_citas():
+    response = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas").execute()
 
     eventos = []
-    for c in citas:
-        hora_str = c.get("hora") or "00:00:00"
-        if len(hora_str) == 5:
-            hora_str += ":00"
-        eventos.append({
-            "id": c["id"],
-            "title": c.get("servicio") or "Cita",
-            "start": f"{c['fecha']}T{hora_str}",
-            "extendedProps": {
-                "cliente_id": c.get("cliente_id"),
-                "notas": c.get("notas") or ""
-            }
-        })
-
+    if response.data:
+        for row in response.data:
+            hora = row.get("hora") or "00:00:00"
+            # Asegurarse que la hora sea formato HH:MM:SS
+            if len(hora) == 5:
+                hora += ":00"
+            eventos.append({
+                "id": row["id"],
+                "title": row.get("servicio") or "Cita",
+                "start": f"{row['fecha']}T{hora}",
+                "extendedProps": {
+                    "cliente_id": row.get("cliente_id"),
+                    "notas": row.get("notas") or ""
+                }
+            })
     return JSONResponse(content=eventos)
 
 
