@@ -7,7 +7,7 @@ from fastapi.templating import Jinja2Templates
 from dotenv import load_dotenv
 from supabase import create_client
 from typing import Optional
-from datetime import datetime
+from datetime import datetime, date
 
 load_dotenv()
 
@@ -236,27 +236,40 @@ async def editar_cita(
 # --- API REST para Citas (con filtros por fecha, para frontend JS) ---
 
 @app.get("/api/citas", dependencies=[Depends(verify_api_key)])
-async def api_citas():
-    response = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas").execute()
+async def api_citas(
+    start: Optional[date] = Query(None),
+    end: Optional[date] = Query(None)
+):
+    query = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas, confirmada, cancelada")
+
+    # Si FullCalendar envía los parámetros, se usan para filtrar
+    if start and end:
+        query = query.gte("fecha", start.isoformat()).lte("fecha", end.isoformat())
+
+    response = query.execute()
+
+    if response.error:
+        raise HTTPException(status_code=500, detail=response.error.message)
 
     eventos = []
-    if response.data:
-        for row in response.data:
-            hora = row.get("hora") or "00:00:00"
-            # Asegurarse que la hora sea formato HH:MM:SS
-            if len(hora) == 5:
-                hora += ":00"
-            eventos.append({
-                "id": row["id"],
-                "title": row.get("servicio") or "Cita",
-                "start": f"{row['fecha']}T{hora}",
-                "extendedProps": {
-                    "cliente_id": row.get("cliente_id"),
-                    "notas": row.get("notas") or ""
-                }
-            })
-    return JSONResponse(content=eventos)
+    for row in response.data:
+        hora = row.get("hora") or "00:00"
+        if len(hora) == 5:
+            hora += ":00"
 
+        eventos.append({
+            "id": row["id"],
+            "title": row.get("servicio") or "Cita",
+            "start": f"{row['fecha']}T{hora}",
+            "extendedProps": {
+                "cliente_id": row.get("cliente_id"),
+                "notas": row.get("notas") or "",
+                "confirmada": row.get("confirmada"),
+                "cancelada": row.get("cancelada")
+            }
+        })
+
+    return JSONResponse(content=eventos)
 
 @app.post("/api/citas", dependencies=[Depends(verify_api_key)])
 async def crear_cita(request: Request):
@@ -266,17 +279,18 @@ async def crear_cita(request: Request):
         fecha = data.get("fecha")
         hora = data.get("hora")
         notas = data.get("notas", "")
-        servicio = data.get("servicio")
+        servicio = data.get("servicio", "")
 
+        # Validación de campos obligatorios
         if not all([cliente_id, fecha, hora, servicio]):
             raise HTTPException(status_code=400, detail="Faltan campos obligatorios")
 
-        # Validar fecha y hora
+        # Validación de formatos
         try:
             datetime.strptime(fecha, "%Y-%m-%d")
             datetime.strptime(hora, "%H:%M")
         except ValueError:
-            raise HTTPException(status_code=400, detail="Formato de fecha u hora incorrecto")
+            raise HTTPException(status_code=400, detail="Formato de fecha u hora inválido")
 
         nueva_id = uuid4()
         resp = supabase_client.table("citas").insert({
@@ -288,10 +302,16 @@ async def crear_cita(request: Request):
             "servicio": servicio
         }).execute()
 
-        if getattr(resp, "error", None):
+        if resp.error:
             raise HTTPException(status_code=500, detail=resp.error.message)
 
-        return JSONResponse(content={"message": "Cita creada correctamente", "id": str(nueva_id)})
+        return JSONResponse(
+            status_code=201,
+            content={
+                "message": "Cita creada correctamente",
+                "id": str(nueva_id)
+            }
+        )
 
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Error al procesar la cita: {str(e)}")
