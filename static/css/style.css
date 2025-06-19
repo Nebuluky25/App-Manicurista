@@ -1,5 +1,6 @@
-
-/* ===== Paleta base ===== */
+/* ============================
+   PALETA DE COLORES
+============================ */
 :root {
   --primary: #f040f0;
   --secondary: #c466bc;
@@ -9,7 +10,9 @@
   --text-dark: #333;
 }
 
-/* ===== Reset y base ===== */
+/* ============================
+   RESET + BASE
+============================ */
 html, body {
   height: 100%;
   margin: 0;
@@ -28,11 +31,12 @@ html, body {
   overscroll-behavior: contain;
 }
 
-/* ===== Contenedor principal .marco ===== */
+/* ============================
+   CONTENEDOR PRINCIPAL
+============================ */
 .marco {
   background: linear-gradient(135deg, var(--light-bg) 0%, var(--secondary) 100%);
   width: 100vw;
-  max-width: 100vw;
   min-height: 100vh;
   max-height: 100vh;
   padding: 15px 20px;
@@ -41,21 +45,27 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  overflow: hidden;
-  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: hidden;
 }
 
-/* ===== Logo ===== */
+/* ============================
+   LOGO
+============================ */
 .logo {
   width: 80%;
   max-width: 400px;
   height: auto;
+  display: block;
   margin: 0 auto 20px;
   filter: drop-shadow(0 0 4px rgba(162, 89, 198, 0.3));
+  max-width: calc(100vw - 80px);
   flex-shrink: 0;
 }
 
-/* ===== Navegación ===== */
+/* ============================
+   NAVEGACIÓN
+============================ */
 nav {
   display: flex;
   justify-content: center;
@@ -65,8 +75,13 @@ nav {
   flex-shrink: 0;
 }
 
-/* ===== Botones y enlaces uniformes ===== */
-button, nav a, #btn-historial-citas, #btn-eliminar-cita, #btn-nueva-cita-fallback {
+/* ============================
+   BOTONES
+============================ */
+button,
+nav a,
+#btn-historial-citas,
+#btn-eliminar-cita {
   background: var(--primary);
   color: var(--text-light);
   border: none;
@@ -82,22 +97,49 @@ button, nav a, #btn-historial-citas, #btn-eliminar-cita, #btn-nueva-cita-fallbac
   white-space: nowrap;
   flex-shrink: 0;
 }
-button:hover, nav a:hover, #btn-historial-citas:hover, #btn-eliminar-cita:hover, #btn-nueva-cita-fallback:hover {
+button:hover,
+nav a:hover,
+#btn-historial-citas:hover,
+#btn-eliminar-cita:hover {
   background: var(--accent);
   color: var(--primary);
   outline: 3px solid var(--primary);
   outline-offset: 2px;
 }
-
-/* Botón eliminar específico */
+#btn-historial-citas {
+  margin: 20px auto 10px;
+  display: block;
+}
 #btn-eliminar-cita {
   background: #d9534f;
-  color: #fff;
-  width: 100%;
+  color: white;
   margin-top: 8px;
+  width: 100%;
 }
 
-/* ===== Contenido ===== */
+/* ============================
+   BOTÓN NUEVA CITA (FLOATING)
+============================ */
+#btn-nueva-cita-movil {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #cc28de;
+  color: rgb(236, 92, 241);
+  border: none;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  font-size: 2rem;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  z-index: 1100;
+  display: none;
+}
+
+/* ============================
+   CONTENIDO
+============================ */
 .content {
   width: 100%;
   max-width: 100%;
@@ -106,12 +148,15 @@ button:hover, nav a:hover, #btn-historial-citas:hover, #btn-eliminar-cita:hover,
   display: flex;
   flex-direction: column;
   align-items: center;
+  margin: 0 auto;
   overflow-y: auto;
-  box-sizing: border-box;
   -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
 }
 
-/* ===== Títulos ===== */
+/* ============================
+   TITULARES
+============================ */
 h1, h2 {
   color: var(--text-dark);
   margin-bottom: 0.5em;
@@ -120,19 +165,21 @@ h1, h2 {
 h1 {
   color: var(--primary);
   font-weight: 700;
-  font-size: 1.8rem;
   margin-bottom: 15px;
+  font-size: 1.8rem;
 }
 
-/* ===== Listas ===== */
+/* ============================
+   LISTAS
+============================ */
 ul {
   list-style: none;
   padding: 0;
   margin: 0;
   width: 100%;
+  overflow-x: hidden;
   max-height: 300px;
   overflow-y: auto;
-  overflow-x: hidden;
 }
 ul::-webkit-scrollbar {
   width: 6px;
@@ -146,40 +193,25 @@ li {
   margin-bottom: 8px;
   padding: 8px 12px;
   border-radius: 4px;
-  box-shadow: 0 1px 3px rgba(0 0 0 / 0.1);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
   transition: background-color 0.3s ease;
   font-size: 0.9rem;
-  cursor: default;
 }
 li:hover {
   background-color: #f9e6f7;
 }
 
-/* ===== Modales ===== */
-.modal-cita {
-  display: none;
-  position: fixed;
-  top: 10%;
-  left: 50%;
-  transform: translateX(-50%);
-  background: linear-gradient(135deg, var(--accent) 0%, var(--secondary) 100%);
-  padding: 20px 25px;
-  border-radius: 12px;
-  box-shadow: 0 4px 15px rgba(196,102,188,0.7);
-  z-index: 1000;
-  width: 320px;
-  max-height: 70vh;
-  overflow-y: auto;
-  color: var(--text-dark);
-}
-
-/* ===== Formularios ===== */
+/* ============================
+   FORMULARIOS
+============================ */
 .form-cita {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
-.form-cita input, .form-cita textarea, .form-cita select {
+.form-cita input,
+.form-cita textarea,
+.form-cita select {
   padding: 8px;
   border-radius: 6px;
   border: 1px solid #ccc;
@@ -191,7 +223,29 @@ li:hover {
   gap: 10px;
 }
 
-/* ===== Calendario ===== */
+/* ============================
+   MODALES
+============================ */
+.modal-cita {
+  display: none;
+  position: fixed;
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, var(--accent) 0%, var(--secondary) 100%);
+  padding: 25px 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  z-index: 1000;
+  width: 320px;
+  max-height: 70vh;
+  overflow-y: auto;
+  color: var(--text-dark);
+}
+
+/* ============================
+   FULLCALENDAR ESTILOS
+============================ */
 .fc {
   max-width: 100%;
   font-family: Arial, sans-serif;
@@ -212,9 +266,8 @@ li:hover {
   font-weight: 600;
   border-radius: 6px;
   padding: 2px 6px;
-  cursor: pointer;
   box-shadow: 0 2px 5px rgba(196, 102, 188, 0.5);
-  transition: background-color 0.3s ease;
+  cursor: pointer;
 }
 .fc .fc-event:hover {
   background-color: var(--secondary);
@@ -223,6 +276,8 @@ li:hover {
   font-size: 0.8rem;
   color: var(--secondary);
 }
+
+/* Ocultar pausa de 13:00 a 16:00 */
 .fc-timegrid-slot[data-time="13:00:00"],
 .fc-timegrid-slot[data-time="13:30:00"],
 .fc-timegrid-slot[data-time="14:00:00"],
@@ -234,26 +289,18 @@ li:hover {
   opacity: 0.3;
 }
 
-/* ===== Botón flotante móvil ===== */
-#btn-nueva-cita-movil {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  background: #cc28de;
-  color: rgb(236, 92, 241);
-  border: none;
-  border-radius: 50%;
-  width: 50px;
-  height: 50px;
-  font-size: 2rem;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-  z-index: 1100;
-  display: none;
-}
-
-/* ===== Responsive ajustes ===== */
+/* ============================
+   RESPONSIVE (MÓVIL)
+============================ */
 @media (max-width: 480px) {
+  .modal-cita {
+    width: 90vw;
+    padding: 15px 20px;
+    max-height: 60vh;
+  }
+  #btn-nueva-cita-movil {
+    display: block;
+  }
   .marco {
     border-width: 10px;
     padding: 10px 15px;
@@ -274,12 +321,5 @@ li:hover {
   .content {
     max-height: calc(100vh - 220px);
     padding: 5px 5px;
-  }
-  .modal-cita {
-    width: 90vw;
-    max-height: 60vh;
-  }
-  #btn-nueva-cita-movil {
-    display: block;
   }
 }
