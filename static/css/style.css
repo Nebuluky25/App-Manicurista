@@ -10,7 +10,7 @@
 
 /* Reset y base */
 html, body {
-  height: 100%;
+  align-items: stretch;
   margin: 0;
   padding: 0;
   overflow-x: hidden;
@@ -28,6 +28,14 @@ html, body {
   overscroll-behavior: contain; /* evita scroll rebote */
 }
 
+header {
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+}
 /* Contenedor principal .marco */
 .marco {
   background: linear-gradient(135deg, var(--light-bg) 0%, var(--secondary) 100%);
