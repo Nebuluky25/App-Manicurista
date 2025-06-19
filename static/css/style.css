@@ -338,11 +338,15 @@ li:hover {
   }
 
   .marco {
-    padding: 12px 12px;            /* menos padding si quieres más espacio útil */
-    border-width: 12px;            /* bordes más delgados si es necesario */
-    ;              /* permitir scroll si hay mucho contenido */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 100%;
+    padding: 12px;
+    border-width: 12px;
+    box-sizing: border-box;
   }
-
   .logo {
     width: 50px;
     max-width: 120px;
@@ -361,19 +365,18 @@ li:hover {
 
   .content {
     padding: 5px 8px;
+    flex-grow: 1;
+    width: 100%;
     max-height: calc(100vh - 180px);
     overflow-y: auto;
+    box-sizing: border-box;
   }
 
   #calendar {
     height: 80vh;
-
     padding: 8px;
     margin: 10px auto 15px;
     box-shadow: none;
-    
-    
-  
     overflow-y: auto;
   }
 
