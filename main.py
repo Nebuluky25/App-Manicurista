@@ -255,6 +255,28 @@ async def api_citas():
             })
     return JSONResponse(content=eventos)
 
+@app.post("/api/citas", dependencies=[Depends(verify_api_key)])
+async def crear_cita_api(data: dict = Body(...)):
+    try:
+        # Validar o formatear campos si quieres
+        fecha = data.get("fecha")
+        hora = data.get("hora")
+        if hora and len(hora) == 5:
+            hora += ":00"
+        cita_data = {
+            "cliente_id": data.get("cliente_id"),
+            "fecha": fecha,
+            "hora": hora,
+            "notas": data.get("notas"),
+            "servicio": data.get("servicio"),
+        }
+        response = supabase_client.table("citas").insert(cita_data).execute()
+        if response.error:
+            return JSONResponse({"error": response.error.message}, status_code=400)
+        return {"message": "Cita creada", "data": response.data}
+    except Exception as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
+
 
 if __name__ == "__main__":
     import uvicorn
