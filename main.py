@@ -78,7 +78,10 @@ async def index(request: Request):
     try:
         return templates.TemplateResponse("base.html", {"request": request})
     except Exception as e:
-        return HTMLResponse(f"<h1>Error</h1><p>{e}</p>", status_code=500)
+        import traceback
+        tb = traceback.format_exc()
+        return HTMLResponse(f"<h1>Error</h1><pre>{tb}</pre>", status_code=500)
+
 
 @app.get("/servicios", response_class=HTMLResponse)
 async def servicios(request: Request):
