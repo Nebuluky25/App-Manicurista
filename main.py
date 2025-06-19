@@ -161,14 +161,16 @@ async def citas(request: Request):
 
 
 # Ruta: /citas/nueva (GET)
+# Ruta: /citas/nueva (GET)
 @app.get("/citas/nueva", response_class=HTMLResponse)
 async def nueva_cita_form(request: Request, fecha: str = '', hora: str = ''):
     response = supabase_client.table("clientes").select("id, nombre, apellidos").order("nombre").execute()
 
-    if response.status_code != 200 or response.data is None:
+    if response.data is None or hasattr(response, "error") and response.error:
+        logging.error("Error al obtener clientes: %s", getattr(response.error, 'message', 'Desconocido'))
         return templates.TemplateResponse("error.html", {
             "request": request,
-            "message": "Error al obtener clientes."
+            "message": f"Error al obtener clientes: {getattr(response.error, 'message', 'Error desconocido')}"
         })
 
     return templates.TemplateResponse("cita_form.html", {
@@ -196,8 +198,9 @@ async def nueva_cita(
         "servicio": servicio
     }).execute()
 
-    if result.status_code != 201 or result.data is None:
-        return JSONResponse({"error": "Error al crear la cita."}, status_code=500)
+    if result.data is None or hasattr(result, "error") and result.error:
+        logging.error("Error al crear cita: %s", getattr(result.error, 'message', 'Desconocido'))
+        return JSONResponse({"error": f"Error al crear la cita: {getattr(result.error, 'message', 'Error desconocido')}"}, status_code=500)
 
     return JSONResponse({"message": "Cita creada"}, status_code=201)
 
@@ -207,18 +210,20 @@ async def nueva_cita(
 async def editar_cita_form(request: Request, id: UUID):
     cita_response = supabase_client.table("citas").select("*").eq("id", str(id)).single().execute()
 
-    if cita_response.status_code != 200 or cita_response.data is None:
+    if cita_response.data is None or hasattr(cita_response, "error") and cita_response.error:
+        logging.error("Cita no encontrada: %s", getattr(cita_response.error, 'message', 'Desconocido'))
         return templates.TemplateResponse("error.html", {
             "request": request,
-            "message": "Cita no encontrada."
+            "message": f"Cita no encontrada: {getattr(cita_response.error, 'message', 'Error desconocido')}"
         })
 
     clientes_response = supabase_client.table("clientes").select("id, nombre, apellidos").execute()
 
-    if clientes_response.status_code != 200 or clientes_response.data is None:
+    if clientes_response.data is None or hasattr(clientes_response, "error") and clientes_response.error:
+        logging.error("Error al obtener clientes: %s", getattr(clientes_response.error, 'message', 'Desconocido'))
         return templates.TemplateResponse("error.html", {
             "request": request,
-            "message": "Error al obtener clientes."
+            "message": f"Error al obtener clientes: {getattr(clientes_response.error, 'message', 'Error desconocido')}"
         })
 
     return templates.TemplateResponse("cita_form.html", {
@@ -246,14 +251,14 @@ async def editar_cita(
         "servicio": servicio
     }).eq("id", str(id)).execute()
 
-    if result.status_code != 200 or result.data is None:
-        return JSONResponse({"error": "Error al editar cita."}, status_code=500)
+    if result.data is None or hasattr(result, "error") and result.error:
+        logging.error("Error al editar cita: %s", getattr(result.error, 'message', 'Desconocido'))
+        return JSONResponse({"error": f"Error al editar cita: {getattr(result.error, 'message', 'Error desconocido')}"}, status_code=500)
 
     if not result.data:
         return JSONResponse({"error": "Cita no encontrada o sin cambios."}, status_code=404)
 
     return JSONResponse({"message": "Cita editada correctamente"})
-
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("main:app", host="0.0.0.0", port=int(os.environ.get("PORT", 8000)))
