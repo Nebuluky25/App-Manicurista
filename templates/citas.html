@@ -179,7 +179,7 @@ async function eliminarCita() {
   const id = document.getElementById('edit-id').value;
   if (!confirm('¿Seguro que quieres cancelar esta cita?')) return;
   try {
-    const res = await fetch(`{{ request.url_for('api_citas') }}/${id}`, {
+    const res = await fetch(`{{ request.url_for('api_citas') }}`, {
       method: 'DELETE',
       headers: {
         'x-api-key': "{{ api_key }}"

@@ -259,6 +259,26 @@ async def editar_cita(
         return JSONResponse({"error": "Cita no encontrada o sin cambios."}, status_code=404)
 
     return JSONResponse({"message": "Cita editada correctamente"})
+@app.get("/api/citas", dependencies=[Depends(verify_api_key)], name="api_citas")
+async def api_citas():
+    response = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas").execute()
+    eventos = []
+    if response.data:
+        for row in response.data:
+            hora = row.get("hora") or "00:00:00"
+            if len(hora) == 5:
+                hora += ":00"
+            eventos.append({
+                "id": row["id"],
+                "title": row.get("servicio") or "Cita",
+                "start": f"{row['fecha']}T{hora}",
+                "extendedProps": {
+                    "cliente_id": row.get("cliente_id"),
+                    "notas": row.get("notas") or ""
+                }
+            })
+    return JSONResponse(content=eventos)
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("main:app", host="0.0.0.0", port=int(os.environ.get("PORT", 8000)))
