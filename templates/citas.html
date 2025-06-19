@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
     selectOverlap: false,
     events: async function(fetchInfo, successCallback, failureCallback) {
       try {
-        const res = await fetch("{{ request.url_for('api_citas') }}", {
+        const res = await fetch("{{ request.url_for('citas') }}", {
           headers: { "x-api-key": "{{ api_key }}" }
         });
         if (!res.ok) throw new Error('No se pudieron cargar las citas');
