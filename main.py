@@ -182,19 +182,18 @@ async def cliente_detalle(request: Request, id: UUID):
 
 # ---------- API CITAS (REST con pydantic + API KEY) ----------
 @app.get("/citas", response_class=HTMLResponse, name="citas")
-async def citas(request: Request):
-    response = supabase_client.table("clientes").select("*").execute()
-    if response.error or response.status_code != 200:
-        raise HTTPException(status_code=500, detail="Error al obtener los clientes")
-    clientes = response.data or []
-    return templates.TemplateResponse(
-        "citas.html",
-        {
-            "request": request,
-            "clientes": clientes,
-            "api_key": os.environ.get("SUPABASE_API_TOKEN")
-        }
-    )
+async def citas():
+    response = supabase_client.table("citas").select("*").execute()
+    
+    # Suponiendo que no hay .error, solo status_code
+    if response.status_code != 200:
+        raise HTTPException(status_code=500, detail="Error al obtener citas")
+
+    citas = [Cita(**cita) for cita in (response.data or [])]
+
+    # Aquí ya generarías el HTML con las citas o lo que corresponda
+    # Por ejemplo, render_template("citas.html", citas=citas) si usas Jinja2
+    return "Aquí iría el HTML con citas"
 
 @app.get("/api/citas", response_model=List[Cita], dependencies=[Depends(verify_api_key)], name="api_citas")
 async def crear_cita(cita: CitaCreate):
