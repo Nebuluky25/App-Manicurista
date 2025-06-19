@@ -196,17 +196,7 @@ async def citas(request: Request):
         }
     )
 
-
-@app.get("/api/citas", response_model=List[Cita], dependencies=[Depends(verify_api_key)])
-async def listar_citas():
-    response = supabase_client.table("citas").select("*").execute()
-    if response.error or response.status_code != 200:
-        raise HTTPException(status_code=500, detail="Error al obtener citas")
-    citas = [Cita(**cita) for cita in (response.data or [])]
-    return citas
-
-
-@app.post("/api/citas", response_model=Cita, status_code=201, dependencies=[Depends(verify_api_key)])
+@app.get("/api/citas", response_model=List[Cita], dependencies=[Depends(verify_api_key)], name="api_citas")
 async def crear_cita(cita: CitaCreate):
     data = cita.dict()
     response = supabase_client.table("citas").insert(data).execute()
@@ -215,7 +205,7 @@ async def crear_cita(cita: CitaCreate):
     return response.data[0]
 
 
-@app.put("/api/citas/{cita_id}", response_model=Cita, dependencies=[Depends(verify_api_key)])
+@app.put( "/api/citas/{cita_id}",response_model=Cita,dependencies=[Depends(verify_api_key)],name="api_actualizar_cita")
 async def actualizar_cita(cita_id: UUID, cita: CitaUpdate):
     resp_check = supabase_client.table("citas").select("*").eq("id", str(cita_id)).execute()
     if resp_check.error or resp_check.status_code != 200 or len(resp_check.data) == 0:
@@ -226,15 +216,18 @@ async def actualizar_cita(cita_id: UUID, cita: CitaUpdate):
     return response.data[0]
 
 
-@app.delete("/api/citas/{cita_id}", status_code=204, dependencies=[Depends(verify_api_key)])
+@app.delete("/api/citas/{cita_id}",status_code=204,dependencies=[Depends(verify_api_key)],name="api_eliminar_cita")
 async def eliminar_cita(cita_id: UUID):
     resp_check = supabase_client.table("citas").select("*").eq("id", str(cita_id)).execute()
     if resp_check.error or resp_check.status_code != 200 or len(resp_check.data) == 0:
         raise HTTPException(status_code=404, detail="Cita no encontrada")
+
     response = supabase_client.table("citas").delete().eq("id", str(cita_id)).execute()
     if response.error or response.status_code not in (200, 204):
         raise HTTPException(status_code=500, detail="Error al eliminar cita")
+
     return
+
 
 if __name__ == "__main__":
     import uvicorn
