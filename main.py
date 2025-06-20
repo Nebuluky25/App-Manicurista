@@ -7,6 +7,8 @@ from fastapi.templating import Jinja2Templates
 from dotenv import load_dotenv
 from supabase import create_client
 from fastapi.responses import JSONResponse
+from typing import Optional
+from datetime import datetime
 
 load_dotenv()
 
@@ -236,43 +238,24 @@ async def editar_cita(
     return JSONResponse({"message": "Cita editada correctamente"})
 
 
-@app.get("/api/citas", dependencies=[Depends(verify_api_key)])
-async def api_citas(start: str = Query(...), end: str = Query(...)):
-    try:
-        start_date = start.split("T")[0]
-        end_date = end.split("T")[0]
+@router.get("/api/citas")
+async def obtener_citas(
+    start: Optional[datetime] = None,
+    end: Optional[datetime] = None,
+    request: Request = None
+):
+    api_key = request.query_params.get("x-api-key")
+    if api_key != "Aria_Sierra_2025":
+        raise HTTPException(status_code=401, detail="API key inválida")
 
-        response = supabase_client.table("citas") \
-            .select("id, cliente_id, fecha, hora, servicio, notas, cancelada") \
-            .gte("fecha", start_date).lte("fecha", end_date) \
-            .execute()
+    if not start or not end:
+        raise HTTPException(status_code=422, detail="Parámetros start y end requeridos")
 
-        if response.error:
-            return JSONResponse({"error": response.error.message}, status_code=500)
+    # Aquí convierte `start` y `end` a formato ISO o date para filtrar tu base de datos
+    # Ejemplo usando Supabase:
+    citas = supabase.table("citas").select("*").gte("fecha", start.date()).lte("fecha", end.date()).execute()
 
-        eventos = []
-        for row in response.data or []:
-            if row.get("cancelada"):
-                continue  # No incluir canceladas
-
-            hora = row.get("hora") or "00:00:00"
-            if len(hora) == 5:
-                hora += ":00"
-
-            eventos.append({
-                "id": row["id"],
-                "title": row.get("servicio") or "Cita",
-                "start": f"{row['fecha']}T{hora}",
-                "extendedProps": {
-                    "cliente_id": row.get("cliente_id"),
-                    "notas": row.get("notas") or ""
-                }
-            })
-
-        return JSONResponse(content=eventos)
-
-    except Exception as e:
-        return JSONResponse({"error": f"Error al procesar citas: {str(e)}"}, status_code=500)
+    return citas.data
 
 if __name__ == "__main__":
     import uvicorn
