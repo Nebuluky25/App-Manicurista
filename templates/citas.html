@@ -30,65 +30,78 @@
 </main>
 
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
-    const calendarEl = document.getElementById('calendar');
-    const modal = document.getElementById("detalleModal");
-    const modalContent = document.getElementById("detalleContenido");
+document.addEventListener('DOMContentLoaded', () => {
+  const calendarEl = document.getElementById('calendar');
+  const modal = document.getElementById("detalleModal");
+  const modalContent = document.getElementById("detalleContenido");
 
-    const calendar = new FullCalendar.Calendar(calendarEl, {
-      initialView: 'timeGridWeek',
-      slotMinTime: "10:00:00",
-      slotMaxTime: "21:00:00",
-      hiddenDays: [0, 6],  // Oculta domingos y sábados
-      slotDuration: '01:00:00',
-      allDaySlot: false,
-      nowIndicator: true,
-      locale: 'es',
-      headerToolbar: {
-        left: 'prev,next today',
-        center: 'title',
-        right: 'timeGridWeek,timeGridDay'
+  const calendar = new FullCalendar.Calendar(calendarEl, {
+    initialView: 'timeGridWeek',
+    slotMinTime: "10:00:00",
+    slotMaxTime: "20:00:00",
+    hiddenDays: [0, 6],  // Domingo=0, sábado=6 ocultos
+    slotDuration: '01:00:00',
+    allDaySlot: false,
+    nowIndicator: true,
+    locale: 'es',
+    headerToolbar: {
+      left: 'prev,next today',
+      center: 'title',
+      right: 'timeGridWeek,timeGridDay'
+    },
+    // Mostrar solo franjas 10-13 y 16-20
+    businessHours: [
+      { daysOfWeek: [1, 2, 3, 4, 5], startTime: '10:00', endTime: '13:00' },
+      { daysOfWeek: [1, 2, 3, 4, 5], startTime: '16:00', endTime: '20:00' },
+    ],
+    events: {
+      url: "{{ request.url_for('api_citas') }}",
+      method: 'GET',
+      extraParams: {
+        'x-api-key': '{{ api_key }}'
       },
-      events: {
-        url: "{{ request.url_for('api_citas') }}",
-        method: 'GET',
-        extraParams: {
-          'x-api-key': '{{ api_key }}'
-        },
-        failure: () => alert('Error al cargar citas')
-      },
-      eventClick: info => {
-        const event = info.event;
-        const clienteId = event.extendedProps.cliente_id;
-        const notas = event.extendedProps.notas;
+      failure: () => alert('Error al cargar citas')
+    },
+    eventClick: info => {
+      const event = info.event;
+      const clienteId = event.extendedProps.cliente_id;
+      const notas = event.extendedProps.notas;
 
-        modalContent.innerHTML = `
-          <h2 id="modalTitle">${event.title}</h2>
-          <p><strong>Fecha:</strong> ${event.start.toLocaleDateString()}</p>
-          <p><strong>Hora:</strong> ${event.start.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
-          <p><strong>Notas:</strong> ${notas || 'Sin notas'}</p>
-          <div class="acciones">
-            <a href="/clientes/${clienteId}" class="btn">Ver Cliente</a>
-            <a href="/citas/editar/${event.id}" class="btn">Editar</a>
-            <form method="POST" action="/citas/cancelar/${event.id}" style="display:inline">
-              <button type="submit" class="btn eliminar">Cancelar</button>
-            </form>
-          </div>
-        `;
-        modal.style.display = "block";
-        modal.setAttribute('aria-hidden', 'false');
-      }
-    });
-
-    calendar.render();
-
-    // Cerrar modal haciendo click fuera del contenido
-    window.onclick = event => {
-      if (event.target === modal) {
-        modal.style.display = "none";
-        modal.setAttribute('aria-hidden', 'true');
-      }
-    };
+      modalContent.innerHTML = `
+        <h2 id="modalTitle">${event.title}</h2>
+        <p><strong>Fecha:</strong> ${event.start.toLocaleDateString()}</p>
+        <p><strong>Hora:</strong> ${event.start.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', hour12: false})}</p>
+        <p><strong>Notas:</strong> ${notas || 'Sin notas'}</p>
+        <div class="acciones">
+          <a href="/clientes/${clienteId}" class="btn">Ver Cliente</a>
+          <a href="/citas/editar/${event.id}" class="btn">Editar</a>
+          <form method="POST" action="/citas/cancelar/${event.id}" style="display:inline">
+            <button type="submit" class="btn eliminar">Cancelar</button>
+          </form>
+        </div>
+      `;
+      modal.style.display = "block";
+      modal.setAttribute('aria-hidden', 'false');
+    },
   });
+
+  calendar.render();
+
+  // Cerrar modal haciendo click fuera del contenido
+  window.onclick = event => {
+    if (event.target === modal) {
+      modal.style.display = "none";
+      modal.setAttribute('aria-hidden', 'true');
+    }
+  };
+
+  // Cerrar modal con tecla Escape
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.style.display === "block") {
+      modal.style.display = "none";
+      modal.setAttribute('aria-hidden', 'true');
+    }
+  });
+});
 </script>
 {% endblock %}
