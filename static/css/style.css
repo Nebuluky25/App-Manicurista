@@ -407,11 +407,11 @@ li:hover {
   }
 
   body.clientes .content {
-    font-size: 1.05rem !important;
+    font-size: 0.9rem !important;
   }
 
   body.clientes .content > * {
-    margin-bottom: 20px !important;
+    margin-bottom: 12px !important;
   }
 
   /* CITAS */
