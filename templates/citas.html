@@ -5,11 +5,11 @@
 {% block content %}
 <!-- Logo pequeño centrado arriba -->
 <div class="logo-container" style="text-align: center; margin: 15px 0;">
-  <img src="/static/logo-mediano.png" alt="Logo" style="height: 50px; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.1));" />
+  <img src="{{ request.url_for('static', path='img/logo-mediano.png') }}" alt="Logo" style="height: 50px; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.1));" />
 </div>
 
 <!-- Botón Nueva Cita estilo iPhone -->
-<a href="{{ request.url_for('nueva_cita_form') }}" class="btn-iphone">
+<a href="{{ request.url_for('nueva_cita_form') }}" class="btn-iphone" role="button" aria-label="Crear nueva cita">
   <span style="font-size: 20px; margin-right: 8px;">➕</span> Nueva Cita
 </a>
 
@@ -24,10 +24,10 @@
     <p><strong>Hora:</strong> <span id="modalHora"></span></p>
     <p><strong>Notas:</strong> <span id="modalNotas"></span></p>
     <div class="acciones-iphone" style="margin-top: 20px; display: flex; justify-content: space-around;">
-      <a href="#" id="btnVerCliente" class="btn-iphone-secundario">Ver Cliente</a>
-      <a href="#" id="btnEditarCita" class="btn-iphone-secundario">Editar</a>
+      <a href="#" id="btnVerCliente" class="btn-iphone-secundario" role="button">Ver Cliente</a>
+      <a href="#" id="btnEditarCita" class="btn-iphone-secundario" role="button">Editar</a>
       <form id="formCancelarCita" method="POST" style="display:inline;">
-        <button type="submit" class="btn-iphone-eliminar">Cancelar</button>
+        <button type="submit" class="btn-iphone-eliminar" aria-label="Cancelar cita">Cancelar</button>
       </form>
     </div>
   </div>
@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
     headerToolbar: {
       left: 'prev,next today',
       center: 'title',
-      right: '' // sólo vista día, simple
+      right: '' // sólo vista día
     },
     businessHours: [
       { daysOfWeek: [1, 2, 3, 4, 5], startTime: '10:00', endTime: '13:00' },
@@ -153,7 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
       },
       failure: () => alert('Error al cargar citas')
     },
-    eventColor: '#007aff', // azul iPhone
+    eventColor: '#007aff',
     eventTextColor: 'white',
     eventClick: info => {
       const event = info.event;
@@ -177,7 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   calendar.render();
 
-  // Cerrar modal al hacer click fuera del contenido
+  // Cerrar modal clicando fuera
   window.onclick = event => {
     if (event.target === modal) {
       modal.style.display = "none";

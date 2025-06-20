@@ -3,112 +3,96 @@
 {% block body_class %}clientes{% endblock %}
 
 {% block content %}
-<main class="content marco">
-  <h1>Clientes</h1>
+<h1>Clientes</h1>
 
-  <!-- Botón para mostrar/ocultar historial -->
-  <button id="btn-toggle-historial" class="button historial-btn btn" aria-expanded="false" aria-controls="historialClientes">
-    📋 Historial de clientes
-  </button>
+<!-- Botón para mostrar/ocultar historial -->
+<button id="btn-toggle-historial" class="button historial-btn btn" aria-expanded="false" aria-controls="historialClientes">
+  📋 Historial de clientes
+</button>
 
-  <!-- Botón de nuevo cliente (si no se usa formulario inline) -->
-  <a href="{{ request.url_for('nuevo_cliente_form') }}" class="button nuevo-cliente-btn btn">➕ Nuevo Cliente</a>
+<!-- Botón de nuevo cliente -->
+<a href="{{ request.url_for('nuevo_cliente_form') }}" class="button nuevo-cliente-btn btn">➕ Nuevo Cliente</a>
 
-  <!-- Filtro de búsqueda -->
-  <form method="get" action="{{ request.url_for('clientes') }}" class="form-filtro-clientes" style="margin-top: 1rem; margin-bottom: 1rem;">
-    <input type="text" name="nombre" placeholder="Nombre" value="{{ request.query_params.get('nombre', '') }}" class="input-filtro" />
-    <input type="text" name="apellidos" placeholder="Apellidos" value="{{ request.query_params.get('apellidos', '') }}" class="input-filtro" />
-    <input type="text" name="telefono" placeholder="Teléfono" value="{{ request.query_params.get('telefono', '') }}" class="input-filtro" />
-    <input type="text" name="correo_electronico" placeholder="Email" value="{{ request.query_params.get('correo_electronico', '') }}" class="input-filtro" />
-    <button type="submit" class="button btn-buscar btn">🔍 Buscar</button>
-  </form>
+<!-- Filtro de búsqueda -->
+<form method="get" action="{{ request.url_for('clientes') }}" class="form-filtro-clientes" style="margin-top: 1rem; margin-bottom: 1rem;">
+  <input type="text" name="nombre" placeholder="Nombre" value="{{ request.query_params.get('nombre', '') }}" class="input-filtro" />
+  <input type="text" name="apellidos" placeholder="Apellidos" value="{{ request.query_params.get('apellidos', '') }}" class="input-filtro" />
+  <input type="text" name="telefono" placeholder="Teléfono" value="{{ request.query_params.get('telefono', '') }}" class="input-filtro" />
+  <input type="text" name="correo_electronico" placeholder="Email" value="{{ request.query_params.get('correo_electronico', '') }}" class="input-filtro" />
+  <button type="submit" class="button btn-buscar btn">🔍 Buscar</button>
+</form>
 
-  <!-- Formulario nuevo/editar cliente (puede omitirse si lo tienes en ruta aparte) -->
-  {% if form_modo %}
-  <form method="post" action="{{ form_action_url }}" class="space-y-4 max-w-lg bg-white p-4 rounded shadow">
-    <div>
-      <label class="block mb-1 font-medium" for="nombre">Nombre</label>
-      <input type="text" id="nombre" name="nombre" required value="{{ cliente.nombre if cliente else '' }}"
-        class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-500 transition duration-150">
-    </div>
-    <div>
-      <label class="block mb-1 font-medium" for="apellidos">Apellidos</label>
-      <input type="text" id="apellidos" name="apellidos" required value="{{ cliente.apellidos if cliente else '' }}"
-        class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-500 transition duration-150">
-    </div>
-    <div>
-      <label class="block mb-1 font-medium" for="telefono">Teléfono</label>
-      <input type="tel" id="telefono" name="telefono" required value="{{ cliente.telefono if cliente else '' }}"
-        class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-500 transition duration-150">
-    </div>
-    <div>
-      <label class="block mb-1 font-medium" for="correo_electronico">Email</label>
-      <input type="email" id="correo_electronico" name="correo_electronico" required value="{{ cliente.correo_electronico if cliente else '' }}"
-        class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-500 transition duration-150">
-    </div>
-
-    <div class="flex gap-4 mt-4">
-      <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 transition duration-150">
-        💾 Guardar
-      </button>
-      <a href="{{ request.url_for('clientes') }}" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 transition duration-150">
-        ↩️ Cancelar
-      </a>
-    </div>
-  </form>
-  {% endif %}
-
-  <!-- Tabla historial clientes (inicialmente oculta) -->
-  <div id="historialClientes" class="tabla-clientes-container" style="display:none;">
-    {% if clientes %}
-    <table class="tabla-clientes" role="table" aria-label="Historial de clientes">
-      <thead>
-        <tr>
-          <th scope="col">Nombre</th>
-          <th scope="col">Apellidos</th>
-          <th scope="col">Teléfono</th>
-          <th scope="col">Email</th>
-          <th scope="col">Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for c in clientes %}
-        <tr>
-          <td>
-            <a href="{{ request.url_for('cliente_detalle', id=c.id) }}" class="link-cliente">
-              {{ c.nombre }}
-            </a>
-          </td>
-          <td>{{ c.apellidos }}</td>
-          <td>{{ c.telefono }}</td>
-          <td>{{ c.correo_electronico }}</td>
-          <td>
-            <div class="acciones-cliente">
-              <a href="{{ request.url_for('editar_cliente_form', id=c.id) }}" class="button btn-accion btn" aria-label="Editar cliente {{ c.nombre }} {{ c.apellidos }}">✏️</a>
-              <form action="{{ request.url_for('eliminar_cliente', id=c.id) }}" method="post" onsubmit="return confirm('¿Eliminar cliente?');" style="display:inline;">
-                <button type="submit" class="button btn-accion btn" aria-label="Eliminar cliente {{ c.nombre }} {{ c.apellidos }}">🗑️</button>
-              </form>
-            </div>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    {% else %}
-    <p class="sin-clientes">No hay clientes registrados.</p>
-    {% endif %}
+<!-- Formulario nuevo/editar cliente -->
+{% if form_modo %}
+<form method="post" action="{{ form_action_url }}" class="space-y-4 max-w-lg bg-white p-4 rounded shadow">
+  <div>
+    <label class="block mb-1 font-medium" for="nombre">Nombre</label>
+    <input type="text" id="nombre" name="nombre" required value="{{ cliente.nombre if cliente else '' }}"
+      class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-500 transition duration-150">
   </div>
-</main>
-{% endblock %}
+  <div>
+    <label class="block mb-1 font-medium" for="apellidos">Apellidos</label>
+    <input type="text" id="apellidos" name="apellidos" required value="{{ cliente.apellidos if cliente else '' }}"
+      class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-500 transition duration-150">
+  </div>
+  <div>
+    <label class="block mb-1 font-medium" for="telefono">Teléfono</label>
+    <input type="tel" id="telefono" name="telefono" required value="{{ cliente.telefono if cliente else '' }}"
+      class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-500 transition duration-150">
+  </div>
+  <div>
+    <label class="block mb-1 font-medium" for="correo_electronico">Email</label>
+    <input type="email" id="correo_electronico" name="correo_electronico" required value="{{ cliente.correo_electronico if cliente else '' }}"
+      class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-500 transition duration-150">
+  </div>
 
-{% block extra_js %}
+  <div class="flex gap-4 mt-4">
+    <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 transition duration-150">
+      💾 Guardar
+    </button>
+    <a href="{{ request.url_for('clientes') }}" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 transition duration-150">
+      ↩️ Cancelar
+    </a>
+  </div>
+</form>
+{% endif %}
+
+<!-- Tabla historial clientes (inicialmente oculta) -->
+<div id="historialClientes" class="tabla-clientes-container" style="display:none;">
+  {% if clientes %}
+  <table class="tabla-clientes" role="table" aria-label="Historial de clientes">
+    <thead>
+      <tr>
+        <th scope="col">Nombre</th>
+        <th scope="col">Apellidos</th>
+        <th scope="col">Teléfono</th>
+        <th scope="col">Email</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for cliente in clientes %}
+      <tr>
+        <td>{{ cliente.nombre }}</td>
+        <td>{{ cliente.apellidos }}</td>
+        <td>{{ cliente.telefono }}</td>
+        <td>{{ cliente.correo_electronico }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No hay clientes registrados.</p>
+  {% endif %}
+</div>
+
 <script>
-  document.getElementById('btn-toggle-historial').addEventListener('click', () => {
-    const divHistorial = document.getElementById('historialClientes');
-    const btn = document.getElementById('btn-toggle-historial');
-    const visible = divHistorial.style.display === 'block';
-    divHistorial.style.display = visible ? 'none' : 'block';
-    btn.setAttribute('aria-expanded', visible ? 'false' : 'true');
+  const btnToggleHistorial = document.getElementById('btn-toggle-historial');
+  const historial = document.getElementById('historialClientes');
+
+  btnToggleHistorial.addEventListener('click', () => {
+    const visible = historial.style.display === 'block';
+    historial.style.display = visible ? 'none' : 'block';
+    btnToggleHistorial.setAttribute('aria-expanded', String(!visible));
   });
 </script>
 {% endblock %}

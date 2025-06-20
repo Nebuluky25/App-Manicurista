@@ -1,446 +1,381 @@
-:root {
-  --color-primario: #f040f0;
-  --color-secundario: #6a0d81;
-  --color-acento: #efbce7;
-  --color-fondo: #1a1a1a;
-  --color-texto-claro: #f8e1f4;
-  --color-texto-oscuro: #222;
-  --color-marco: #3b0a52;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html, body {
+/* Reset básico */
+* {
   margin: 0;
   padding: 0;
-  height: 100%;
-  background: var(--color-fondo);
-  color: var(--color-texto-claro);
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  min-height: 100vh;
-  scroll-behavior: smooth;
+  box-sizing: border-box;
 }
 
-/* Marco principal: ancho 100%, sin bordes ni sombra */
+/* Variables de color */
+:root {
+  --color-fondo: #faf8fc;
+  --color-principal: #a259c6;
+  --color-acento: #c788ff;
+  --color-boton-fondo: #a259c6;
+  --color-boton-hover: #9250b7;
+  --color-texto: #333;
+  --color-boton-texto: white;
+  --color-boton-secundario-bg: #e1d8f4;
+  --color-boton-secundario-hover: #cbb8f2;
+  --color-link: #6e3ad6;
+  --color-link-hover: #a259c6;
+  --color-tabla-fondo: #fff;
+  --color-tabla-border: #ddd;
+}
+
+/* Fuente base */
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* Contenedor principal */
 .marco {
-  width: 100%;
-  margin: 0;
-  padding: 25px 20px; /* Un poco más de padding */
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-  background: linear-gradient(135deg, #22003a 0%, #5a006f 100%);
+  max-width: 1000px;
+  margin: 1rem auto;
+  padding: 1rem 1.5rem;
+  border: 2px solid var(--color-principal);
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 0 12px rgba(162, 89, 198, 0.2);
   display: flex;
   flex-direction: column;
-  min-height: 80vh;
-  box-sizing: border-box;
+  min-height: 90vh;
 }
 
 /* Header */
 header {
-  width: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 30px; /* Más separación */
-  margin-bottom: 25px;
-  user-select: none;
-}
-
-/* Logo */
-.logo {
-  max-width: 160px; /* Más grande */
-  width: 32vw;      /* Un poco más ancho */
-  min-width: 120px;
-  height: auto;
-  filter: drop-shadow(0 0 6px var(--color-primario));
-}
-
-/* Nav botones */
-nav {
-  display: flex;
-  gap: 24px; /* Más espacio entre botones */
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-/* Botones */
-button,
-nav a {
-  background: var(--color-primario);
-  border: none;
-  color: var(--color-texto-claro);
-  font-weight: 700;
-  font-size: 1.15rem; /* Más grande */
-  padding: 12px 26px; /* Más padding */
-  border-radius: 12px;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-  box-shadow: 0 0 10px var(--color-primario);
-  user-select: none;
-  white-space: nowrap;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  touch-action: manipulation;
-}
-
-button:hover,
-nav a:hover {
-  background-color: var(--color-secundario);
-  box-shadow: 0 0 18px var(--color-secundario);
-  color: var(--color-acento);
-  outline: none;
-}
-
-button:focus-visible,
-nav a:focus-visible {
-  outline: 3px solid var(--color-acento);
-  outline-offset: 3px;
-}
-
-/* Contenedor principal contenido justo debajo header */
-main.content {
-  width: 100%;
-  flex-grow: 1;
-  overflow-y: auto;
-  padding: 14px 0; /* Más padding arriba y abajo */
-  max-height: calc(80vh - 100px);
-  color: var(--color-texto-claro);
-  -webkit-overflow-scrolling: touch;
-}
-
-/* Títulos */
-h1, h2 {
-  margin: 14px 0 24px;
-  font-weight: 900;
-  color: var(--color-primario);
-  text-shadow: 0 0 8px var(--color-acento);
-  user-select: none;
   text-align: center;
-  font-size: 2.3rem; /* Más grandes */
-}
-
-/* Listas */
-ul {
-  list-style: none;
-  padding: 0;
-  margin: 0 auto;
-  max-height: 380px; /* Más alto */
-  overflow-y: auto;
-  border-radius: 10px;
-  background-color: #350058;
-  box-shadow: 0 0 14px #7c338a inset;
-  width: 100%;
-  max-width: 650px;
-}
-
-/* Scrollbar */
-ul::-webkit-scrollbar {
-  width: 10px; /* Más ancho */
-}
-
-ul::-webkit-scrollbar-thumb {
-  background-color: var(--color-primario);
-  border-radius: 8px;
-}
-
-/* Items lista */
-li {
-  padding: 14px 22px; /* Más padding */
-  border-bottom: 1px solid var(--color-secundario);
-  font-size: 1.1rem; /* Más grande */
-  color: var(--color-texto-claro);
-  user-select: text;
-  cursor: default;
-  transition: background-color 0.3s ease;
-}
-
-li:last-child {
-  border-bottom: none;
-}
-
-li:hover {
-  background-color: var(--color-secundario);
-  color: var(--color-acento);
-  box-shadow: 0 0 14px var(--color-primario);
-}
-
-/* Calendario */
-#calendar {
-  max-width: 100%;
-  height: 650px; /* Un poco más alto */
-  border-radius: 18px;
-  background: var(--color-fondo);
-  box-shadow: 0 0 22px 4px rgba(104, 0, 104, 0.6);
-  overflow: hidden !important;
-  user-select: none;
-}
-
-/* Toolbar FullCalendar */
-.fc {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  color: var(--color-primario);
-}
-
-.fc-toolbar-title {
-  font-weight: 900;
-  font-size: 1.8rem; /* Más grande */
-  text-shadow: 0 0 6px var(--color-primario);
-  color: var(--color-primario);
-}
-
-/* Botones calendario */
-.fc-button {
-  background-color: var(--color-primario) !important;
-  border-radius: 10px !important;
-  border: none !important;
-  color: var(--color-acento) !important;
-  font-weight: 800;
-  padding: 10px 22px !important;
-  box-shadow: 0 0 14px var(--color-primario);
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: background-color 0.3s ease !important;
-}
-
-.fc-button:hover,
-.fc-button:focus {
-  background-color: var(--color-secundario) !important;
-  box-shadow: 0 0 22px var(--color-secundario);
-  outline: none;
-}
-
-/* Eventos calendario */
-.fc-daygrid-event,
-.fc-timegrid-event {
-  background-color: var(--color-primario) !important;
-  color: var(--color-acento) !important;
-  border-radius: 10px !important;
-  font-weight: 800 !important;
-  padding: 8px 14px !important;
-  box-shadow: 0 0 18px var(--color-primario);
-  user-select: none;
-}
-
-.fc-daygrid-event:hover,
-.fc-timegrid-event:hover {
-  background-color: var(--color-secundario) !important;
-  box-shadow: 0 0 24px var(--color-secundario);
-}
-
-/* Día actual destacado */
-.fc-day-today {
-  background-color: #7a1bc1 !important;
-  color: var(--color-acento) !important;
-  font-weight: 900;
-  text-shadow: 0 0 12px var(--color-acento);
-}
-
-/* Horas calendario */
-.fc-timegrid-slot-label-cushion {
-  font-weight: 800 !important;
-  color: var(--color-secundario) !important;
-}
-
-/* Ocultar franjas no disponibles (pausa 14:00-16:00) */
-.fc-timegrid-slot[data-time="14:00:00"],
-.fc-timegrid-slot-label[data-time="14:00:00"],
-.fc-timegrid-slot[data-time="15:00:00"],
-.fc-timegrid-slot-label[data-time="15:00:00"] {
-  display: none !important;
-}
-
-/* Indicador pausa en la franja 13:30 */
-.fc-timegrid-slot[data-time="13:30:00"] {
-  border-bottom: 2px dashed var(--color-primario);
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--color-principal);
   position: relative;
 }
 
-.fc-timegrid-slot[data-time="13:30:00"]::after {
-  content: "Pausa 14:00–16:00";
-  position: absolute;
-  left: 10px;
-  top: 4px;
-  font-size: 0.85rem;
-  font-weight: 800;
-  color: var(--color-primario);
-  background-color: rgba(240, 64, 240, 0.18);
-  padding: 3px 9px;
-  border-radius: 7px;
+header .logo {
+  max-width: 200px;
+  height: auto;
+  margin: 0 auto 0.3rem auto;
+  display: block;
+}
+
+.app-title {
+  font-family: "Georgia", serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.3rem;
+  color: var(--color-acento);
+  text-shadow:
+    0 0 1px rgba(162, 89, 198, 0.7),
+    1px 1px 2px rgba(162, 89, 198, 0.4);
+  letter-spacing: 0.03em;
   user-select: none;
+  margin-top: 0.25rem;
 }
 
-/* Formularios */
-input[type="text"],
-input[type="date"],
-input[type="time"],
-select,
-textarea {
-  width: 100%;
-  padding: 10px 14px; /* Más padding */
-  margin: 8px 0 18px;
-  border: 2.5px solid var(--color-secundario);
-  border-radius: 10px;
-  background-color: var(--color-fondo);
-  color: var(--color-texto-claro);
-  font-size: 1.1rem; /* Más grande */
-  font-weight: 700;
-  box-shadow: inset 0 0 12px #7c338a;
-  transition: border-color 0.3s ease;
-  outline-offset: 2px;
-  outline-color: transparent;
-  user-select: text;
+/* Navegación principal */
+nav {
+  margin-top: 0.6rem;
+  display: flex;
+  justify-content: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
 }
 
-input[type="text"]:focus,
-input[type="date"]:focus,
-input[type="time"]:focus,
-select:focus,
-textarea:focus {
-  border-color: var(--color-primario);
-  outline-color: var(--color-primario);
-  box-shadow: 0 0 12px var(--color-primario);
-  background-color: #3c005f;
-}
-
-/* Botones formularios */
-form button,
-form input[type="submit"] {
-  background-color: var(--color-primario);
-  color: var(--color-texto-claro);
-  border-radius: 12px;
-  border: none;
-  padding: 14px 28px; /* Más padding */
-  font-weight: 800;
-  cursor: pointer;
-  box-shadow: 0 0 16px var(--color-primario);
+nav a {
+  text-decoration: none;
+  background-color: var(--color-boton-fondo);
+  color: var(--color-boton-texto);
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 1rem;
   transition: background-color 0.3s ease;
   user-select: none;
-  touch-action: manipulation;
-  margin-top: 14px;
 }
 
-form button:hover,
-form input[type="submit"]:hover {
-  background-color: var(--color-secundario);
-  box-shadow: 0 0 24px var(--color-secundario);
+nav a.btn-inicio {
+  background-color: var(--color-acento);
+  color: white;
+  font-weight: 700;
+}
+
+nav a:hover,
+nav a:focus-visible {
+  background-color: var(--color-boton-hover);
+  outline: none;
+  color: white;
+  box-shadow: 0 0 8px var(--color-acento);
+}
+
+/* Main content */
+main.content {
+  flex-grow: 1;
+  padding: 0.5rem 0;
+  margin-top: 1rem;
+}
+
+/* Footer */
+footer {
+  font-weight: 600;
   color: var(--color-acento);
+  margin-top: 1.5rem;
+  font-size: 0.9rem;
+  user-select: none;
+}
+
+/* Botones comunes */
+.button,
+.btn {
+  display: inline-block;
+  cursor: pointer;
+  background-color: var(--color-boton-fondo);
+  color: var(--color-boton-texto);
+  border: none;
+  padding: 0.45rem 0.9rem;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 1rem;
+  text-align: center;
+  transition: background-color 0.3s ease;
+  user-select: none;
+  text-decoration: none;
+}
+
+.button:hover,
+.btn:hover,
+.button:focus-visible,
+.btn:focus-visible {
+  background-color: var(--color-boton-hover);
+  outline: none;
+  color: white;
+  box-shadow: 0 0 6px var(--color-acento);
+}
+
+/* Botones secundarios (ej: nuevo cliente) */
+.button.nuevo-cliente-btn {
+  background-color: var(--color-boton-secundario-bg);
+  color: var(--color-principal);
+  font-weight: 700;
+  margin-left: 1rem;
+  padding: 0.45rem 1.1rem;
+}
+
+.button.nuevo-cliente-btn:hover,
+.button.nuevo-cliente-btn:focus-visible {
+  background-color: var(--color-boton-secundario-hover);
+  color: var(--color-boton-texto);
+}
+
+/* Filtro clientes */
+.form-filtro-clientes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+}
+
+.input-filtro {
+  padding: 0.4rem 0.7rem;
+  border: 1.8px solid var(--color-principal);
+  border-radius: 6px;
+  min-width: 130px;
+  font-size: 1rem;
+  font-weight: 500;
+  transition: border-color 0.3s ease;
+}
+
+.input-filtro:focus {
+  border-color: var(--color-acento);
+  outline: none;
+  box-shadow: 0 0 4px var(--color-acento);
+}
+
+/* Tabla historial clientes */
+.tabla-clientes-container {
+  margin-top: 1.5rem;
+  overflow-x: auto;
+}
+
+.tabla-clientes {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--color-tabla-fondo);
+  box-shadow: 0 0 8px rgba(162, 89, 198, 0.15);
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: 0.95rem;
+}
+
+.tabla-clientes th,
+.tabla-clientes td {
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--color-tabla-border);
+  text-align: left;
+}
+
+.tabla-clientes thead {
+  background-color: var(--color-principal);
+  color: white;
+  font-weight: 700;
+}
+
+.tabla-clientes tbody tr:hover {
+  background-color: var(--color-acento);
+  color: white;
+}
+
+.link-cliente {
+  color: var(--color-link);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link-cliente:hover,
+.link-cliente:focus-visible {
+  text-decoration: underline;
+  color: var(--color-link-hover);
   outline: none;
 }
 
-/* Modal */
-.modal {
-  position: fixed;
-  top: 10%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 92vw;
-  max-width: 460px; /* Más ancho */
-  background: linear-gradient(145deg, #450078, #6f0db3);
-  border-radius: 18px;
-  box-shadow: 0 0 24px var(--color-primario);
-  padding: 24px 30px; /* Más padding */
-  z-index: 999;
-  color: var(--color-texto-claro);
-  overflow-y: auto;
-  max-height: 75vh;
-  user-select: none;
+/* Acciones en tabla clientes */
+.acciones-cliente {
+  display: flex;
+  gap: 0.4rem;
 }
 
-/* Cerrar modal */
-.modal .btn-cerrar {
-  background: transparent;
+.btn-accion {
+  padding: 0.25rem 0.5rem;
+  font-size: 1rem;
+  background-color: var(--color-boton-secundario-bg);
+  color: var(--color-principal);
+  border-radius: 6px;
   border: none;
-  color: var(--color-primario);
-  font-weight: 900;
-  font-size: 1.8rem;
-  cursor: pointer;
-  position: absolute;
-  top: 12px;
-  right: 18px;
+  transition: background-color 0.3s ease;
+}
+
+.btn-accion:hover,
+.btn-accion:focus-visible {
+  background-color: var(--color-boton-secundario-hover);
+  color: var(--color-boton-texto);
+  outline: none;
+}
+
+/* Formularios (nuevo/editar cliente) */
+form.space-y-4 > div {
+  margin-bottom: 1rem;
+}
+
+form label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+  color: var(--color-principal);
+}
+
+form input,
+form select,
+form textarea {
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  font-size: 1rem;
+  border: 1.8px solid var(--color-principal);
+  border-radius: 6px;
+  transition: border-color 0.3s ease;
+}
+
+form input:focus,
+form select:focus,
+form textarea:focus {
+  border-color: var(--color-acento);
+  outline: none;
+  box-shadow: 0 0 6px var(--color-acento);
+}
+
+/* Contenedor botones en formularios */
+form .flex {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-start;
+}
+
+form button,
+form a {
   user-select: none;
-  transition: color 0.3s ease;
 }
 
-.modal .btn-cerrar:hover {
-  color: var(--color-acento);
+/* Mensaje sin clientes */
+.sin-clientes {
+  font-style: italic;
+  color: #999;
+  margin-top: 1rem;
+  text-align: center;
 }
 
-/* Responsive móvil */
-@media (max-width: 640px) {
+/* MEDIA QUERIES */
+
+/* Pantallas pequeñas y móviles */
+@media (max-width: 600px) {
 
   .marco {
-    border-width: 0;
-    padding: 20px 16px;
-    max-width: 100%;
-    margin: 0;
-    min-height: 90vh;
+    margin: 0.5rem 0.7rem;
+    padding: 1rem 1rem;
+    border-width: 1.5px;
   }
 
-  header {
-    gap: 20px;
-    padding: 0 14px;
-  }
-
-  .logo {
-    max-width: 130px;
-    width: 45vw;
-    min-width: 90px;
+  header .logo {
+    max-width: 140px;
   }
 
   nav {
-    gap: 18px;
-    width: 100%;
-    justify-content: center;
+    flex-direction: column;
+    gap: 0.75rem;
   }
 
-  button,
   nav a {
-    font-size: 1.25rem;
-    padding: 16px 28px;
-    border-radius: 16px;
+    font-size: 1.1rem;
+    padding: 0.7rem 1.2rem;
+  }
+
+  .app-title {
+    font-size: 1.5rem;
+    margin-top: 0.5rem;
   }
 
   main.content {
-    max-height: calc(90vh - 130px);
-    padding: 12px 10px;
+    margin-top: 1.2rem;
+    padding: 0 0.2rem;
   }
 
-  ul {
-    max-height: 320px;
-    padding: 10px 8px;
+  /* Formularios */
+  form.space-y-4 > div {
+    margin-bottom: 1.2rem;
+  }
+
+  form input,
+  form select,
+  form textarea {
     font-size: 1.1rem;
+    padding: 0.5rem 0.7rem;
   }
 
-  li {
+  /* Botones */
+  .button,
+  .btn {
     font-size: 1.1rem;
-    padding: 16px 20px;
+    padding: 0.6rem 1.1rem;
   }
 
-  #calendar {
-    height: 670px !important;
+  /* Tabla clientes */
+  .tabla-clientes {
+    font-size: 1.05rem;
   }
 
-  .modal {
-    max-width: 96vw;
-    padding: 22px 24px;
-  }
-
-  h1, h2 {
-    font-size: 2.2rem;
+  /* Botones de acciones */
+  .btn-accion {
+    font-size: 1.1rem;
+    padding: 0.35rem 0.6rem;
   }
 }

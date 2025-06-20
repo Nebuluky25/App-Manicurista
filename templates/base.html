@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}Puro Love Beauty{% endblock %}</title>
-  <meta name="description" content="App de gestión para Puro Love Beauty: clientes, citas y más." />
+  <meta name="description" content="App  Puro Love Beauty: clientes, citas y más." />
   <meta name="theme-color" content="#a259c6" />
 
   <link rel="apple-touch-icon" href="{{ request.url_for('static', path='img/apple-touch-icon.png') }}" />
@@ -12,6 +12,91 @@
 
   {% block extra_head %}
   <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet" />
+  <style>
+    /* Estilo clásico con fuente serif y efecto pluma */
+    .app-title {
+      font-family: "Georgia", serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: 1.3rem;
+      color: var(--color-acento);
+      text-shadow:
+        0 0 1px rgba(162, 89, 198, 0.7),
+        1px 1px 2px rgba(162, 89, 198, 0.4);
+      letter-spacing: 0.03em;
+      margin: 0.5em 0;
+      user-select: none;
+    }
+
+    header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1rem 0;
+      background-color: var(--color-fondo);
+    }
+
+    header .logo {
+      max-width: 180px;
+      height: auto;
+      user-select: none;
+      margin-bottom: 0.5rem;
+    }
+
+    nav {
+      display: flex;
+      gap: 1.2rem;
+      justify-content: center;
+      margin-bottom: 0.4rem;
+    }
+
+    nav a {
+      text-decoration: none;
+      font-weight: 600;
+      color: var(--color-principal);
+      padding: 0.3em 0.6em;
+      border-radius: 8px;
+      transition: background-color 0.3s ease;
+    }
+
+    nav a:hover, nav a:focus {
+      background-color: var(--color-acento);
+      color: white;
+      outline: none;
+    }
+
+    nav .btn-inicio {
+      font-weight: 700;
+      color: var(--color-secundario);
+    }
+
+    .marco {
+      max-width: 960px;
+      margin: 1rem auto;
+      padding: 0 1rem;
+    }
+
+    main.content {
+      margin-top: 1rem;
+      min-height: 60vh;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 20px;
+      color: var(--color-acento);
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    /* Variables de color (ajusta según tu css) */
+    :root {
+      --color-acento: #a259c6;
+      --color-principal: #4a1d96;
+      --color-secundario: #7e58c7;
+      --color-fondo: #f8f6fb;
+    }
+  </style>
   {% endblock %}
 </head>
 <body class="{% block body_class %}base-html{% endblock %}">
@@ -24,13 +109,14 @@
         <a href="{{ request.url_for('citas') }}" aria-label="Ir a Citas">Citas</a>
         <a href="{{ request.url_for('index') }}" aria-label="Ir a Inicio" class="btn-inicio">Inicio</a>
       </nav>
+      <div class="app-title" aria-label="Nombre de la aplicación">App Puro Love Beauty</div>
     </header>
 
     <main class="content">
       {% block content %}{% endblock %}
     </main>
 
-    <footer role="contentinfo" aria-label="Información de copyright" style="text-align:center; margin-top: 20px; color: var(--color-acento); font-weight: 600;">
+    <footer role="contentinfo" aria-label="Información de copyright">
       &copy; 2025 Puro Love Beauty
     </footer>
   </div>
