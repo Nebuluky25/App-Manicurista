@@ -1,15 +1,12 @@
 import os
 from uuid import UUID
-from fastapi import FastAPI, Request, Form, status, Depends, Header, HTTPException, Query
+from fastapi import FastAPI, Request, Form, status, Depends, Header, HTTPException
 from fastapi.responses import RedirectResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from dotenv import load_dotenv
 from supabase import create_client
 from fastapi.responses import JSONResponse
-from typing import Optional
-from datetime import datetime
-import supabase
 
 load_dotenv()
 
@@ -202,13 +199,10 @@ async def editar_cita_form(request: Request, id: UUID):
 
 @app.post("/citas/cancelar/{id}", name="cancelar_cita")
 async def cancelar_cita(id: UUID):
-    result = supabase_client.table("citas").update({"cancelada": True}).eq("id", str(id)).execute()
-
-    if result.error:
-        return JSONResponse({"error": f"Error al cancelar cita: {result.error.message}"}, status_code=500)
+    result = supabase_client.table("citas").delete().eq("id", str(id)).execute()
 
     if not result.data:
-        return JSONResponse({"error": "Cita no encontrada o ya cancelada"}, status_code=404)
+        return JSONResponse({"error": "Cita no encontrada o no se pudo cancelar"}, status_code=404)
 
     return JSONResponse({"message": "Cita cancelada correctamente"})
 
@@ -239,24 +233,28 @@ async def editar_cita(
     return JSONResponse({"message": "Cita editada correctamente"})
 
 
-@router.get("/api/citas")
-async def obtener_citas(
-    start: Optional[datetime] = None,
-    end: Optional[datetime] = None,
-    request: Request = None
-):
-    api_key = request.query_params.get("x-api-key")
-    if api_key != "Aria_Sierra_2025":
-        raise HTTPException(status_code=401, detail="API key inválida")
+@app.get("/api/citas", dependencies=[Depends(verify_api_key)])
+async def api_citas():
+    response = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas").execute()
 
-    if not start or not end:
-        raise HTTPException(status_code=422, detail="Parámetros start y end requeridos")
+    eventos = []
+    if response.data:
+        for row in response.data:
+            hora = row.get("hora") or "00:00:00"
+            # Asegurarse que la hora sea formato HH:MM:SS
+            if len(hora) == 5:
+                hora += ":00"
+            eventos.append({
+                "id": row["id"],
+                "title": row.get("servicio") or "Cita",
+                "start": f"{row['fecha']}T{hora}",
+                "extendedProps": {
+                    "cliente_id": row.get("cliente_id"),
+                    "notas": row.get("notas") or ""
+                }
+            })
+    return JSONResponse(content=eventos)
 
-    # Aquí convierte `start` y `end` a formato ISO o date para filtrar tu base de datos
-    # Ejemplo usando Supabase:
-    citas = supabase.table("citas").select("*").gte("fecha", start.date()).lte("fecha", end.date()).execute()
-
-    return citas.data
 
 if __name__ == "__main__":
     import uvicorn
