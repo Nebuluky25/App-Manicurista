@@ -1,13 +1,14 @@
 import os
 from uuid import UUID
 from datetime import datetime
-from fastapi import FastAPI, Request, Form, status, Depends, Header, HTTPException
+from fastapi import FastAPI, Request, Form, status, Depends, Header, HTTPException, Query
 from fastapi.responses import RedirectResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from dotenv import load_dotenv
 from supabase import create_client
 from fastapi.responses import JSONResponse
+from typing import Optional
 
 load_dotenv()
 
@@ -245,37 +246,34 @@ async def cancelar_cita(id: UUID):
     return JSONResponse({"message": "Cita cancelada correctamente"})
 
 @app.get("/api/citas", dependencies=[Depends(verify_api_key)])
-async def api_citas(start: str = None, end: str = None):
-
-    # Validar las fechas si se proporcionan
+async def api_citas(
+    start: Optional[datetime] = Query(None),
+    end: Optional[datetime] = Query(None),
+):
+    # Si llegan fechas, conviértelas a naive datetime (sin tzinfo) para comparar bien
     if start and end:
-        try:
-            start_date = datetime.fromisoformat(start)
-            end_date = datetime.fromisoformat(end)
-        except ValueError:
-            return JSONResponse({"error": "Fechas no válidas"}, status_code=400)
+        start = start.replace(tzinfo=None)
+        end = end.replace(tzinfo=None)
 
-    response = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas").execute()
+    response = supabase_client.table("citas").select(
+        "id, cliente_id, fecha, hora, servicio, notas"
+    ).execute()
+
     eventos = []
-
     if response.data:
         for row in response.data:
             hora = row.get("hora") or "00:00:00"
-
-            # Ajustar hora si viene sin segundos (ejemplo: "10:00")
             if len(hora) == 5:
                 hora += ":00"
 
-            # Filtrar citas por fecha si se proporcionan
-            if start and end:
-                # Supongo que row['fecha'] es string ISO, convertir a datetime para comparar
-                try:
-                    fecha_cita = datetime.fromisoformat(row['fecha'])
-                except Exception:
-                    continue  # Si la fecha no es válida, la ignoramos
+            try:
+                fecha_cita = datetime.fromisoformat(row['fecha'])
+            except Exception:
+                continue  # Ignorar fechas no válidas
 
-                if not (start_date <= fecha_cita <= end_date):
-                    continue
+            if start and end:
+                if not (start <= fecha_cita <= end):
+                    continue  # Filtrar fuera del rango
 
             eventos.append({
                 "id": row["id"],
@@ -300,19 +298,19 @@ async def crear_cita(
     notas: str = Form(None),
     servicio: str = Form(None)
 ):
-    # Verificar si el cliente existe
+    # Verificar que el cliente exista
     cliente_check = supabase_client.table("clientes").select("id").eq("id", str(cliente_id)).execute()
     if not cliente_check.data:
         return JSONResponse({"error": "Cliente no encontrado"}, status_code=404)
-    
-    # Verificar que la fecha y hora sean válidas
+
+    # Validar formato de fecha y hora
     try:
-        datetime.strptime(fecha, '%Y-%m-%d')
-        datetime.strptime(hora, '%H:%M')
+        datetime.strptime(fecha, '%Y-%m-%d')  # formato fecha
+        datetime.strptime(hora, '%H:%M')       # formato hora
     except ValueError:
         return JSONResponse({"error": "Fecha o hora no válidas"}, status_code=400)
-    
-    # Insertar la cita
+
+    # Insertar la nueva cita
     result = supabase_client.table("citas").insert({
         "cliente_id": str(cliente_id),
         "fecha": fecha,
@@ -320,10 +318,10 @@ async def crear_cita(
         "notas": notas,
         "servicio": servicio
     }).execute()
-    
+
     if result.error:
         return JSONResponse({"error": "Error al crear la cita"}, status_code=500)
-    
+
     return JSONResponse({"message": "Cita creada"}, status_code=201)
 
 if __name__ == "__main__":
