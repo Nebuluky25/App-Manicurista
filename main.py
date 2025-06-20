@@ -1,5 +1,4 @@
 import os
-import logging
 from uuid import UUID
 from fastapi import FastAPI, Request, Form, status, Depends, Header, HTTPException
 from fastapi.responses import RedirectResponse, HTMLResponse
@@ -140,39 +139,22 @@ async def cliente_detalle(request: Request, id: UUID):
     })
 
 # ---------- CITAS ----------
+
+
 @app.get("/citas", response_class=HTMLResponse)
 async def citas(request: Request):
-    response = supabase_client.table("clientes").select("id, nombre, apellidos").execute()
-
-    # Log the response for debugging
-    logging.info("Supabase Response: %s", response)
-
-    if response.data is None:
-        return templates.TemplateResponse("error.html", {
-            "request": request,
-            "message": f"Error al obtener clientes: {response.error.message if hasattr(response, 'error') and response.error else 'Error desconocido'}"
-        })
-
+    clientes = supabase_client.table("clientes").select("id, nombre, apellidos").execute()
     return templates.TemplateResponse("citas.html", {
         "request": request,
-        "clientes": response.data or [],
-        "api_key": os.environ.get("SUPABASE_API_TOKEN"),
+        "clientes": clientes.data or [],
+        "api_key": SUPABASE_API_TOKEN,
     })
 
 
-# Ruta: /citas/nueva (GET)
-# Ruta: /citas/nueva (GET)
+
 @app.get("/citas/nueva", response_class=HTMLResponse)
 async def nueva_cita_form(request: Request, fecha: str = '', hora: str = ''):
     response = supabase_client.table("clientes").select("id, nombre, apellidos").order("nombre").execute()
-
-    if response.data is None or hasattr(response, "error") and response.error:
-        logging.error("Error al obtener clientes: %s", getattr(response.error, 'message', 'Desconocido'))
-        return templates.TemplateResponse("error.html", {
-            "request": request,
-            "message": f"Error al obtener clientes: {getattr(response.error, 'message', 'Error desconocido')}"
-        })
-
     return templates.TemplateResponse("cita_form.html", {
         "request": request,
         "clientes": response.data or [],
@@ -181,7 +163,6 @@ async def nueva_cita_form(request: Request, fecha: str = '', hora: str = ''):
     })
 
 
-# Ruta: /citas/nueva (POST)
 @app.post("/citas/nueva", name="nueva_cita")
 async def nueva_cita(
     cliente_id: UUID = Form(...),
@@ -198,42 +179,34 @@ async def nueva_cita(
         "servicio": servicio
     }).execute()
 
-    if result.data is None or hasattr(result, "error") and result.error:
-        logging.error("Error al crear cita: %s", getattr(result.error, 'message', 'Desconocido'))
-        return JSONResponse({"error": f"Error al crear la cita: {getattr(result.error, 'message', 'Error desconocido')}"}, status_code=500)
+    if not result.data:
+        return JSONResponse({"error": "Error al crear la cita"}, status_code=500)
 
-    return JSONResponse({"message": "Cita creada"}, status_code=201)
+    return JSONResponse({"message": "Cita creada"})
 
 
-# Ruta: /citas/editar/{id} (GET)
 @app.get("/citas/editar/{id}", response_class=HTMLResponse)
 async def editar_cita_form(request: Request, id: UUID):
-    cita_response = supabase_client.table("citas").select("*").eq("id", str(id)).single().execute()
-
-    if cita_response.data is None or hasattr(cita_response, "error") and cita_response.error:
-        logging.error("Cita no encontrada: %s", getattr(cita_response.error, 'message', 'Desconocido'))
-        return templates.TemplateResponse("error.html", {
-            "request": request,
-            "message": f"Cita no encontrada: {getattr(cita_response.error, 'message', 'Error desconocido')}"
-        })
-
-    clientes_response = supabase_client.table("clientes").select("id, nombre, apellidos").execute()
-
-    if clientes_response.data is None or hasattr(clientes_response, "error") and clientes_response.error:
-        logging.error("Error al obtener clientes: %s", getattr(clientes_response.error, 'message', 'Desconocido'))
-        return templates.TemplateResponse("error.html", {
-            "request": request,
-            "message": f"Error al obtener clientes: {getattr(clientes_response.error, 'message', 'Error desconocido')}"
-        })
-
+    cita = supabase_client.table("citas").select("*").eq("id", str(id)).single().execute()
+    clientes = supabase_client.table("clientes").select("id, nombre, apellidos").execute()
     return templates.TemplateResponse("cita_form.html", {
         "request": request,
-        "cita": cita_response.data,
-        "clientes": clientes_response.data or []
+        "cita": cita.data,
+        "clientes": clientes.data or []
     })
 
 
-# Ruta: /citas/editar/{id} (POST)
+
+@app.post("/citas/cancelar/{id}", name="cancelar_cita")
+async def cancelar_cita(id: UUID):
+    result = supabase_client.table("citas").delete().eq("id", str(id)).execute()
+
+    if not result.data:
+        return JSONResponse({"error": "Cita no encontrada o no se pudo cancelar"}, status_code=404)
+
+    return JSONResponse({"message": "Cita cancelada correctamente"})
+
+
 @app.post("/citas/editar/{id}", name="editar_cita")
 async def editar_cita(
     id: UUID,
@@ -251,21 +224,24 @@ async def editar_cita(
         "servicio": servicio
     }).eq("id", str(id)).execute()
 
-    if result.data is None or hasattr(result, "error") and result.error:
-        logging.error("Error al editar cita: %s", getattr(result.error, 'message', 'Desconocido'))
-        return JSONResponse({"error": f"Error al editar cita: {getattr(result.error, 'message', 'Error desconocido')}"}, status_code=500)
+    if result.error is not None:
+        return JSONResponse({"error": f"Error al editar cita: {result.error.message}"}, status_code=500)
 
-    if not result.data:
-        return JSONResponse({"error": "Cita no encontrada o sin cambios."}, status_code=404)
+    if not result.data:  # lista vacía = no se actualizó nada
+        return JSONResponse({"error": "Cita no encontrada o sin cambios"}, status_code=404)
 
     return JSONResponse({"message": "Cita editada correctamente"})
-@app.get("/api/citas", dependencies=[Depends(verify_api_key)], name="api_citas")
+
+
+@app.get("/api/citas", dependencies=[Depends(verify_api_key)])
 async def api_citas():
     response = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas").execute()
+
     eventos = []
     if response.data:
         for row in response.data:
             hora = row.get("hora") or "00:00:00"
+            # Asegurarse que la hora sea formato HH:MM:SS
             if len(hora) == 5:
                 hora += ":00"
             eventos.append({
@@ -278,6 +254,7 @@ async def api_citas():
                 }
             })
     return JSONResponse(content=eventos)
+
 
 if __name__ == "__main__":
     import uvicorn
