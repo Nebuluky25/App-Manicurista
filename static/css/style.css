@@ -89,7 +89,7 @@ body.clientes header {
   gap: 20px;
 }
 body.clientes .logo {
-  max-width: 180px;
+  max-width: 50px;
 }
 body.clientes nav {
   justify-content: center;
@@ -117,7 +117,7 @@ body.citas header {
   padding: 20px;
 }
 body.citas .logo {
-  max-width: 160px;
+  max-width: 50px;
 }
 body.citas nav {
   justify-content: center;
