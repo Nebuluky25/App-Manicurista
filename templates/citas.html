@@ -19,7 +19,7 @@
 </main>
 
 <script>
-  document.addEventListener('DOMContentLoaded', function () {
+  document.addEventListener('DOMContentLoaded', () => {
     const calendarEl = document.getElementById('calendar');
     const modal = document.getElementById("detalleModal");
     const modalContent = document.getElementById("detalleContenido");
@@ -47,7 +47,7 @@
         },
         failure: () => alert('Error al cargar citas')
       },
-      eventClick: function (info) {
+      eventClick: info => {
         const event = info.event;
         const clienteId = event.extendedProps.cliente_id;
         const notas = event.extendedProps.notas;
@@ -72,11 +72,11 @@
 
     calendar.render();
 
-    closeBtn.onclick = function () {
+    closeBtn.onclick = () => {
       modal.style.display = "none";
       modal.setAttribute('aria-hidden', 'true');
     };
-    window.onclick = function (event) {
+    window.onclick = event => {
       if (event.target === modal) {
         modal.style.display = "none";
         modal.setAttribute('aria-hidden', 'true');

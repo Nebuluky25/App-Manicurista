@@ -16,20 +16,24 @@
 </head>
 <body class="{% block body_class %}base-html{% endblock %}">
 
-  <header>
-    <img src="{{ request.url_for('static', path='img/logo.png') }}" alt="Logo Puro Love Beauty" class="logo" />
-    <nav>
-      <a href="{{ request.url_for('clientes') }}" aria-label="Ir a Clientes">Clientes</a>
-      <a href="{{ request.url_for('citas') }}" aria-label="Ir a Citas">Citas</a>
-      <a href="{{ request.url_for('index') }}" aria-label="Ir a Inicio" class="btn-inicio">Inicio</a>
-    </nav>
-  </header>
+  <div class="marco" role="main">
+    <header>
+      <img src="{{ request.url_for('static', path='img/logo.png') }}" alt="Logo Puro Love Beauty" class="logo" />
+      <nav aria-label="Navegación principal">
+        <a href="{{ request.url_for('clientes') }}" aria-label="Ir a Clientes">Clientes</a>
+        <a href="{{ request.url_for('citas') }}" aria-label="Ir a Citas">Citas</a>
+        <a href="{{ request.url_for('index') }}" aria-label="Ir a Inicio" class="btn-inicio">Inicio</a>
+      </nav>
+    </header>
 
-  <main class="main-content">
-    {% block content %}{% endblock %}
-  </main>
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
 
-  <footer>&copy; 2025 Puro Love Beauty</footer>
+    <footer role="contentinfo" aria-label="Información de copyright" style="text-align:center; margin-top: 20px; color: var(--color-acento); font-weight: 600;">
+      &copy; 2025 Puro Love Beauty
+    </footer>
+  </div>
 
   <script src="{{ request.url_for('static', path='js/main.js') }}"></script>
   {% block extra_js %}{% endblock %}
