@@ -3,18 +3,21 @@
 
 {% block content %}
 
-<!-- FullCalendar CSS -->
-<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet" />
-
-<!-- FullCalendar JS -->
-<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
-
 <!-- Logo mediano centrado -->
 <div class="logo-container" style="text-align: center; margin-top: 20px;">
   <img src="/static/logo.png" alt="Logo Puro Love Beauty" class="logo" style="max-width: 160px;">
 </div>
 
-<!-- Botón Nueva Cita centrado -->
+<!-- Botones de navegación (ya vienen desde base.html si está bien estructurado, si no, descomenta esto) -->
+<!--
+<nav class="botonera">
+  <a href="/inicio" class="btn">Inicio</a>
+  <a href="/clientes" class="btn">Clientes</a>
+  <a href="/citas" class="btn">Citas</a>
+</nav>
+-->
+
+<!-- Botón Nueva Cita -->
 <div class="botonera-nueva-cita" style="text-align: center; margin-top: 20px;">
   <a href="/citas/nueva" class="btn">Nueva Cita</a>
 </div>
@@ -39,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initialView: 'timeGridWeek',
     slotMinTime: "10:00:00",
     slotMaxTime: "20:00:00",
-    hiddenDays: [0, 6],  // Oculta domingo y sábado
+    hiddenDays: [0, 6],
     slotDuration: '01:00:00',
     allDaySlot: false,
     nowIndicator: true,
@@ -86,7 +89,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   calendar.render();
 
-  // Cerrar modal clicando fuera del contenido
   window.onclick = event => {
     if (event.target === modal) {
       modal.style.display = "none";
@@ -94,7 +96,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  // Cerrar modal con tecla Escape
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && modal.style.display === "block") {
       modal.style.display = "none";
@@ -103,5 +104,4 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 </script>
-
 {% endblock %}
