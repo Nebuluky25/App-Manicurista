@@ -1,3 +1,100 @@
+/* Reset básico */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Variables de color */
+:root {
+  --color-fondo: #c750bb;
+  --color-principal: #a259c6;
+  --color-acento: #c788ff;
+  --color-boton-fondo: #a259c6;
+  --color-boton-hover: #9250b7;
+  --color-texto: #333;
+  --color-boton-texto: white;
+  --color-boton-secundario-bg: #e1d8f4;
+  --color-boton-secundario-hover: #cbb8f2;
+  --color-link: #6e3ad6;
+  --color-link-hover: #a259c6;
+  --color-tabla-fondo: #fff;
+  --color-tabla-border: #ddd;
+  --color-morado-medio: #7a4ea8;
+}
+
+/* Fuente base */
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+  line-height: 1.5;
+  min-height: 100vh;
+  font-size: 1rem;
+}
+
+/* Contenedor principal */
+.marco {
+  max-width: 1000px;
+  margin: 1rem auto;
+  padding: 1rem 1.5rem;
+  border: 2px solid var(--color-principal);
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 0 12px rgba(162, 89, 198, 0.2);
+  display: flex;
+  flex-direction: column;
+  min-height: 90vh;
+}
+
+/* Header base común */
+header {
+  text-align: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--color-principal);
+  position: relative;
+  background-color: var(--color-fondo);
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* --- base.html --- */
+header.base-logo-large {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 90vh;
+  padding: 0 1rem;
+  gap: 1rem;
+}
+
+header.base-logo-large .logo {
+  max-height: 85vh;
+  max-width: 95vw;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 6px var(--color-boton-fondo));
+  margin: 0 auto;
+}
+
+/* Oculta main.content si está justo después del header base */
+header.base-logo-large + main.content {
+  display: none;
+}
+
+/* Navegación horizontal y centrada */
+nav {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: nowrap;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
 /* Botones estilo .btn-iphone */
 a.btn-iphone, nav a {
   display: inline-flex;
@@ -13,10 +110,16 @@ a.btn-iphone, nav a {
   user-select: none;
   cursor: pointer;
   font-size: 1rem;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
-a.btn-iphone:hover, nav a:hover {
+a.btn-iphone:hover, nav a:hover,
+a.btn-iphone:focus-visible, nav a:focus-visible {
   background-color: var(--color-boton-hover);
+  outline: none;
+  color: var(--color-boton-texto);
+  box-shadow: 0 0 12px var(--color-acento);
 }
 
 /* Icono dentro del botón */
@@ -25,12 +128,31 @@ a.btn-iphone:hover, nav a:hover {
   line-height: 1;
 }
 
-/* Modal estilo iphone */
+/* --- citas.html --- */
+header.citas-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 1rem 0;
+  gap: 0.8rem;
+  height: auto;
+  background-color: var(--color-fondo);
+}
+
+header.citas-logo .logo {
+  max-height: 120px;
+  width: auto;
+  filter: drop-shadow(0 0 5px var(--color-boton-fondo));
+  margin: 0 auto;
+}
+
+/* Modal estilo iPhone */
 .modal-iphone {
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
   background-color: rgba(0,0,0,0.4);
-  display: none; /* por defecto oculto */
+  display: none;
   align-items: center;
   justify-content: center;
   z-index: 9999;
@@ -44,6 +166,9 @@ a.btn-iphone:hover, nav a:hover {
   max-width: 400px;
   box-shadow: 0 0 20px rgba(0,0,0,0.2);
   outline: none;
+  max-height: 80vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .modal-content-iphone h2 {
@@ -84,7 +209,6 @@ a.btn-iphone:hover, nav a:hover {
   background-color: var(--color-boton-secundario-hover);
 }
 
-/* Botón eliminar en modal */
 .btn-iphone-eliminar {
   flex: 1;
   background-color: #ff4c4c;
@@ -102,7 +226,7 @@ a.btn-iphone:hover, nav a:hover {
   background-color: #d93b3b;
 }
 
-/* Contenedor calendario */
+/* Calendario */
 .calendar-contenedor {
   max-width: 100%;
   margin: 1rem auto;
@@ -112,35 +236,115 @@ a.btn-iphone:hover, nav a:hover {
   overflow: hidden;
 }
 
-/* FullCalendar ajustes para mejor apariencia en móvil */
+#calendar {
+  margin-top: 20px;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px rgba(162, 89, 198, 0.4);
+  background-color: var(--color-morado-medio);
+  color: var(--color-boton-texto);
+  padding: 10px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  font-size: 1.1rem;
+}
+
+/* FullCalendar ajustes colores */
+.fc {
+  background-color: var(--color-morado-medio) !important;
+  color: var(--color-boton-texto) !important;
+}
+
 .fc .fc-toolbar-title {
-  font-size: 1.2rem;
-  color: var(--color-principal);
+  color: var(--color-boton-texto) !important;
+  font-weight: 700;
+  font-size: 1.3rem;
 }
 
-.fc-timegrid-slot-label {
-  font-size: 0.8rem;
-  color: var(--color-texto);
+.fc .fc-button {
+  background-color: var(--color-boton-fondo);
+  color: var(--color-boton-texto);
+  border: none;
+  border-radius: 6px;
+  box-shadow: none;
+  transition: background-color 0.3s ease;
 }
 
-.fc .fc-col-header-cell-cushion {
+.fc .fc-button:hover,
+.fc .fc-button:focus {
+  background-color: var(--color-boton-hover);
+  color: var(--color-boton-texto);
+  box-shadow: 0 0 8px var(--color-acento);
+  outline: none;
+}
+
+.fc-daygrid-day-number {
+  color: var(--color-boton-texto);
   font-weight: 600;
-  color: var(--color-principal);
 }
 
-/* Responsive para móvil pequeño (iPhone) */
-@media (max-width: 480px) {
+.fc-event {
+  background-color: var(--color-boton-secundario-bg) !important;
+  border: 1px solid var(--color-boton-fondo) !important;
+  color: var(--color-principal) !important;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 2px 6px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.fc-event:hover {
+  background-color: var(--color-boton-fondo) !important;
+  color: var(--color-boton-texto) !important;
+}
+
+/* --- Móvil (max-width 600px) --- */
+@media (max-width: 600px) {
+  body {
+    font-size: 1.1rem;
+  }
+
+  .marco {
+    padding: 1rem 1rem;
+    box-shadow: 0 0 8px rgba(162, 89, 198, 0.15);
+  }
+
+  header.base-logo-large {
+    height: auto;
+    padding: 1rem;
+  }
+
+  header.base-logo-large .logo {
+    max-height: 60vw;
+    width: auto;
+  }
+
+  nav {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.8rem;
+  }
+
+  a.btn-iphone, nav a {
+    font-size: 1.2rem;
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+  }
+
+  /* Ajuste botones en modal */
+  .modal-content-iphone {
+    width: 95%;
+    max-width: 320px;
+    padding: 1rem 1.5rem;
+  }
+
   header.citas-logo .logo {
     max-height: 80px;
   }
 
-  a.btn-iphone, nav a {
-    font-size: 1.1rem;
-    padding: 0.8rem 1.4rem;
-  }
-
-  .modal-content-iphone {
-    padding: 1rem 1.2rem;
-    max-width: 90vw;
+  #calendar {
+    font-size: 1.2rem;
   }
 }

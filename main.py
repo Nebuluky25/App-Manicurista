@@ -141,14 +141,17 @@ async def cliente_detalle(request: Request, id: UUID):
 # ---------- CITAS ----------
 
 
+# Ruta para mostrar la página de citas con clientes y API key para JS
 @app.get("/citas", response_class=HTMLResponse)
 async def citas(request: Request):
-    clientes = supabase_client.table("clientes").select("id, nombre, apellidos").execute()
+    clientes_resp = supabase_client.table("clientes").select("id, nombre, apellidos").order("nombre").execute()
+    clientes = clientes_resp.data or []
     return templates.TemplateResponse("citas.html", {
         "request": request,
-        "clientes": clientes.data or [],
+        "clientes": clientes,
         "api_key": SUPABASE_API_TOKEN,
     })
+
 
 
 
@@ -161,8 +164,8 @@ async def nueva_cita_form(request: Request, fecha: str = '', hora: str = ''):
         "fecha": fecha,
         "hora": hora
     })
-
-@app.post("/citas/nueva", name="nueva_cita")
+# Crear nueva cita desde formulario
+@app.post("/citas/nueva")
 async def nueva_cita(
     cliente_id: UUID = Form(...),
     fecha: str = Form(...),
@@ -170,12 +173,10 @@ async def nueva_cita(
     notas: str = Form(None),
     servicio: str = Form(None)
 ):
-    # Verificar si el cliente existe
+    # Verifica cliente
     cliente_check = supabase_client.table("clientes").select("id").eq("id", str(cliente_id)).execute()
-    
     if not cliente_check.data:
         return JSONResponse({"error": "Cliente no encontrado"}, status_code=404)
-    
     result = supabase_client.table("citas").insert({
         "cliente_id": str(cliente_id),
         "fecha": fecha,
@@ -183,12 +184,9 @@ async def nueva_cita(
         "notas": notas,
         "servicio": servicio
     }).execute()
-
-    if not result.data:
-        return JSONResponse({"error": "Error al crear la cita"}, status_code=500)
-    
-    return JSONResponse({"message": "Cita creada"})
-
+    if result.error:
+        return JSONResponse({"error": "Error al crear cita"}, status_code=500)
+    return RedirectResponse(url="/citas", status_code=status.HTTP_303_SEE_OTHER)
 
 @app.get("/citas/editar/{id}", response_class=HTMLResponse)
 async def editar_cita_form(request: Request, id: UUID):
@@ -245,6 +243,28 @@ async def cancelar_cita(id: UUID):
 
     return JSONResponse({"message": "Cita cancelada correctamente"})
 
+
+# API para obtener citas (protegida por API key)
+@app.get("/api/citas", dependencies=[Depends(verify_api_key)])
+async def api_citas():
+    response = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas").execute()
+
+    eventos = []
+    if response.data:
+        for row in response.data:
+            hora = row.get("hora") or "00:00:00"
+            if len(hora) == 5:  # si hora formato HH:MM, añadir segundos
+                hora += ":00"
+            eventos.append({
+                "id": row["id"],
+                "title": row.get("servicio") or "Cita",
+                "start": f"{row['fecha']}T{hora}",
+                "extendedProps": {
+                    "cliente_id": row.get("cliente_id"),
+                    "notas": row.get("notas") or ""
+                }
+            })
+    return JSONResponse(eventos)
 
 @app.post("/api/citas", dependencies=[Depends(verify_api_key)])
 async def api_citas():
