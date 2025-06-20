@@ -246,7 +246,7 @@ async def cancelar_cita(id: UUID):
     return JSONResponse({"message": "Cita cancelada correctamente"})
 
 
-@app.get("/api/citas", dependencies=[Depends(verify_api_key)])
+@app.post("/api/citas", dependencies=[Depends(verify_api_key)])
 async def api_citas():
     response = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas").execute()
 
