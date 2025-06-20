@@ -255,31 +255,6 @@ function closeEditModal() {
 }
 
 
-async function crearCita(e) {
-  e.preventDefault();
-
-  const form = e.target;
-  const formData = new FormData(form);  // crea los datos en formato formulario
-
-  try {
-    const res = await fetch("{{ request.url_for('api_citas') }}", {
-      method: 'POST',
-      headers: {
-        'x-api-key': "{{ api_key }}"
-        // No pongas Content-Type porque fetch lo asigna automáticamente al enviar FormData
-      },
-      body: formData
-    });
-
-    if (!res.ok) throw new Error('Error al crear cita');
-    closeModal();
-    calendar.refetchEvents();
-  } catch (error) {
-    alert(error.message);
-  }
-}
-
-
 
 async function editarCita(e) {
   e.preventDefault();
