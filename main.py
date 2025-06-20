@@ -246,6 +246,7 @@ async def cancelar_cita(id: UUID):
 
 @app.get("/api/citas", dependencies=[Depends(verify_api_key)])
 async def api_citas(start: str = None, end: str = None):
+
     # Validar las fechas si se proporcionan
     if start and end:
         try:
@@ -254,30 +255,26 @@ async def api_citas(start: str = None, end: str = None):
         except ValueError:
             return JSONResponse({"error": "Fechas no válidas"}, status_code=400)
 
-    response = supabase_client.table("citas").select(
-        "id, cliente_id, fecha, hora, servicio, notas"
-    ).execute()
-
+    response = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas").execute()
     eventos = []
 
     if response.data:
         for row in response.data:
             hora = row.get("hora") or "00:00:00"
 
-            # Si la hora tiene formato HH:MM, agregar segundos
+            # Ajustar hora si viene sin segundos (ejemplo: "10:00")
             if len(hora) == 5:
                 hora += ":00"
 
-            # Filtrar citas por fecha si se proporcionan fechas válidas
+            # Filtrar citas por fecha si se proporcionan
             if start and end:
-                # Asegurarse que la fecha en row['fecha'] es un string y convertir a datetime.date
-                # Supongo que row['fecha'] viene como string ISO fecha (YYYY-MM-DD)
+                # Supongo que row['fecha'] es string ISO, convertir a datetime para comparar
                 try:
-                    fecha_cita = datetime.fromisoformat(row['fecha']).date()
+                    fecha_cita = datetime.fromisoformat(row['fecha'])
                 except Exception:
-                    continue  # Si no se puede parsear, saltar
+                    continue  # Si la fecha no es válida, la ignoramos
 
-                if not (start_date.date() <= fecha_cita <= end_date.date()):
+                if not (start_date <= fecha_cita <= end_date):
                     continue
 
             eventos.append({
@@ -291,6 +288,33 @@ async def api_citas(start: str = None, end: str = None):
             })
 
     return JSONResponse(content=eventos)
+
+@app.post("/api/citas", dependencies=[Depends(verify_api_key)])
+async def crear_cita(
+    cliente_id: UUID = Form(...),
+    fecha: str = Form(...),
+    hora: str = Form(...),
+    notas: str = Form(None),
+    servicio: str = Form(None)
+):
+    # Verifica si el cliente existe
+    cliente_check = supabase_client.table("clientes").select("id").eq("id", str(cliente_id)).execute()
+
+    if not cliente_check.data:
+        return JSONResponse({"error": "Cliente no encontrado"}, status_code=404)
+
+    result = supabase_client.table("citas").insert({
+        "cliente_id": str(cliente_id),
+        "fecha": fecha,
+        "hora": hora,
+        "notas": notas,
+        "servicio": servicio
+    }).execute()
+
+    if result.error:
+        return JSONResponse({"error": "Error al crear la cita"}, status_code=500)
+
+    return JSONResponse({"message": "Cita creada"}, status_code=201)
 
 if __name__ == "__main__":
     import uvicorn
