@@ -164,13 +164,19 @@ async function loadEvents() {
   }
 
   const events = await res.json();
+  console.log("Eventos recibidos:", events);
+
+  if (!Array.isArray(events)) {
+    alert("Datos de citas incorrectos");
+    return;
+  }
 
   const schedules = events.map(e => {
-    // Convertir fecha y hora a ISO datetime para Toast UI
-    const start = `${e.fecha}T${e.hora.length === 5 ? e.hora + ':00' : e.hora}`;
-    // Fin = inicio + 1 hora (citas de 1 hora)
+    const fecha = e.fecha || "";
+    const hora = e.hora || "00:00";
+    const start = `${fecha}T${hora.length === 5 ? hora + ':00' : hora}`;
     const endDate = new Date(new Date(start).getTime() + 60 * 60 * 1000);
-    const end = endDate.toISOString().slice(0,19);
+    const end = endDate.toISOString().slice(0, 19);
 
     return {
       id: e.id,
