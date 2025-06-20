@@ -266,7 +266,7 @@ async function crearCita(e) {
   };
   try {
     const res = await fetch("{{ request.url_for('api_citas') }}", {
-      method: 'POST',
+    
       headers: {
         'Content-Type': 'application/json',
         'x-api-key': "{{ api_key }}"
