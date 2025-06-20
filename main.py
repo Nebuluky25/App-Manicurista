@@ -254,24 +254,23 @@ async def api_citas(start: str = None, end: str = None):
         except ValueError:
             return JSONResponse({"error": "Fechas no válidas"}, status_code=400)
 
-    # Obtener todas las citas
-    response = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas").execute()
+    response = supabase_client.table("citas").select(
+        "id, cliente_id, fecha, hora, servicio, notas"
+    ).execute()
+
     eventos = []
 
     if response.data:
         for row in response.data:
             hora = row.get("hora") or "00:00:00"
+
             if len(hora) == 5:
                 hora += ":00"
 
             # Filtrar citas por fecha si se proporcionan
             if start and end:
-                try:
-                    cita_fecha = datetime.fromisoformat(row['fecha'])
-                    if not (start_date <= cita_fecha <= end_date):
-                        continue
-                except Exception:
-                    continue  # Si la fecha es inválida, se omite
+                if not (start_date <= datetime.fromisoformat(row['fecha']) <= end_date):
+                    continue
 
             eventos.append({
                 "id": row["id"],
@@ -284,33 +283,6 @@ async def api_citas(start: str = None, end: str = None):
             })
 
     return JSONResponse(content=eventos)
-
-@app.post("/api/citas", dependencies=[Depends(verify_api_key)])
-async def crear_cita(
-    cliente_id: UUID = Form(...),
-    fecha: str = Form(...),
-    hora: str = Form(...),
-    notas: str = Form(None),
-    servicio: str = Form(None)
-):
-    # Verificar si el cliente existe
-    cliente_check = supabase_client.table("clientes").select("id").eq("id", str(cliente_id)).execute()
-    if not cliente_check.data:
-        return JSONResponse({"error": "Cliente no encontrado"}, status_code=404)
-
-    # Insertar la nueva cita
-    result = supabase_client.table("citas").insert({
-        "cliente_id": str(cliente_id),
-        "fecha": fecha,
-        "hora": hora,
-        "notas": notas,
-        "servicio": servicio
-    }).execute()
-
-    if not result.data:
-        return JSONResponse({"error": "Error al crear la cita"}, status_code=500)
-
-    return JSONResponse({"message": "Cita creada"})
 
 if __name__ == "__main__":
     import uvicorn
