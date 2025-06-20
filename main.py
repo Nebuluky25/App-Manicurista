@@ -284,6 +284,33 @@ async def api_citas(start: str = None, end: str = None):
 
     return JSONResponse(content=eventos)
 
+@app.post("/api/citas", dependencies=[Depends(verify_api_key)])
+async def crear_cita(
+    cliente_id: UUID = Form(...),
+    fecha: str = Form(...),
+    hora: str = Form(...),
+    notas: str = Form(None),
+    servicio: str = Form(None),
+):
+    # Verificar si el cliente existe
+    cliente_check = supabase_client.table("clientes").select("id").eq("id", str(cliente_id)).execute()
+
+    if not cliente_check.data:
+        return JSONResponse({"error": "Cliente no encontrado"}, status_code=404)
+
+    result = supabase_client.table("citas").insert({
+        "cliente_id": str(cliente_id),
+        "fecha": fecha,
+        "hora": hora,
+        "notas": notas,
+        "servicio": servicio
+    }).execute()
+
+    if not result.data:
+        return JSONResponse({"error": "Error al crear la cita"}, status_code=500)
+
+    return JSONResponse({"message": "Cita creada"})
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("main:app", host="0.0.0.0", port=int(os.environ.get("PORT", 8000)))
