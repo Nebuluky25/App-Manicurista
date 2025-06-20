@@ -1,29 +1,15 @@
 {% extends "base.html" %}
-
 {% block title %}Citas{% endblock %}
 {% block body_class %}citas-iphone{% endblock %}
 
-{% block head_extra %}
-  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet" />
-{% endblock %}
-
-{% block header %}
-<header class="citas-logo">
-  <img src="{{ request.url_for('static', path='img/logo.png') }}" alt="Logo" class="logo" />
-  <nav>
-    <a href="{{ request.url_for('nueva_cita_form') }}" class="btn-iphone" role="button" aria-label="Crear nueva cita">
-      <span class="icono-mas">➕</span> Nueva Cita
-    </a>
-    <a href="{{ request.url_for('clientes') }}" class="btn-iphone" role="button" aria-label="Ver clientes">
-      Clientes
-    </a>
-  </nav>
-</header>
-{% endblock %}
-
 {% block content %}
+  <img src="{{ request.url_for('static', path='img/logo.png') }}" alt="Logo" class="logo-pequeno" />
+
+  <a href="{{ request.url_for('nueva_cita_form') }}" class="btn-iphone" role="button" aria-label="Crear nueva cita">
+    <span class="icono-mas">➕</span> Nueva Cita
+  </a>
+
   <div id="calendar" class="calendar-contenedor"></div>
-{% endblock %}
 
   <div id="detalleModal" class="modal-iphone" aria-hidden="true" role="dialog" aria-labelledby="modalTitle" aria-modal="true" tabindex="-1" style="display:none;">
     <div class="modal-content-iphone" role="document">
@@ -43,12 +29,11 @@
 {% endblock %}
 
 {% block extra_head %}
-  <!-- Puedes agregar estilos extra si quieres -->
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet" />
 {% endblock %}
 
 {% block extra_js %}
   <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
-
   <script>
   document.addEventListener('DOMContentLoaded', () => {
     const calendarEl = document.getElementById('calendar');
@@ -65,7 +50,7 @@
       initialView: 'timeGridWeek',
       slotMinTime: "10:00:00",
       slotMaxTime: "21:00:00",
-      hiddenDays: [0, 6], // Ocultar domingos y sábados
+      hiddenDays: [0, 6],
       slotDuration: '01:00:00',
       allDaySlot: false,
       nowIndicator: true,
@@ -110,14 +95,12 @@
       dateClick: info => {
         const fecha = info.dateStr.split('T')[0];
         const hora = info.dateStr.split('T')[1].substring(0,5);
-        // Redirige al formulario de nueva cita con fecha y hora prellenados
         window.location.href = `/citas/nueva?fecha=${fecha}&hora=${hora}`;
       }
     });
 
     calendar.render();
 
-    // Cerrar modal al clicar fuera
     window.onclick = event => {
       if (event.target === modal) {
         modal.style.display = "none";
@@ -125,7 +108,6 @@
       }
     };
 
-    // Cerrar modal con Escape
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && modal.style.display === "flex") {
         modal.style.display = "none";
