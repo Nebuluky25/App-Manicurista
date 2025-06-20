@@ -1,41 +1,37 @@
 {% extends "base.html" %}
-{% block title %}Citas-html{% endblock %}
+{% block title %}Citas{% endblock %}
+{% block body_class %}citas-html{% endblock %}
 
 {% block content %}
-
-<!-- FullCalendar CSS -->
-<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet" />
-
-<!-- FullCalendar JS -->
-<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script> 
 <!-- Logo mediano centrado -->
 <div class="logo-container" style="text-align: center; margin-top: 20px;">
   <img src="/static/logo.png" alt="Logo Puro Love Beauty" class="logo" style="max-width: 160px;">
 </div>
 
-<!-- Botones de navegación (ya vienen desde base.html si está bien estructurado, si no, descomenta esto) -->
-<!--
-<nav class="botonera">
-  <a href="/inicio" class="btn">Inicio</a>
-  <a href="/clientes" class="btn">Clientes</a>
-  <a href="/citas" class="btn">Citas</a>
-</nav>
--->
-
 <!-- Botón Nueva Cita -->
 <div class="botonera-nueva-cita" style="text-align: center; margin-top: 20px;">
-  <a href="/citas/nueva" class="btn">Nueva Cita</a>
+  <a href="{{ request.url_for('nueva_cita_form') }}" class="btn">➕ Nueva Cita</a>
 </div>
 
 <!-- Calendario -->
 <div id="calendar" style="margin-top: 20px;"></div>
 
-<!-- Modal de detalle sin botón cerrar (sin "x") -->
-<div id="detalleModal" class="modal" aria-hidden="true" role="dialog" aria-labelledby="modalTitle" aria-modal="true">
-  <div class="modal-content">
+<!-- Modal de detalle sin botón cerrar visible -->
+<div id="detalleModal" class="modal" aria-hidden="true" role="dialog" aria-labelledby="modalTitle" aria-modal="true" tabindex="-1" style="display:none;">
+  <div class="modal-content" role="document" style="background-color: var(--color-marco); color: var(--color-texto-claro); padding: 20px; border-radius: 12px; max-width: 500px; margin: 40px auto; position: relative;">
     <div id="detalleContenido"></div>
   </div>
 </div>
+{% endblock %}
+
+{% block extra_head %}
+<!-- FullCalendar CSS -->
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet" />
+{% endblock %}
+
+{% block extra_js %}
+<!-- FullCalendar JS -->
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
@@ -47,7 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initialView: 'timeGridWeek',
     slotMinTime: "10:00:00",
     slotMaxTime: "20:00:00",
-    hiddenDays: [0, 6],
+    hiddenDays: [0, 6], // Oculta domingos y sábados
     slotDuration: '01:00:00',
     allDaySlot: false,
     nowIndicator: true,
@@ -78,33 +74,38 @@ document.addEventListener('DOMContentLoaded', () => {
         <h2 id="modalTitle">${event.title}</h2>
         <p><strong>Fecha:</strong> ${event.start.toLocaleDateString()}</p>
         <p><strong>Hora:</strong> ${event.start.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', hour12: false})}</p>
-        <p><strong>Notas:</strong> ${notas || 'Sin notas'}</p>
-        <div class="acciones">
-          <a href="/clientes/${clienteId}" class="btn">Ver Cliente</a>
-          <a href="/citas/editar/${event.id}" class="btn">Editar</a>
-          <form method="POST" action="/citas/cancelar/${event.id}" style="display:inline">
+        <p><strong>Notas:</strong> ${notas ? notas : 'Sin notas'}</p>
+        <div class="acciones" style="margin-top: 20px;">
+          <a href="/clientes/${clienteId}" class="btn" style="margin-right: 10px;">Ver Cliente</a>
+          <a href="/citas/editar/${event.id}" class="btn" style="margin-right: 10px;">Editar</a>
+          <form method="POST" action="/citas/cancelar/${event.id}" style="display:inline;">
             <button type="submit" class="btn eliminar">Cancelar</button>
           </form>
         </div>
       `;
       modal.style.display = "block";
       modal.setAttribute('aria-hidden', 'false');
+      modal.focus();
     },
   });
 
   calendar.render();
 
+  // Cerrar modal al hacer click fuera del contenido
   window.onclick = event => {
     if (event.target === modal) {
       modal.style.display = "none";
       modal.setAttribute('aria-hidden', 'true');
+      modalContent.innerHTML = "";
     }
   };
 
+  // Cerrar modal con Escape
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && modal.style.display === "block") {
       modal.style.display = "none";
       modal.setAttribute('aria-hidden', 'true');
+      modalContent.innerHTML = "";
     }
   });
 });
