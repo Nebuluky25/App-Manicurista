@@ -244,39 +244,53 @@ async def cancelar_cita(id: UUID):
 
     return JSONResponse({"message": "Cita cancelada correctamente"})
 
-@app.get("/api/citas", name="api_citas")
-async def nueva_cita(
-    cliente_id: UUID = Form(...),
-    fecha: str = Form(...),
-    hora: str = Form(...),
-    notas: str = Form(None),
-    servicio: str = Form(None)
-):
-    # Verifica si el cliente existe
-    cliente_check = supabase_client.table("clientes").select("id").eq("id", str(cliente_id)).execute()
-    if not cliente_check.data:
-        return JSONResponse({"error": "Cliente no encontrado"}, status_code=404)
+@app.get("/api/citas", dependencies=[Depends(verify_api_key)])
+async def api_citas(start: str = None, end: str = None):
+    # Validar las fechas si se proporcionan
+    if start and end:
+        try:
+            start_date = datetime.fromisoformat(start)
+            end_date = datetime.fromisoformat(end)
+        except ValueError:
+            return JSONResponse({"error": "Fechas no válidas"}, status_code=400)
 
-    # Verifica que la fecha y hora sean válidas
-    try:
-        datetime.strptime(fecha, '%Y-%m-%d')
-        datetime.strptime(hora, '%H:%M')
-    except ValueError:
-        return JSONResponse({"error": "Fecha o hora no válidas"}, status_code=400)
+    response = supabase_client.table("citas").select(
+        "id, cliente_id, fecha, hora, servicio, notas"
+    ).execute()
 
-    # Inserta la nueva cita
-    result = supabase_client.table("citas").insert({
-        "cliente_id": str(cliente_id),
-        "fecha": fecha,
-        "hora": hora,
-        "notas": notas,
-        "servicio": servicio
-    }).execute()
+    eventos = []
 
-    if result.error:
-        return JSONResponse({"error": "Error al crear la cita"}, status_code=500)
+    if response.data:
+        for row in response.data:
+            hora = row.get("hora") or "00:00:00"
 
-    return RedirectResponse(url="/citas", status_code=status.HTTP_303_SEE_OTHER)
+            # Si la hora tiene formato HH:MM, agregar segundos
+            if len(hora) == 5:
+                hora += ":00"
+
+            # Filtrar citas por fecha si se proporcionan fechas válidas
+            if start and end:
+                # Asegurarse que la fecha en row['fecha'] es un string y convertir a datetime.date
+                # Supongo que row['fecha'] viene como string ISO fecha (YYYY-MM-DD)
+                try:
+                    fecha_cita = datetime.fromisoformat(row['fecha']).date()
+                except Exception:
+                    continue  # Si no se puede parsear, saltar
+
+                if not (start_date.date() <= fecha_cita <= end_date.date()):
+                    continue
+
+            eventos.append({
+                "id": row["id"],
+                "title": row.get("servicio") or "Cita",
+                "start": f"{row['fecha']}T{hora}",
+                "extendedProps": {
+                    "cliente_id": row.get("cliente_id"),
+                    "notas": row.get("notas") or ""
+                }
+            })
+
+    return JSONResponse(content=eventos)
 
 if __name__ == "__main__":
     import uvicorn
