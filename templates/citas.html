@@ -150,7 +150,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('btn-eliminar-cita').addEventListener('click', eliminarCita);
 });
 
-async function loadEvents() {
+sync function loadEvents() {
   try {
     const res = await fetch("{{ request.url_for('api_citas') }}", {
       headers: { "x-api-key": "{{ api_key }}" }
@@ -162,46 +162,42 @@ async function loadEvents() {
     }
 
     const events = await res.json();
+    console.log("Eventos recibidos:", events);
 
     if (!Array.isArray(events)) {
       alert("Datos de citas incorrectos");
       return;
     }
 
-    // Limpiar calendario antes de agregar eventos nuevos
+    // Limpiar el calendario antes de añadir eventos
     calendar.clear();
 
-    // Convertir citas a formato de calendario
+    // Transformar eventos recibidos al formato que espera tui-calendar
     const schedules = events.map(ev => {
-      // Construir fechas start y end en formato ISO local sin Z
-      const [year, month, day] = ev.fecha.split("-").map(Number);
-      const [hour, minute] = ev.hora.split(":").map(Number);
-      const startDate = new Date(year, month - 1, day, hour, minute);
-      const endDate = new Date(startDate.getTime() + 60 * 60 * 1000); // Duración 1 hora
-
-      // Formatear a ISO local (sin 'Z' que indica UTC)
-      function formatLocalISO(date) {
-        const pad = n => n.toString().padStart(2, "0");
-        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:00`;
-      }
+      // Suponiendo que ev tiene: id, cliente_id, fecha, hora, servicio, notas
+      // Construimos start y end en ISO local time sin Z
+      const start = `${ev.fecha}T${ev.hora}:00`;
+      // Calculamos end sumando 1 hora
+      const [h, m] = ev.hora.split(':').map(Number);
+      const endHour = h + 1;
+      const end = `${ev.fecha}T${endHour.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:00`;
 
       return {
         id: ev.id,
         calendarId: '1',
         title: ev.servicio || 'Cita',
         category: 'time',
-        dueDateClass: '',
-        start: formatLocalISO(startDate),
-        end: formatLocalISO(endDate),
-        raw: ev
+        start,
+        end,
+        raw: ev  // guardamos todo para editar más fácil
       };
     });
 
     calendar.createSchedules(schedules);
 
   } catch (error) {
-    console.error(error);
-    alert('Error cargando citas');
+    console.error("Error en loadEvents:", error);
+    alert('Error cargando citas (excepción)');
   }
 }
 
