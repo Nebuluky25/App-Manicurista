@@ -462,3 +462,134 @@ li:hover {
     top: 5% !important;
   }
 }
+/* --------- TUI CALENDAR --------- */
+.tui-calendar {
+  font-family: Arial, sans-serif;
+  color: var(--text-dark);
+  background-color: var(--light-bg);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(162, 89, 198, 0.3);
+  overflow: hidden;
+}
+
+.tui-full-calendar-layout {
+  background-color: var(--light-bg);
+}
+
+.tui-full-calendar-toolbar {
+  background: var(--primary);
+  color: var(--accent);
+  padding: 10px 15px;
+  font-weight: bold;
+  font-size: 1rem;
+  border-bottom: 2px solid var(--secondary);
+}
+
+.tui-full-calendar-toolbar button {
+  background: var(--secondary);
+  color: var(--text-light);
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  margin-left: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.3s ease;
+}
+
+.tui-full-calendar-toolbar button:hover {
+  background: var(--accent);
+  color: var(--primary);
+  outline: 2px solid var(--primary);
+}
+
+/* Día actual resaltado */
+.tui-full-calendar-weekday-grid-line.tui-full-calendar-today {
+  background-color: #f3bdea;
+}
+
+/* Eventos */
+.tui-full-calendar-time-schedule,
+.tui-full-calendar-week-schedule-block {
+  background-color: var(--primary);
+  color: var(--accent);
+  border-radius: 6px;
+  padding: 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  border: none;
+}
+
+/* Líneas de hora */
+.tui-full-calendar-timegrid-hour {
+  color: #5a2d70;
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+/* Ocultar pausa de comida */
+.tui-full-calendar-timegrid-hour[data-hour="14"],
+.tui-full-calendar-timegrid-hour[data-hour="15"] {
+  display: none !important;
+}
+
+/* Mostrar aviso de pausa */
+.tui-full-calendar-timegrid-hour[data-hour="13"]::after {
+  content: "Pausa 14:00–16:00";
+  display: block;
+  font-size: 0.7rem;
+  color: var(--primary);
+  background: #f5bfec;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-top: 4px;
+  font-weight: 700;
+}
+
+/* Vista semanal compacta */
+.tui-full-calendar-timegrid-container {
+  background: var(--light-bg);
+}
+
+.tui-full-calendar-dayname-container {
+  background: var(--primary);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Scrollbar personalizado */
+.tui-full-calendar-timegrid-scroll-container::-webkit-scrollbar {
+  width: 6px;
+}
+.tui-full-calendar-timegrid-scroll-container::-webkit-scrollbar-thumb {
+  background-color: var(--secondary);
+  border-radius: 10px;
+}
+
+/* Responsive móvil */
+@media (max-width: 480px) {
+  .tui-calendar {
+    font-size: 1rem !important;
+  }
+
+  .tui-full-calendar-toolbar {
+    font-size: 0.9rem !important;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .tui-full-calendar-toolbar button {
+    font-size: 0.8rem !important;
+    padding: 5px 10px !important;
+  }
+
+  .tui-full-calendar-time-schedule {
+    font-size: 0.8rem !important;
+  }
+
+  .tui-full-calendar-dayname {
+    font-size: 0.85rem !important;
+  }
+}
