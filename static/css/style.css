@@ -148,7 +148,7 @@ body.citas #calendar {
     padding-top: 10px;
   }
   body.clientes .logo {
-    max-width: 100px;
+    max-width: 50px;
     width: 35vw;
   }
   body.clientes nav {
@@ -176,7 +176,7 @@ body.citas #calendar {
     padding: 10px 5px;
   }
   body.citas .logo {
-    max-width: 100px;
+    max-width: 50px;
     width: 34vw;
   }
   body.citas nav {

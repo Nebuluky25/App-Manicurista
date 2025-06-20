@@ -1,65 +1,68 @@
 {% extends "base.html" %}
 {% block title %}Clientes{% endblock %}
-{% block body_class %}clientes-html{% endblock %}
+{% block body_class %}clientes{% endblock %}  {# coincide con tu CSS body.clientes #}
+
 {% block content %}
-<h1>Clientes</h1>
+<main class="content marco">  {# clase marco para borde, content para estilos #}
+  <h1>Clientes</h1>
 
-<a href="{{ request.url_for('nuevo_cliente_form') }}" class="button nuevo-cliente-btn">➕ Nuevo Cliente</a>
+  <a href="{{ request.url_for('nuevo_cliente_form') }}" class="button nuevo-cliente-btn btn">➕ Nuevo Cliente</a>
 
-<!-- Botón para mostrar/ocultar historial -->
-<button id="btn-toggle-historial" class="button historial-btn" aria-expanded="false" aria-controls="historialClientes">
-  📋 Historial de clientes
-</button>
+  <!-- Botón para mostrar/ocultar historial -->
+  <button id="btn-toggle-historial" class="button historial-btn btn" aria-expanded="false" aria-controls="historialClientes">
+    📋 Historial de clientes
+  </button>
 
-<!-- Filtro de búsqueda -->
-<form method="get" action="{{ request.url_for('clientes') }}" class="form-filtro-clientes" style="margin-top: 1rem; margin-bottom: 1rem;">
-  <input type="text" name="nombre" placeholder="Nombre" value="{{ request.query_params.get('nombre', '') }}" class="input-filtro" />
-  <input type="text" name="apellidos" placeholder="Apellidos" value="{{ request.query_params.get('apellidos', '') }}" class="input-filtro" />
-  <input type="text" name="telefono" placeholder="Teléfono" value="{{ request.query_params.get('telefono', '') }}" class="input-filtro" />
-  <input type="text" name="correo_electronico" placeholder="Email" value="{{ request.query_params.get('correo_electronico', '') }}" class="input-filtro" />
-  <button type="submit" class="button btn-buscar">🔍 Buscar</button>
-</form>
+  <!-- Filtro de búsqueda -->
+  <form method="get" action="{{ request.url_for('clientes') }}" class="form-filtro-clientes" style="margin-top: 1rem; margin-bottom: 1rem;">
+    <input type="text" name="nombre" placeholder="Nombre" value="{{ request.query_params.get('nombre', '') }}" class="input-filtro" />
+    <input type="text" name="apellidos" placeholder="Apellidos" value="{{ request.query_params.get('apellidos', '') }}" class="input-filtro" />
+    <input type="text" name="telefono" placeholder="Teléfono" value="{{ request.query_params.get('telefono', '') }}" class="input-filtro" />
+    <input type="text" name="correo_electronico" placeholder="Email" value="{{ request.query_params.get('correo_electronico', '') }}" class="input-filtro" />
+    <button type="submit" class="button btn-buscar btn">🔍 Buscar</button>
+  </form>
 
-<!-- Contenedor oculto de historial de clientes -->
-<div id="historialClientes" class="tabla-clientes-container" style="display:none;">
-  {% if clientes %}
-  <table class="tabla-clientes" style="width:100%; border-collapse: collapse;">
-    <thead>
-      <tr>
-        <th>Nombre</th>
-        <th>Apellidos</th>
-        <th>Teléfono</th>
-        <th>Email</th>
-        <th>Acciones</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for c in clientes %}
-      <tr>
-        <td>
-          <a href="{{ request.url_for('cliente_detalle', id=c.id) }}" class="link-cliente">
-            {{ c.nombre }}
-          </a>
-        </td>
-        <td>{{ c.apellidos }}</td>
-        <td>{{ c.telefono }}</td>
-        <td>{{ c.correo_electronico }}</td>
-        <td>
-          <div class="acciones-cliente">
-            <a href="{{ request.url_for('editar_cliente_form', id=c.id) }}" class="button btn-accion" aria-label="Editar cliente {{ c.nombre }} {{ c.apellidos }}">✏️</a>
-            <form action="{{ request.url_for('eliminar_cliente', id=c.id) }}" method="post" onsubmit="return confirm('¿Eliminar cliente?');" style="display:inline;">
-              <button type="submit" class="button btn-accion" aria-label="Eliminar cliente {{ c.nombre }} {{ c.apellidos }}">🗑️</button>
-            </form>
-          </div>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  {% else %}
-  <p class="sin-clientes">No hay clientes registrados.</p>
-  {% endif %}
-</div>
+  <!-- Contenedor oculto de historial de clientes -->
+  <div id="historialClientes" class="tabla-clientes-container" style="display:none;">
+    {% if clientes %}
+    <table class="tabla-clientes" role="table" aria-label="Historial de clientes">
+      <thead>
+        <tr>
+          <th scope="col">Nombre</th>
+          <th scope="col">Apellidos</th>
+          <th scope="col">Teléfono</th>
+          <th scope="col">Email</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in clientes %}
+        <tr>
+          <td>
+            <a href="{{ request.url_for('cliente_detalle', id=c.id) }}" class="link-cliente">
+              {{ c.nombre }}
+            </a>
+          </td>
+          <td>{{ c.apellidos }}</td>
+          <td>{{ c.telefono }}</td>
+          <td>{{ c.correo_electronico }}</td>
+          <td>
+            <div class="acciones-cliente">
+              <a href="{{ request.url_for('editar_cliente_form', id=c.id) }}" class="button btn-accion btn" aria-label="Editar cliente {{ c.nombre }} {{ c.apellidos }}">✏️</a>
+              <form action="{{ request.url_for('eliminar_cliente', id=c.id) }}" method="post" onsubmit="return confirm('¿Eliminar cliente?');" style="display:inline;">
+                <button type="submit" class="button btn-accion btn" aria-label="Eliminar cliente {{ c.nombre }} {{ c.apellidos }}">🗑️</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="sin-clientes">No hay clientes registrados.</p>
+    {% endif %}
+  </div>
+</main>
 {% endblock %}
 
 {% block extra_js %}
