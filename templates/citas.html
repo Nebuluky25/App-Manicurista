@@ -40,29 +40,6 @@
       height: 80vh;
       overflow-y: auto;
     }
-    .fc-toolbar-title {
-      font-size: 1rem !important;
-    }
-    .fc-button {
-      padding: 5px 10px !important;
-      font-size: 0.85rem !important;
-    }
-    .content {
-      padding: 10px !important;
-    }
-    body, .marco {
-      border-width: 10px !important;
-      overflow-x: hidden;
-    }
-    .fc-timegrid-slot {
-      height: 20px !important;
-      padding: 0 !important;
-      margin: 0 !important;
-    }
-    .fc-timegrid-slot-label-cushion {
-      font-size: 0.75rem !important;
-      line-height: 1rem !important;
-    }
   }
 </style>
 {% endblock %}
@@ -126,6 +103,7 @@
 {% endblock %}
 
 {% block extra_js %}
+<!-- Incluir CSS y JS de Toast UI Calendar en el bloque JS para orden correcto -->
 <link rel="stylesheet" href="https://uicdn.toast.com/tui-calendar/latest/tui-calendar.min.css" />
 <script src="https://uicdn.toast.com/tui-calendar/latest/tui-calendar.min.js"></script>
 
@@ -134,9 +112,9 @@ let calendar;
 let viewMode = 'week';
 
 document.addEventListener('DOMContentLoaded', async () => {
-  await loadEvents();
-
   const container = document.getElementById('calendar');
+
+  // Crear calendario con configuración básica
   calendar = new tui.Calendar(container, {
     defaultView: 'week',
     taskView: false,
@@ -153,9 +131,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  calendar.on('selectTime', ev => openModal(ev.start.toISOString().slice(0,10), ev.start.toTimeString().slice(0,5)));
+  // Cargar eventos y pintarlos
+  await loadEvents();
+
+  // Eventos del calendario
+  calendar.on('selectTime', ev => {
+    const fecha = ev.start._date.toISOString().slice(0,10);
+    const hora = ev.start._date.toTimeString().slice(0,5);
+    openModal(fecha, hora);
+  });
   calendar.on('clickSchedule', ev => openEditarModal(ev.schedule));
 
+  // Botones y formularios
   document.getElementById('btn-historial-citas').addEventListener('click', toggleView);
   document.getElementById('form-nueva-cita').addEventListener('submit', crearCita);
   document.getElementById('form-editar-cita').addEventListener('submit', editarCita);
@@ -173,15 +160,26 @@ async function loadEvents() {
   }
 
   const events = await res.json();
-  const schedules = events.map(e => ({
-    id: e.id,
-    calendarId: '1',
-    title: e.title,
-    category: 'time',
-    start: e.start,
-    end: e.end ?? e.start,
-    raw: e
-  }));
+
+  const schedules = events.map(e => {
+    // Convertir fecha y hora a ISO datetime para Toast UI
+    // Suponemos e.fecha es 'YYYY-MM-DD' y e.hora es 'HH:mm:ss' o 'HH:mm'
+    const start = `${e.fecha}T${e.hora.length === 5 ? e.hora + ':00' : e.hora}`;
+    // Fin = inicio + 1 hora (citas de 1 hora)
+    const endDate = new Date(new Date(start).getTime() + 60 * 60 * 1000);
+    const end = endDate.toISOString().slice(0,19);
+
+    return {
+      id: e.id,
+      calendarId: '1',
+      title: e.servicio || "Sin servicio",
+      category: 'time',
+      dueDateClass: '',
+      start: start,
+      end: end,
+      raw: e
+    };
+  });
 
   if (calendar) {
     calendar.clear();
@@ -209,8 +207,8 @@ function openEditarModal(schedule) {
   document.getElementById('modal-editar').style.display = 'block';
   document.getElementById('edit-id').value = schedule.id;
   document.getElementById('edit-cliente').value = schedule.raw.cliente_id;
-  document.getElementById('edit-fecha').value = schedule.start.toISOString().slice(0, 10);
-  document.getElementById('edit-hora').value = schedule.start.toTimeString().slice(0, 5);
+  document.getElementById('edit-fecha').value = schedule.start.slice(0,10);
+  document.getElementById('edit-hora').value = schedule.start.slice(11,16);
   document.getElementById('edit-servicio').value = schedule.raw.servicio || '';
   document.getElementById('edit-notas').value = schedule.raw.notas || '';
 }
