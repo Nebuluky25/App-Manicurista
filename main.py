@@ -1,4 +1,5 @@
 import os
+from typing import Optional
 from uuid import UUID
 from datetime import datetime
 from fastapi import FastAPI, Request, Form, status, Depends, Header, HTTPException
@@ -245,15 +246,7 @@ async def cancelar_cita(id: UUID):
     return JSONResponse({"message": "Cita cancelada correctamente"})
 
 @app.get("/api/citas", dependencies=[Depends(verify_api_key)])
-async def api_citas(start: str = None, end: str = None):
-
-    # Validar las fechas si se proporcionan
-    if start and end:
-        try:
-            start_date = datetime.fromisoformat(start)
-            end_date = datetime.fromisoformat(end)
-        except ValueError:
-            return JSONResponse({"error": "Fechas no válidas"}, status_code=400)
+async def api_citas(start: Optional[datetime] = None, end: Optional[datetime] = None):
 
     response = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas").execute()
     eventos = []
@@ -262,19 +255,18 @@ async def api_citas(start: str = None, end: str = None):
         for row in response.data:
             hora = row.get("hora") or "00:00:00"
 
-            # Ajustar hora si viene sin segundos (ejemplo: "10:00")
+            # Añadir segundos si falta
             if len(hora) == 5:
                 hora += ":00"
 
-            # Filtrar citas por fecha si se proporcionan
+            # Filtrar por fechas si están definidas
             if start and end:
-                # Supongo que row['fecha'] es string ISO, convertir a datetime para comparar
                 try:
                     fecha_cita = datetime.fromisoformat(row['fecha'])
                 except Exception:
-                    continue  # Si la fecha no es válida, la ignoramos
+                    continue
 
-                if not (start_date <= fecha_cita <= end_date):
+                if not (start <= fecha_cita <= end):
                     continue
 
             eventos.append({
