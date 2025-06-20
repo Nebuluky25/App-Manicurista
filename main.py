@@ -1,6 +1,6 @@
 import os
 from uuid import UUID
-from fastapi import FastAPI, Request, Form, status, Depends, Header, HTTPException
+from fastapi import FastAPI, Request, Form, status, Depends, Header, HTTPException, Query
 from fastapi.responses import RedirectResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -199,10 +199,13 @@ async def editar_cita_form(request: Request, id: UUID):
 
 @app.post("/citas/cancelar/{id}", name="cancelar_cita")
 async def cancelar_cita(id: UUID):
-    result = supabase_client.table("citas").delete().eq("id", str(id)).execute()
+    result = supabase_client.table("citas").update({"cancelada": True}).eq("id", str(id)).execute()
+
+    if result.error:
+        return JSONResponse({"error": f"Error al cancelar cita: {result.error.message}"}, status_code=500)
 
     if not result.data:
-        return JSONResponse({"error": "Cita no encontrada o no se pudo cancelar"}, status_code=404)
+        return JSONResponse({"error": "Cita no encontrada o ya cancelada"}, status_code=404)
 
     return JSONResponse({"message": "Cita cancelada correctamente"})
 
@@ -234,16 +237,28 @@ async def editar_cita(
 
 
 @app.get("/api/citas", dependencies=[Depends(verify_api_key)])
-async def api_citas():
-    response = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas").execute()
+async def api_citas(start: str = Query(...), end: str = Query(...)):
+    try:
+        start_date = start.split("T")[0]
+        end_date = end.split("T")[0]
 
-    eventos = []
-    if response.data:
-        for row in response.data:
+        response = supabase_client.table("citas") \
+            .select("id, cliente_id, fecha, hora, servicio, notas, cancelada") \
+            .gte("fecha", start_date).lte("fecha", end_date) \
+            .execute()
+
+        if response.error:
+            return JSONResponse({"error": response.error.message}, status_code=500)
+
+        eventos = []
+        for row in response.data or []:
+            if row.get("cancelada"):
+                continue  # No incluir canceladas
+
             hora = row.get("hora") or "00:00:00"
-            # Asegurarse que la hora sea formato HH:MM:SS
             if len(hora) == 5:
                 hora += ":00"
+
             eventos.append({
                 "id": row["id"],
                 "title": row.get("servicio") or "Cita",
@@ -253,8 +268,11 @@ async def api_citas():
                     "notas": row.get("notas") or ""
                 }
             })
-    return JSONResponse(content=eventos)
 
+        return JSONResponse(content=eventos)
+
+    except Exception as e:
+        return JSONResponse({"error": f"Error al procesar citas: {str(e)}"}, status_code=500)
 
 if __name__ == "__main__":
     import uvicorn
