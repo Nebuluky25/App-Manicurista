@@ -8,199 +8,438 @@
   --color-marco: #3b0a52;
 }
 
-/* === RESET BÁSICO === */
-body {
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html, body {
   margin: 0;
   padding: 0;
-  font-family: sans-serif;
-  background-color: var(--color-fondo);
+  height: 100%;
+  background: var(--color-fondo);
   color: var(--color-texto-claro);
-}
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 
-/* === HEADER GENERAL === */
-header {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background-color: var(--color-marco);
-  border-bottom: 4px solid var(--color-secundario);
+  flex-direction: column;
+  align-items: stretch; /* Estira al ancho completo */
+  min-height: 100vh;
+  scroll-behavior: smooth;
+}
+
+/* Marco principal: ahora ocupa 100% ancho sin bordes ni sombra */
+.marco {
+  width: 100%;
+  margin: 0;          /* Sin márgenes laterales */
+  padding: 20px 15px;
+  border: none;       /* Sin borde */
+  border-radius: 0;   /* Sin esquinas redondeadas */
+  box-shadow: none;   /* Sin sombra */
+  background: linear-gradient(135deg, #22003a 0%, #5a006f 100%);
+  display: flex;
+  flex-direction: column;
+  min-height: 80vh;
+  box-sizing: border-box;
+}
+
+/* Header */
+header {
+  width: 100%;
+  display: flex;
   flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 25px;
+  margin-bottom: 20px;
+  user-select: none;
 }
 
-/* === LOGO GENERAL === */
+/* Logo */
 .logo {
-  display: block;
-  margin: 0 auto;
+  max-width: 140px;
+  width: 30vw;
+  min-width: 100px;
+  height: auto;
+  filter: drop-shadow(0 0 5px var(--color-primario));
 }
 
-/* === NAVEGACIÓN GENERAL === */
+/* Nav botones */
 nav {
   display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
   gap: 20px;
-  margin-top: 15px;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
-nav a,
-nav button {
+/* Botones */
+button,
+nav a {
+  background: var(--color-primario);
+  border: none;
+  color: var(--color-texto-claro);
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 10px 22px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  box-shadow: 0 0 8px var(--color-primario);
+  user-select: none;
+  white-space: nowrap;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+}
+
+button:hover,
+nav a:hover {
+  background-color: var(--color-secundario);
+  box-shadow: 0 0 14px var(--color-secundario);
+  color: var(--color-acento);
+  outline: none;
+}
+
+button:focus-visible,
+nav a:focus-visible {
+  outline: 3px solid var(--color-acento);
+  outline-offset: 3px;
+}
+
+/* Contenedor principal contenido justo debajo header */
+main.content {
+  width: 100%;
+  flex-grow: 1;
+  overflow-y: auto;
+  padding: 10px 0;
+  max-height: calc(80vh - 90px);
+  color: var(--color-texto-claro);
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Títulos */
+h1, h2 {
+  margin: 10px 0 20px;
+  font-weight: 800;
+  color: var(--color-primario);
+  text-shadow: 0 0 6px var(--color-acento);
+  user-select: none;
+  text-align: center;
+}
+
+/* Listas */
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 auto;
+  max-height: 350px;
+  overflow-y: auto;
+  border-radius: 8px;
+  background-color: #350058;
+  box-shadow: 0 0 12px #7c338a inset;
+  width: 100%;
+  max-width: 600px;
+}
+
+/* Scrollbar */
+ul::-webkit-scrollbar {
+  width: 8px;
+}
+
+ul::-webkit-scrollbar-thumb {
+  background-color: var(--color-primario);
+  border-radius: 6px;
+}
+
+/* Items lista */
+li {
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--color-secundario);
+  font-size: 1rem;
+  color: var(--color-texto-claro);
+  user-select: text;
+  cursor: default;
+  transition: background-color 0.3s ease;
+}
+
+li:last-child {
+  border-bottom: none;
+}
+
+li:hover {
+  background-color: var(--color-secundario);
+  color: var(--color-acento);
+  box-shadow: 0 0 10px var(--color-primario);
+}
+
+/* Calendario */
+#calendar {
+  max-width: 100%;
+  height: 580px;
+  border-radius: 15px;
+  background: var(--color-fondo);
+  box-shadow: 0 0 20px 3px rgba(104, 0, 104, 0.5);
+  overflow: hidden !important;
+  user-select: none;
+}
+
+/* Toolbar FullCalendar */
+.fc {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: var(--color-primario);
+}
+
+.fc-toolbar-title {
+  font-weight: 900;
+  font-size: 1.5rem;
+  text-shadow: 0 0 5px var(--color-primario);
+  color: var(--color-primario);
+}
+
+/* Botones calendario */
+.fc-button {
+  background-color: var(--color-primario) !important;
+  border-radius: 8px !important;
+  border: none !important;
+  color: var(--color-acento) !important;
+  font-weight: 700;
+  padding: 8px 18px !important;
+  box-shadow: 0 0 10px var(--color-primario);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.3s ease !important;
+}
+
+.fc-button:hover,
+.fc-button:focus {
+  background-color: var(--color-secundario) !important;
+  box-shadow: 0 0 18px var(--color-secundario);
+  outline: none;
+}
+
+/* Eventos calendario */
+.fc-daygrid-event,
+.fc-timegrid-event {
+  background-color: var(--color-primario) !important;
+  color: var(--color-acento) !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  padding: 6px 12px !important;
+  box-shadow: 0 0 14px var(--color-primario);
+  user-select: none;
+}
+
+.fc-daygrid-event:hover,
+.fc-timegrid-event:hover {
+  background-color: var(--color-secundario) !important;
+  box-shadow: 0 0 20px var(--color-secundario);
+}
+
+/* Día actual destacado */
+.fc-day-today {
+  background-color: #6f0db3 !important;
+  color: var(--color-acento) !important;
+  font-weight: 900;
+  text-shadow: 0 0 10px var(--color-acento);
+}
+
+/* Horas calendario */
+.fc-timegrid-slot-label-cushion {
+  font-weight: 700 !important;
+  color: var(--color-secundario) !important;
+}
+
+/* Ocultar franjas no disponibles (pausa 14:00-16:00) */
+.fc-timegrid-slot[data-time="14:00:00"],
+.fc-timegrid-slot-label[data-time="14:00:00"],
+.fc-timegrid-slot[data-time="15:00:00"],
+.fc-timegrid-slot-label[data-time="15:00:00"] {
+  display: none !important;
+}
+
+/* Indicador pausa en la franja 13:30 */
+.fc-timegrid-slot[data-time="13:30:00"] {
+  border-bottom: 2px dashed var(--color-primario);
+  position: relative;
+}
+
+.fc-timegrid-slot[data-time="13:30:00"]::after {
+  content: "Pausa 14:00–16:00";
+  position: absolute;
+  left: 8px;
+  top: 3px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-primario);
+  background-color: rgba(240, 64, 240, 0.15);
+  padding: 2px 8px;
+  border-radius: 6px;
+  user-select: none;
+}
+
+/* Formularios */
+input[type="text"],
+input[type="date"],
+input[type="time"],
+select,
+textarea {
+  width: 100%;
+  padding: 8px 12px;
+  margin: 6px 0 14px;
+  border: 2px solid var(--color-secundario);
+  border-radius: 8px;
+  background-color: var(--color-fondo);
+  color: var(--color-texto-claro);
+  font-size: 1rem;
+  font-weight: 600;
+  box-shadow: inset 0 0 10px #7c338a;
+  transition: border-color 0.3s ease;
+  outline-offset: 2px;
+  outline-color: transparent;
+  user-select: text;
+}
+
+input[type="text"]:focus,
+input[type="date"]:focus,
+input[type="time"]:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--color-primario);
+  outline-color: var(--color-primario);
+  box-shadow: 0 0 10px var(--color-primario);
+  background-color: #3c005f;
+}
+
+/* Botones formularios */
+form button,
+form input[type="submit"] {
   background-color: var(--color-primario);
   color: var(--color-texto-claro);
-  padding: 12px 24px;
+  border-radius: 10px;
   border: none;
-  border-radius: 12px;
-  text-decoration: none;
-  font-size: 1rem;
+  padding: 12px 25px;
+  font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s ease-in-out;
+  box-shadow: 0 0 12px var(--color-primario);
+  transition: background-color 0.3s ease;
+  user-select: none;
+  touch-action: manipulation;
+  margin-top: 10px;
 }
 
-nav a:hover,
-nav button:hover {
+form button:hover,
+form input[type="submit"]:hover {
   background-color: var(--color-secundario);
+  box-shadow: 0 0 18px var(--color-secundario);
+  color: var(--color-acento);
+  outline: none;
 }
 
-/* === .marco === */
-.marco {
-  border: 2px solid var(--color-marco);
-  padding: 20px;
-  margin: 20px auto;
-  border-radius: 12px;
-  max-width: 1200px;
-  background-color: var(--color-fondo);
+/* Modal */
+.modal {
+  position: fixed;
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90vw;
+  max-width: 420px;
+  background: linear-gradient(145deg, #450078, #6f0db3);
+  border-radius: 15px;
+  box-shadow: 0 0 20px var(--color-primario);
+  padding: 20px 25px;
+  z-index: 999;
+  color: var(--color-texto-claro);
+  overflow-y: auto;
+  max-height: 70vh;
+  user-select: none;
 }
 
-/* === base.html === */
-body.base header {
-  flex-direction: column;
-  min-height: 100vh;
-  border-bottom: 4px solid var(--color-secundario);
-}
-body.base .logo {
-  max-width: 240px;
-  width: 60vw;
-}
-
-/* === clientes.html === */
-body.clientes header {
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-}
-body.clientes .logo {
-  max-width: 50px;
-}
-body.clientes nav {
-  justify-content: center;
-}
-body.clientes main.content {
-  margin-top: 20px;
-  width: 100%;
-}
-body.clientes table {
-  width: 100%;
-  border-collapse: collapse;
-}
-body.clientes th,
-body.clientes td {
-  padding: 10px;
-  text-align: left;
-  border-bottom: 1px solid var(--color-acento);
+/* Cerrar modal */
+.modal .btn-cerrar {
+  background: transparent;
+  border: none;
+  color: var(--color-primario);
+  font-weight: 900;
+  font-size: 1.5rem;
+  cursor: pointer;
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  user-select: none;
+  transition: color 0.3s ease;
 }
 
-/* === citas.html === */
-body.citas header {
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  padding: 20px;
-}
-body.citas .logo {
-  max-width: 50px;
-}
-body.citas nav {
-  justify-content: center;
-}
-body.citas main.content {
-  margin-top: 20px;
-  width: 100%;
-  padding: 0 10px;
-}
-body.citas #calendar {
-  width: 100% !important;
-  max-width: 1000px;
-  margin: 0 auto;
-  height: 700px !important;
+.modal .btn-cerrar:hover {
+  color: var(--color-acento);
 }
 
-/* === RESPONSIVE MOVIL (≤640px) === */
+/* Responsive móvil */
 @media (max-width: 640px) {
-  body.base header {
-    padding: 30px 15px;
-  }
-  body.base .logo {
-    max-width: 160px;
-    width: 50vw;
+
+  .marco {
+    border-width: 0;
+    padding: 15px 12px;
+    max-width: 100%;
+    margin: 0;
+    min-height: 90vh;
   }
 
-  body.clientes header {
-    padding-top: 10px;
-  }
-  body.clientes .logo {
-    max-width: 50px;
-    width: 35vw;
-  }
-  body.clientes nav {
-    flex-direction: column;
-    gap: 18px;
-    width: 100%;
-    align-items: center;
-  }
-  body.clientes nav a,
-  body.clientes button {
-    font-size: 1.3rem;
-    padding: 16px 30px;
-    width: 90%;
-    max-width: 320px;
-    text-align: center;
-    border-radius: 16px;
-  }
-  body.clientes h1,
-  body.clientes h2 {
-    font-size: 2rem;
-    text-align: center;
+  header {
+    gap: 15px;
+    padding: 0 10px;
   }
 
-  body.citas header {
-    padding: 10px 5px;
+  .logo {
+    max-width: 110px;
+    width: 40vw;
+    min-width: 80px;
   }
-  body.citas .logo {
-    max-width: 50px;
-    width: 34vw;
-  }
-  body.citas nav {
-    flex-direction: column;
-    gap: 16px;
-    align-items: center;
+
+  nav {
+    gap: 14px;
     width: 100%;
+    justify-content: center;
   }
-  body.citas nav a,
-  body.citas button {
-    font-size: 1.2rem;
+
+  button,
+  nav a {
+    font-size: 1.1rem;
     padding: 14px 24px;
-    width: 90%;
-    max-width: 320px;
     border-radius: 14px;
   }
-  body.citas main.content {
-    padding: 10px 6px;
+
+  main.content {
+    max-height: calc(90vh - 120px);
+    padding: 8px 6px;
   }
-  body.citas #calendar {
-    height: 640px !important;
+
+  ul {
+    max-height: 280px;
+    padding: 8px 6px;
+    font-size: 1rem;
   }
-  body.citas h1,
-  body.citas h2 {
-    font-size: 2rem;
+
+  li {
+    font-size: 1rem;
+    padding: 14px 16px;
+  }
+
+  #calendar {
+    height: 600px !important;
+  }
+
+  .modal {
+    max-width: 95vw;
+    padding: 18px 20px;
+  }
+
+  h1, h2 {
+    font-size: 1.8rem;
   }
 }
