@@ -103,7 +103,11 @@
 {% endblock %}
 
 {% block extra_js %}
-<!-- Incluir CSS y JS de Toast UI Calendar en el bloque JS para orden correcto -->
+<!-- Primero las dependencias requeridas -->
+<script src="https://uicdn.toast.com/tui.code-snippet/latest/tui-code-snippet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+
+<!-- Luego Toast UI Calendar -->
 <link rel="stylesheet" href="https://uicdn.toast.com/tui-calendar/latest/tui-calendar.min.css" />
 <script src="https://uicdn.toast.com/tui-calendar/latest/tui-calendar.min.js"></script>
 
@@ -163,7 +167,6 @@ async function loadEvents() {
 
   const schedules = events.map(e => {
     // Convertir fecha y hora a ISO datetime para Toast UI
-    // Suponemos e.fecha es 'YYYY-MM-DD' y e.hora es 'HH:mm:ss' o 'HH:mm'
     const start = `${e.fecha}T${e.hora.length === 5 ? e.hora + ':00' : e.hora}`;
     // Fin = inicio + 1 hora (citas de 1 hora)
     const endDate = new Date(new Date(start).getTime() + 60 * 60 * 1000);
@@ -220,72 +223,79 @@ function closeEditModal() {
 
 async function crearCita(event) {
   event.preventDefault();
+  const form = event.target;
+  const data = {
+    cliente_id: form.cliente_id.value,
+    fecha: form.fecha.value,
+    hora: form.hora.value,
+    servicio: form.servicio.value,
+    notas: form.notas.value
+  };
 
-  const cliente_id = document.getElementById("cliente").value;
-  const fecha = document.getElementById("fecha").value;
-  const hora = document.getElementById("hora").value;
-  const servicio = document.getElementById("servicio").value;
-  const notas = document.getElementById("notas").value;
-
-  const res = await fetch("/api/citas", {
-    method: "POST",
+  const res = await fetch("{{ request.url_for('api_citas') }}", {
+    method: 'POST',
     headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
+      "Content-Type": "application/json",
       "x-api-key": "{{ api_key }}"
     },
-    body: new URLSearchParams({ cliente_id, fecha, hora, servicio, notas })
+    body: JSON.stringify(data)
   });
 
-  if (res.ok) {
-    alert("Cita creada correctamente");
-    closeModal();
-    await loadEvents();
-  } else {
-    const error = await res.json();
-    alert("Error al crear cita: " + (error.error || ""));
+  if (!res.ok) {
+    alert('Error creando cita');
+    return;
   }
+
+  closeModal();
+  await loadEvents();
 }
 
 async function editarCita(event) {
   event.preventDefault();
+  const form = event.target;
+  const id = form.id.value;
+  const data = {
+    cliente_id: form.cliente_id.value,
+    fecha: form.fecha.value,
+    hora: form.hora.value,
+    servicio: form.servicio.value,
+    notas: form.notas.value
+  };
 
-  const id = document.getElementById("edit-id").value;
-  const cliente_id = document.getElementById("edit-cliente").value;
-  const fecha = document.getElementById("edit-fecha").value;
-  const hora = document.getElementById("edit-hora").value;
-  const servicio = document.getElementById("edit-servicio").value;
-  const notas = document.getElementById("edit-notas").value;
-
-  const res = await fetch(`/citas/editar/${id}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ cliente_id, fecha, hora, servicio, notas })
+  const res = await fetch(`{{ request.url_for('api_citas') }}/${id}`, {
+    method: 'PUT',
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": "{{ api_key }}"
+    },
+    body: JSON.stringify(data)
   });
 
-  if (res.ok) {
-    alert("Cita editada correctamente");
-    closeEditModal();
-    await loadEvents();
-  } else {
-    const error = await res.json();
-    alert("Error al editar cita: " + (error.error || ""));
+  if (!res.ok) {
+    alert('Error actualizando cita');
+    return;
   }
+
+  closeEditModal();
+  await loadEvents();
 }
 
 async function eliminarCita() {
-  const id = document.getElementById("edit-id").value;
-  if (!confirm("¿Seguro que deseas cancelar esta cita?")) return;
+  const id = document.getElementById('edit-id').value;
+  if (!confirm('¿Seguro que quieres cancelar esta cita?')) return;
 
-  const res = await fetch(`/citas/cancelar/${id}`, { method: "POST" });
+  const res = await fetch(`{{ request.url_for('api_citas') }}/${id}`, {
+    method: 'DELETE',
+    headers: { "x-api-key": "{{ api_key }}" }
+  });
 
-  if (res.ok) {
-    alert("Cita cancelada correctamente");
-    closeEditModal();
-    await loadEvents();
-  } else {
-    const error = await res.json();
-    alert("Error al cancelar: " + (error.error || ""));
+  if (!res.ok) {
+    alert('Error cancelando cita');
+    return;
   }
+
+  closeEditModal();
+  await loadEvents();
 }
 </script>
 {% endblock %}
