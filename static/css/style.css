@@ -1,15 +1,13 @@
-/* Paleta de colores base */
 :root {
-  --color-primario: #f040f0;      /* rosa fuerte */
-  --color-secundario: #6a0d81;    /* morado oscuro */
-  --color-acento: #efbce7;         /* rosa claro */
-  --color-fondo: #1a1a1a;          /* negro muy oscuro */
-  --color-texto-claro: #f8e1f4;    /* rosa muy claro */
-  --color-texto-oscuro: #222;      /* negro grisáceo para texto */
-  --color-marco: #3b0a52;          /* morado para marco */
+  --color-primario: #f040f0;
+  --color-secundario: #6a0d81;
+  --color-acento: #efbce7;
+  --color-fondo: #1a1a1a;
+  --color-texto-claro: #f8e1f4;
+  --color-texto-oscuro: #222;
+  --color-marco: #3b0a52;
 }
 
-/* Reset base */
 *,
 *::before,
 *::after {
@@ -29,22 +27,19 @@ html, body {
 
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;  /* Estira al ancho completo */
   min-height: 100vh;
   scroll-behavior: smooth;
 }
 
-/* Marco principal alrededor de toda la página */
+/* Marco principal: ahora ocupa 100% ancho sin bordes ni sombra */
 .marco {
   width: 100%;
-  max-width: 960px;
-  margin: 20px auto;
-  padding: 25px 30px;
-  border: 15px solid var(--color-marco);
-  border-radius: 20px;
-  box-shadow:
-    0 0 20px 5px rgba(180, 50, 180, 0.6),
-    inset 0 0 25px 8px rgba(240, 64, 240, 0.7);
+  margin: 0;         /* Sin márgenes laterales */
+  padding: 20px 15px;
+  border: none;      /* Sin borde */
+  border-radius: 0;  /* Sin esquinas redondeadas */
+  box-shadow: none;  /* Sin sombra */
   background: linear-gradient(135deg, #22003a 0%, #5a006f 100%);
   display: flex;
   flex-direction: column;
@@ -52,7 +47,7 @@ html, body {
   box-sizing: border-box;
 }
 
-/* Header: logo + botones */
+/* Header */
 header {
   width: 100%;
   display: flex;
@@ -73,7 +68,7 @@ header {
   filter: drop-shadow(0 0 5px var(--color-primario));
 }
 
-/* Nav con botones principales */
+/* Nav botones */
 nav {
   display: flex;
   gap: 20px;
@@ -81,7 +76,7 @@ nav {
   justify-content: center;
 }
 
-/* Botones comunes */
+/* Botones */
 button,
 nav a {
   background: var(--color-primario);
@@ -138,7 +133,7 @@ h1, h2 {
   text-align: center;
 }
 
-/* Listas de clientes e historial */
+/* Listas */
 ul {
   list-style: none;
   padding: 0;
@@ -148,8 +143,11 @@ ul {
   border-radius: 8px;
   background-color: #350058;
   box-shadow: 0 0 12px #7c338a inset;
+  width: 100%;
+  max-width: 600px;
 }
 
+/* Scrollbar */
 ul::-webkit-scrollbar {
   width: 8px;
 }
@@ -180,7 +178,7 @@ li:hover {
   box-shadow: 0 0 10px var(--color-primario);
 }
 
-/* Calendario - FullCalendar */
+/* Calendario */
 #calendar {
   max-width: 100%;
   height: 580px;
@@ -225,7 +223,7 @@ li:hover {
   outline: none;
 }
 
-/* Eventos en calendario */
+/* Eventos calendario */
 .fc-daygrid-event,
 .fc-timegrid-event {
   background-color: var(--color-primario) !important;
@@ -251,7 +249,7 @@ li:hover {
   text-shadow: 0 0 10px var(--color-acento);
 }
 
-/* Horas del calendario */
+/* Horas calendario */
 .fc-timegrid-slot-label-cushion {
   font-weight: 700 !important;
   color: var(--color-secundario) !important;
@@ -285,7 +283,7 @@ li:hover {
   user-select: none;
 }
 
-/* Formularios, inputs, selects, textarea */
+/* Formularios */
 input[type="text"],
 input[type="date"],
 input[type="time"],
@@ -318,7 +316,7 @@ textarea:focus {
   background-color: #3c005f;
 }
 
-/* Botones de formularios */
+/* Botones formularios */
 form button,
 form input[type="submit"] {
   background-color: var(--color-primario);
@@ -343,7 +341,7 @@ form input[type="submit"]:hover {
   outline: none;
 }
 
-/* Modal (usando estilos básicos para que funcionen bien en móvil) */
+/* Modal */
 .modal {
   position: fixed;
   top: 10%;
@@ -381,14 +379,14 @@ form input[type="submit"]:hover {
   color: var(--color-acento);
 }
 
-/* Responsive: móvil */
+/* Responsive móvil */
 @media (max-width: 640px) {
 
   .marco {
-    border-width: 12px;
-    padding: 15px 18px;
+    border-width: 0;
+    padding: 15px 12px;
     max-width: 100%;
-    margin: 12px 8px;
+    margin: 0;
     min-height: 90vh;
   }
 
@@ -441,7 +439,6 @@ form input[type="submit"]:hover {
     padding: 18px 20px;
   }
 
-  /* Incrementa tamaño de textos y botones en móvil */
   h1, h2 {
     font-size: 1.8rem;
   }
