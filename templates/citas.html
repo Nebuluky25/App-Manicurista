@@ -313,5 +313,38 @@ async function eliminarCita() {
   }
 }
 
+async function crearCita(event) {
+  event.preventDefault();
+
+  const cliente_id = document.getElementById("cliente").value;
+  const fecha = document.getElementById("fecha").value;
+  const hora = document.getElementById("hora").value;
+  const servicio = document.getElementById("servicio").value;
+  const notas = document.getElementById("notas").value;
+
+  const res = await fetch("/api/citas", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+      "x-api-key": "{{ api_key }}"
+    },
+    body: new URLSearchParams({
+      cliente_id,
+      fecha,
+      hora,
+      servicio,
+      notas
+    })
+  });
+
+  if (res.ok) {
+    alert("Cita creada correctamente");
+    closeCreateModal();  // Asegúrate de tener esta función para cerrar el formulario/modal
+    await loadEvents();  // Recarga el calendario
+  } else {
+    const error = await res.json();
+    alert("Error al crear cita: " + (error.error || ""));
+  }
+}
 </script>
 {% endblock %}
