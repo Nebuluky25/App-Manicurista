@@ -3,195 +3,193 @@
 {% block body_class %}citas-iphone{% endblock %}
 
 {% block content %}
-<!-- Logo pequeño centrado arriba -->
-<div class="logo-container" style="text-align: center; margin: 15px 0;">
+  <!-- Logo pequeño en la cabecera -->
   <img src="{{ request.url_for('static', path='img/logo-mediano.png') }}" alt="Logo" style="height: 50px; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.1));" />
-</div>
 
-<!-- Botón Nueva Cita estilo iPhone -->
-<a href="{{ request.url_for('nueva_cita_form') }}" class="btn-iphone" role="button" aria-label="Crear nueva cita">
-  <span style="font-size: 20px; margin-right: 8px;">➕</span> Nueva Cita
-</a>
+  <!-- Botón Nueva Cita estilo iPhone -->
+  <a href="{{ request.url_for('nueva_cita_form') }}" class="btn-iphone" role="button" aria-label="Crear nueva cita">
+    <span style="font-size: 20px; margin-right: 8px;">➕</span> Nueva Cita
+  </a>
 
-<!-- Calendario -->
-<div id="calendar" style="margin-top: 20px; border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.1); background: #fff;"></div>
+  <!-- Calendario -->
+  <div id="calendar" style="margin-top: 20px; border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.1); background: #fff;"></div>
 
-<!-- Modal estilo iPhone -->
-<div id="detalleModal" class="modal-iphone" aria-hidden="true" role="dialog" aria-labelledby="modalTitle" aria-modal="true" tabindex="-1" style="display:none;">
-  <div class="modal-content-iphone" role="document" >
-    <h2 id="modalTitle" style="font-weight: 600; font-size: 22px; margin-bottom: 10px;"></h2>
-    <p><strong>Fecha:</strong> <span id="modalFecha"></span></p>
-    <p><strong>Hora:</strong> <span id="modalHora"></span></p>
-    <p><strong>Notas:</strong> <span id="modalNotas"></span></p>
-    <div class="acciones-iphone" style="margin-top: 20px; display: flex; justify-content: space-around;">
-      <a href="#" id="btnVerCliente" class="btn-iphone-secundario" role="button">Ver Cliente</a>
-      <a href="#" id="btnEditarCita" class="btn-iphone-secundario" role="button">Editar</a>
-      <form id="formCancelarCita" method="POST" style="display:inline;">
-        <button type="submit" class="btn-iphone-eliminar" aria-label="Cancelar cita">Cancelar</button>
-      </form>
+  <!-- Modal estilo iPhone -->
+  <div id="detalleModal" class="modal-iphone" aria-hidden="true" role="dialog" aria-labelledby="modalTitle" aria-modal="true" tabindex="-1" style="display:none;">
+    <div class="modal-content-iphone" role="document" >
+      <h2 id="modalTitle" style="font-weight: 600; font-size: 22px; margin-bottom: 10px;"></h2>
+      <p><strong>Fecha:</strong> <span id="modalFecha"></span></p>
+      <p><strong>Hora:</strong> <span id="modalHora"></span></p>
+      <p><strong>Notas:</strong> <span id="modalNotas"></span></p>
+      <div class="acciones-iphone" style="margin-top: 20px; display: flex; justify-content: space-around;">
+        <a href="#" id="btnVerCliente" class="btn-iphone-secundario" role="button">Ver Cliente</a>
+        <a href="#" id="btnEditarCita" class="btn-iphone-secundario" role="button">Editar</a>
+        <form id="formCancelarCita" method="POST" style="display:inline;">
+          <button type="submit" class="btn-iphone-eliminar" aria-label="Cancelar cita">Cancelar</button>
+        </form>
+      </div>
     </div>
   </div>
-</div>
 {% endblock %}
 
 {% block extra_head %}
-<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet" />
-<style>
-  body.citas-iphone {
-    background: #f2f2f7; /* iOS background color */
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
-      Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
-    color: #1c1c1e;
-  }
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet" />
+  <style>
+    body.citas-iphone {
+      background: #f2f2f7; /* iOS background color */
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+        Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+      color: #1c1c1e;
+    }
 
-  .btn-iphone {
-    display: inline-flex;
-    align-items: center;
-    background-color: #007aff;
-    color: white;
-    font-weight: 600;
-    border-radius: 12px;
-    padding: 12px 24px;
-    margin: 0 auto 15px auto;
-    text-decoration: none;
-    font-size: 17px;
-    box-shadow: 0 2px 5px rgba(0, 122, 255, 0.4);
-    transition: background-color 0.25s ease;
-  }
-  .btn-iphone:hover {
-    background-color: #0051c7;
-  }
+    .btn-iphone {
+      display: inline-flex;
+      align-items: center;
+      background-color: #007aff;
+      color: white;
+      font-weight: 600;
+      border-radius: 12px;
+      padding: 12px 24px;
+      margin: 0 auto 15px auto;
+      text-decoration: none;
+      font-size: 17px;
+      box-shadow: 0 2px 5px rgba(0, 122, 255, 0.4);
+      transition: background-color 0.25s ease;
+    }
+    .btn-iphone:hover {
+      background-color: #0051c7;
+    }
 
-  /* Modal estilo iPhone */
-  .modal-iphone {
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(28, 28, 30, 0.6);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1500;
-  }
-  .modal-content-iphone {
-    background: white;
-    border-radius: 20px;
-    padding: 25px 30px;
-    width: 320px;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
-    font-size: 16px;
-  }
+    /* Modal estilo iPhone */
+    .modal-iphone {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(28, 28, 30, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1500;
+    }
+    .modal-content-iphone {
+      background: white;
+      border-radius: 20px;
+      padding: 25px 30px;
+      width: 320px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      font-size: 16px;
+    }
 
-  .btn-iphone-secundario {
-    background-color: #f2f2f7;
-    color: #007aff;
-    padding: 10px 16px;
-    border-radius: 12px;
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 15px;
-    box-shadow: 0 1px 3px rgba(0, 122, 255, 0.3);
-    transition: background-color 0.25s ease;
-  }
-  .btn-iphone-secundario:hover {
-    background-color: #d0d6dc;
-  }
+    .btn-iphone-secundario {
+      background-color: #f2f2f7;
+      color: #007aff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      box-shadow: 0 1px 3px rgba(0, 122, 255, 0.3);
+      transition: background-color 0.25s ease;
+    }
+    .btn-iphone-secundario:hover {
+      background-color: #d0d6dc;
+    }
 
-  .btn-iphone-eliminar {
-    background-color: #ff3b30;
-    color: white;
-    border: none;
-    padding: 10px 16px;
-    border-radius: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    font-size: 15px;
-    box-shadow: 0 2px 5px rgba(255, 59, 48, 0.5);
-  }
-  .btn-iphone-eliminar:hover {
-    background-color: #c9302c;
-  }
-</style>
+    .btn-iphone-eliminar {
+      background-color: #ff3b30;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 15px;
+      box-shadow: 0 2px 5px rgba(255, 59, 48, 0.5);
+    }
+    .btn-iphone-eliminar:hover {
+      background-color: #c9302c;
+    }
+  </style>
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-  const calendarEl = document.getElementById('calendar');
-  const modal = document.getElementById("detalleModal");
-  const modalTitle = document.getElementById("modalTitle");
-  const modalFecha = document.getElementById("modalFecha");
-  const modalHora = document.getElementById("modalHora");
-  const modalNotas = document.getElementById("modalNotas");
-  const btnVerCliente = document.getElementById("btnVerCliente");
-  const btnEditarCita = document.getElementById("btnEditarCita");
-  const formCancelar = document.getElementById("formCancelarCita");
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const calendarEl = document.getElementById('calendar');
+    const modal = document.getElementById("detalleModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalFecha = document.getElementById("modalFecha");
+    const modalHora = document.getElementById("modalHora");
+    const modalNotas = document.getElementById("modalNotas");
+    const btnVerCliente = document.getElementById("btnVerCliente");
+    const btnEditarCita = document.getElementById("btnEditarCita");
+    const formCancelar = document.getElementById("formCancelarCita");
 
-  const calendar = new FullCalendar.Calendar(calendarEl, {
-    initialView: 'timeGridDay',
-    slotMinTime: "10:00:00",
-    slotMaxTime: "21:00:00",
-    hiddenDays: [0, 6],
-    slotDuration: '01:00:00',
-    allDaySlot: false,
-    nowIndicator: true,
-    locale: 'es',
-    headerToolbar: {
-      left: 'prev,next today',
-      center: 'title',
-      right: '' // sólo vista día
-    },
-    businessHours: [
-      { daysOfWeek: [1, 2, 3, 4, 5], startTime: '10:00', endTime: '13:00' },
-      { daysOfWeek: [1, 2, 3, 4, 5], startTime: '16:00', endTime: '21:00' },
-    ],
-    events: {
-      url: "{{ request.url_for('api_citas') }}",
-      method: 'GET',
-      extraParams: {
-        'x-api-key': '{{ api_key }}'
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+      initialView: 'timeGridDay',
+      slotMinTime: "10:00:00",
+      slotMaxTime: "21:00:00",
+      hiddenDays: [0, 6],
+      slotDuration: '01:00:00',
+      allDaySlot: false,
+      nowIndicator: true,
+      locale: 'es',
+      headerToolbar: {
+        left: 'prev,next today',
+        center: 'title',
+        right: '' // sólo vista día
       },
-      failure: () => alert('Error al cargar citas')
-    },
-    eventColor: '#007aff',
-    eventTextColor: 'white',
-    eventClick: info => {
-      const event = info.event;
-      const clienteId = event.extendedProps.cliente_id;
-      const notas = event.extendedProps.notas;
+      businessHours: [
+        { daysOfWeek: [1, 2, 3, 4, 5], startTime: '10:00', endTime: '13:00' },
+        { daysOfWeek: [1, 2, 3, 4, 5], startTime: '16:00', endTime: '21:00' },
+      ],
+      events: {
+        url: "{{ request.url_for('api_citas') }}",
+        method: 'GET',
+        extraParams: {
+          'x-api-key': '{{ api_key }}'
+        },
+        failure: () => alert('Error al cargar citas')
+      },
+      eventColor: '#007aff',
+      eventTextColor: 'white',
+      eventClick: info => {
+        const event = info.event;
+        const clienteId = event.extendedProps.cliente_id;
+        const notas = event.extendedProps.notas;
 
-      modalTitle.textContent = event.title;
-      modalFecha.textContent = event.start.toLocaleDateString();
-      modalHora.textContent = event.start.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', hour12: false});
-      modalNotas.textContent = notas || 'Sin notas';
+        modalTitle.textContent = event.title;
+        modalFecha.textContent = event.start.toLocaleDateString();
+        modalHora.textContent = event.start.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', hour12: false});
+        modalNotas.textContent = notas || 'Sin notas';
 
-      btnVerCliente.href = `/clientes/${clienteId}`;
-      btnEditarCita.href = `/citas/editar/${event.id}`;
-      formCancelar.action = `/citas/cancelar/${event.id}`;
+        btnVerCliente.href = `/clientes/${clienteId}`;
+        btnEditarCita.href = `/citas/editar/${event.id}`;
+        formCancelar.action = `/citas/cancelar/${event.id}`;
 
-      modal.style.display = "flex";
-      modal.setAttribute('aria-hidden', 'false');
-      modal.focus();
-    },
+        modal.style.display = "flex";
+        modal.setAttribute('aria-hidden', 'false');
+        modal.focus();
+      },
+    });
+
+    calendar.render();
+
+    // Cerrar modal clicando fuera
+    window.onclick = event => {
+      if (event.target === modal) {
+        modal.style.display = "none";
+        modal.setAttribute('aria-hidden', 'true');
+      }
+    };
+
+    // Cerrar modal con Escape
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.style.display === "flex") {
+        modal.style.display = "none";
+        modal.setAttribute('aria-hidden', 'true');
+      }
+    });
   });
-
-  calendar.render();
-
-  // Cerrar modal clicando fuera
-  window.onclick = event => {
-    if (event.target === modal) {
-      modal.style.display = "none";
-      modal.setAttribute('aria-hidden', 'true');
-    }
-  };
-
-  // Cerrar modal con Escape
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal.style.display === "flex") {
-      modal.style.display = "none";
-      modal.setAttribute('aria-hidden', 'true');
-    }
-  });
-});
-</script>
+  </script>
 {% endblock %}

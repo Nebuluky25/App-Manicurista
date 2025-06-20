@@ -7,7 +7,7 @@
 
 /* Variables de color */
 :root {
-  --color-fondo: #faf8fc;
+  --color-fondo: #c750bb;
   --color-principal: #a259c6;
   --color-acento: #c788ff;
   --color-boton-fondo: #a259c6;
@@ -45,337 +45,187 @@ body {
   min-height: 90vh;
 }
 
-/* Header */
+/* Header base común */
 header {
   text-align: center;
   margin-bottom: 1rem;
   padding-bottom: 0.5rem;
   border-bottom: 2px solid var(--color-principal);
   position: relative;
+  background-color: var(--color-fondo);
+  box-sizing: border-box;
 }
 
-header .logo {
-  max-width: 200px;
-  height: auto;
-  margin: 0 auto 0.3rem auto;
-  display: block;
+/* --- NUEVAS reglas para base.html --- */
+
+/* Header en base.html - logo enorme y botones debajo centrados */
+header.base-logo-large {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 90vh; /* logo ocupa casi toda la altura */
+  padding: 0 1rem;
+  gap: 1rem;
 }
 
-.app-title {
-  font-family: "Georgia", serif;
-  font-style: italic;
-  font-weight: 600;
-  font-size: 1.3rem;
-  color: var(--color-acento);
-  text-shadow:
-    0 0 1px rgba(162, 89, 198, 0.7),
-    1px 1px 2px rgba(162, 89, 198, 0.4);
-  letter-spacing: 0.03em;
-  user-select: none;
-  margin-top: 0.25rem;
+header.base-logo-large .logo {
+  max-height: 85vh;
+  max-width: 95vw;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 6px var(--color-boton-fondo));
+  margin: 0 auto;
 }
 
-/* Navegación principal */
+/* Navegación horizontal y centrada para base.html y citas.html */
 nav {
-  margin-top: 0.6rem;
   display: flex;
   justify-content: center;
-  gap: 1.25rem;
-  flex-wrap: wrap;
+  gap: 1rem;
+  flex-wrap: nowrap;
+  margin: 0;
+  padding: 0;
 }
 
-nav a {
-  text-decoration: none;
+/* Botones estilo .btn-iphone */
+a.btn-iphone, nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background-color: var(--color-boton-fondo);
   color: var(--color-boton-texto);
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
   font-weight: 600;
-  font-size: 1rem;
-  transition: background-color 0.3s ease;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  text-decoration: none;
+  box-shadow: 0 0 6px var(--color-acento);
   user-select: none;
+  transition: background-color 0.3s ease;
 }
 
-nav a.btn-inicio {
-  background-color: var(--color-acento);
-  color: white;
-  font-weight: 700;
-}
-
+a.btn-iphone:hover,
+a.btn-iphone:focus-visible,
 nav a:hover,
 nav a:focus-visible {
   background-color: var(--color-boton-hover);
   outline: none;
-  color: white;
-  box-shadow: 0 0 8px var(--color-acento);
+  color: var(--color-boton-texto);
+  box-shadow: 0 0 12px var(--color-acento);
 }
 
-/* Main content */
-main.content {
-  flex-grow: 1;
-  padding: 0.5rem 0;
-  margin-top: 1rem;
+/* --- NUEVAS reglas para citas.html --- */
+
+header.citas-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 1rem 0;
+  gap: 0.8rem;
+  height: auto;
+  background-color: var(--color-fondo);
 }
 
-/* Footer */
-footer {
-  font-weight: 600;
-  color: var(--color-acento);
-  margin-top: 1.5rem;
-  font-size: 0.9rem;
-  user-select: none;
+header.citas-logo .logo {
+  max-height: 120px;
+  width: auto;
+  filter: drop-shadow(0 0 5px var(--color-boton-fondo));
+  margin: 0 auto;
 }
 
-/* Botones comunes */
-.button,
-.btn {
-  display: inline-block;
-  cursor: pointer;
+/* El main.content NO debe estar en base.html, lo ocultamos ahí si quieres */
+header.base-logo-large + main.content {
+  display: none;
+}
+
+/* Calendario - fondo y colores de la app */
+#calendar {
+  margin-top: 20px;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px rgba(162, 89, 198, 0.4);
+  background-color: #7a4ea8; /* morado medio */
+  color: var(--color-boton-texto);
+  padding: 10px;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* FullCalendar ajustes colores */
+.fc {
+  background-color: #7a4ea8 !important;
+  color: var(--color-boton-texto) !important;
+}
+
+.fc .fc-toolbar-title {
+  color: var(--color-boton-texto) !important;
+  font-weight: 700;
+}
+
+.fc .fc-button {
   background-color: var(--color-boton-fondo);
   color: var(--color-boton-texto);
   border: none;
-  padding: 0.45rem 0.9rem;
   border-radius: 6px;
-  font-weight: 600;
-  font-size: 1rem;
-  text-align: center;
+  box-shadow: none;
   transition: background-color 0.3s ease;
-  user-select: none;
-  text-decoration: none;
 }
 
-.button:hover,
-.btn:hover,
-.button:focus-visible,
-.btn:focus-visible {
+.fc .fc-button:hover,
+.fc .fc-button:focus {
   background-color: var(--color-boton-hover);
-  outline: none;
-  color: white;
-  box-shadow: 0 0 6px var(--color-acento);
-}
-
-/* Botones secundarios (ej: nuevo cliente) */
-.button.nuevo-cliente-btn {
-  background-color: var(--color-boton-secundario-bg);
-  color: var(--color-principal);
-  font-weight: 700;
-  margin-left: 1rem;
-  padding: 0.45rem 1.1rem;
-}
-
-.button.nuevo-cliente-btn:hover,
-.button.nuevo-cliente-btn:focus-visible {
-  background-color: var(--color-boton-secundario-hover);
   color: var(--color-boton-texto);
-}
-
-/* Filtro clientes */
-.form-filtro-clientes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  justify-content: center;
-}
-
-.input-filtro {
-  padding: 0.4rem 0.7rem;
-  border: 1.8px solid var(--color-principal);
-  border-radius: 6px;
-  min-width: 130px;
-  font-size: 1rem;
-  font-weight: 500;
-  transition: border-color 0.3s ease;
-}
-
-.input-filtro:focus {
-  border-color: var(--color-acento);
-  outline: none;
-  box-shadow: 0 0 4px var(--color-acento);
-}
-
-/* Tabla historial clientes */
-.tabla-clientes-container {
-  margin-top: 1.5rem;
-  overflow-x: auto;
-}
-
-.tabla-clientes {
-  width: 100%;
-  border-collapse: collapse;
-  background-color: var(--color-tabla-fondo);
-  box-shadow: 0 0 8px rgba(162, 89, 198, 0.15);
-  border-radius: 8px;
-  overflow: hidden;
-  font-size: 0.95rem;
-}
-
-.tabla-clientes th,
-.tabla-clientes td {
-  padding: 0.7rem 1rem;
-  border-bottom: 1px solid var(--color-tabla-border);
-  text-align: left;
-}
-
-.tabla-clientes thead {
-  background-color: var(--color-principal);
-  color: white;
-  font-weight: 700;
-}
-
-.tabla-clientes tbody tr:hover {
-  background-color: var(--color-acento);
-  color: white;
-}
-
-.link-cliente {
-  color: var(--color-link);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.link-cliente:hover,
-.link-cliente:focus-visible {
-  text-decoration: underline;
-  color: var(--color-link-hover);
+  box-shadow: 0 0 8px var(--color-acento);
   outline: none;
 }
 
-/* Acciones en tabla clientes */
-.acciones-cliente {
-  display: flex;
-  gap: 0.4rem;
-}
-
-.btn-accion {
-  padding: 0.25rem 0.5rem;
-  font-size: 1rem;
-  background-color: var(--color-boton-secundario-bg);
-  color: var(--color-principal);
-  border-radius: 6px;
-  border: none;
-  transition: background-color 0.3s ease;
-}
-
-.btn-accion:hover,
-.btn-accion:focus-visible {
-  background-color: var(--color-boton-secundario-hover);
+.fc-daygrid-day-number {
   color: var(--color-boton-texto);
-  outline: none;
-}
-
-/* Formularios (nuevo/editar cliente) */
-form.space-y-4 > div {
-  margin-bottom: 1rem;
-}
-
-form label {
-  display: block;
   font-weight: 600;
-  margin-bottom: 0.3rem;
-  color: var(--color-principal);
 }
 
-form input,
-form select,
-form textarea {
-  width: 100%;
-  padding: 0.4rem 0.6rem;
-  font-size: 1rem;
-  border: 1.8px solid var(--color-principal);
-  border-radius: 6px;
-  transition: border-color 0.3s ease;
+/* Evento FullCalendar */
+.fc-event {
+  background-color: var(--color-acento) !important;
+  color: var(--color-boton-texto) !important;
+  border-radius: 8px !important;
+  border: none !important;
+  box-shadow: 0 0 8px var(--color-boton-fondo) !important;
 }
 
-form input:focus,
-form select:focus,
-form textarea:focus {
-  border-color: var(--color-acento);
-  outline: none;
-  box-shadow: 0 0 6px var(--color-acento);
+/* Día seleccionado o hover */
+.fc-daygrid-day:hover,
+.fc-daygrid-day.fc-day-today {
+  background-color: var(--color-boton-hover);
+  color: var(--color-boton-texto);
+  cursor: pointer;
 }
 
-/* Contenedor botones en formularios */
-form .flex {
-  display: flex;
-  gap: 1rem;
-  justify-content: flex-start;
-}
-
-form button,
-form a {
-  user-select: none;
-}
-
-/* Mensaje sin clientes */
-.sin-clientes {
-  font-style: italic;
-  color: #999;
-  margin-top: 1rem;
-  text-align: center;
-}
-
-/* MEDIA QUERIES */
-
-/* Pantallas pequeñas y móviles */
+/* Responsive para móviles */
 @media (max-width: 600px) {
-
-  .marco {
-    margin: 0.5rem 0.7rem;
-    padding: 1rem 1rem;
-    border-width: 1.5px;
+  /* Header base */
+  header {
+    height: auto !important;
+    padding: 1.5rem 1rem;
   }
 
-  header .logo {
-    max-width: 140px;
+  /* Logo base.html reducido para móvil */
+  header.base-logo-large .logo {
+    max-height: 60vw;
   }
 
+  /* Nav gap reducido */
   nav {
-    flex-direction: column;
     gap: 0.75rem;
   }
 
-  nav a {
+  a.btn-iphone, nav a {
+    font-size: 1.2rem;
+    padding: 0.8rem 1.2rem;
+  }
+
+  /* Calendario móvil */
+  #calendar {
     font-size: 1.1rem;
-    padding: 0.7rem 1.2rem;
-  }
-
-  .app-title {
-    font-size: 1.5rem;
-    margin-top: 0.5rem;
-  }
-
-  main.content {
-    margin-top: 1.2rem;
-    padding: 0 0.2rem;
-  }
-
-  /* Formularios */
-  form.space-y-4 > div {
-    margin-bottom: 1.2rem;
-  }
-
-  form input,
-  form select,
-  form textarea {
-    font-size: 1.1rem;
-    padding: 0.5rem 0.7rem;
-  }
-
-  /* Botones */
-  .button,
-  .btn {
-    font-size: 1.1rem;
-    padding: 0.6rem 1.1rem;
-  }
-
-  /* Tabla clientes */
-  .tabla-clientes {
-    font-size: 1.05rem;
-  }
-
-  /* Botones de acciones */
-  .btn-accion {
-    font-size: 1.1rem;
-    padding: 0.35rem 0.6rem;
+    padding: 8px;
   }
 }

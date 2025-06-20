@@ -162,7 +162,6 @@ async def nueva_cita_form(request: Request, fecha: str = '', hora: str = ''):
         "hora": hora
     })
 
-
 @app.post("/citas/nueva", name="nueva_cita")
 async def nueva_cita(
     cliente_id: UUID = Form(...),
@@ -171,6 +170,12 @@ async def nueva_cita(
     notas: str = Form(None),
     servicio: str = Form(None)
 ):
+    # Verificar si el cliente existe
+    cliente_check = supabase_client.table("clientes").select("id").eq("id", str(cliente_id)).execute()
+    
+    if not cliente_check.data:
+        return JSONResponse({"error": "Cliente no encontrado"}, status_code=404)
+    
     result = supabase_client.table("citas").insert({
         "cliente_id": str(cliente_id),
         "fecha": fecha,
@@ -181,7 +186,7 @@ async def nueva_cita(
 
     if not result.data:
         return JSONResponse({"error": "Error al crear la cita"}, status_code=500)
-
+    
     return JSONResponse({"message": "Cita creada"})
 
 
@@ -195,18 +200,6 @@ async def editar_cita_form(request: Request, id: UUID):
         "clientes": clientes.data or []
     })
 
-
-
-@app.post("/citas/cancelar/{id}", name="cancelar_cita")
-async def cancelar_cita(id: UUID):
-    result = supabase_client.table("citas").delete().eq("id", str(id)).execute()
-
-    if not result.data:
-        return JSONResponse({"error": "Cita no encontrada o no se pudo cancelar"}, status_code=404)
-
-    return JSONResponse({"message": "Cita cancelada correctamente"})
-
-
 @app.post("/citas/editar/{id}", name="editar_cita")
 async def editar_cita(
     id: UUID,
@@ -216,6 +209,11 @@ async def editar_cita(
     notas: str = Form(...),
     servicio: str = Form(...)
 ):
+    # Verificar si el cliente existe
+    cliente_check = supabase_client.table("clientes").select("id").eq("id", str(cliente_id)).execute()
+    if not cliente_check.data:
+        return JSONResponse({"error": "Cliente no encontrado"}, status_code=404)
+
     result = supabase_client.table("citas").update({
         "cliente_id": str(cliente_id),
         "fecha": fecha,
@@ -231,6 +229,21 @@ async def editar_cita(
         return JSONResponse({"error": "Cita no encontrada o sin cambios"}, status_code=404)
 
     return JSONResponse({"message": "Cita editada correctamente"})
+
+@app.post("/citas/cancelar/{id}", name="cancelar_cita")
+async def cancelar_cita(id: UUID):
+    # Verificar si la cita existe antes de intentar cancelarla
+    cita_check = supabase_client.table("citas").select("id").eq("id", str(id)).execute()
+    if not cita_check.data:
+        return JSONResponse({"error": "Cita no encontrada"}, status_code=404)
+
+    # Proceder a eliminar la cita
+    result = supabase_client.table("citas").delete().eq("id", str(id)).execute()
+
+    if not result.data:
+        return JSONResponse({"error": "No se pudo cancelar la cita"}, status_code=500)
+
+    return JSONResponse({"message": "Cita cancelada correctamente"})
 
 
 @app.get("/api/citas", dependencies=[Depends(verify_api_key)])
