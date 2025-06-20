@@ -3,16 +3,27 @@
 {% block content %}
 <main class="main-content">
   <h1>Citas</h1>
-  <div class="botonera">
+
+  <!-- Logo grande encima de la botonera -->
+  <div class="logo-container">
+    <img src="/static/logo.png" alt="Logo Puro Love Beauty" class="logo">
+  </div>
+
+  <nav class="botonera">
+    <a href="/inicio" class="btn">Inicio</a>
+    <a href="/clientes" class="btn">Clientes</a>
+    <a href="/citas" class="btn">Citas</a>
+  </nav>
+
+  <div class="botonera-nueva-cita">
     <a href="/citas/nueva" class="btn">Nueva Cita</a>
   </div>
 
   <div id="calendar"></div>
 
-  <!-- Modal de detalle -->
+  <!-- Modal de detalle sin botón cerrar (sin "x") -->
   <div id="detalleModal" class="modal" aria-hidden="true" role="dialog" aria-labelledby="modalTitle" aria-modal="true">
     <div class="modal-content">
-      <button class="close" aria-label="Cerrar">&times;</button>
       <div id="detalleContenido"></div>
     </div>
   </div>
@@ -23,7 +34,6 @@
     const calendarEl = document.getElementById('calendar');
     const modal = document.getElementById("detalleModal");
     const modalContent = document.getElementById("detalleContenido");
-    const closeBtn = modal.querySelector(".close");
 
     const calendar = new FullCalendar.Calendar(calendarEl, {
       initialView: 'timeGridWeek',
@@ -72,10 +82,7 @@
 
     calendar.render();
 
-    closeBtn.onclick = () => {
-      modal.style.display = "none";
-      modal.setAttribute('aria-hidden', 'true');
-    };
+    // Cerrar modal haciendo click fuera del contenido
     window.onclick = event => {
       if (event.target === modal) {
         modal.style.display = "none";
