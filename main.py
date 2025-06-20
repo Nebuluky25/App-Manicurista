@@ -244,7 +244,7 @@ async def cancelar_cita(id: UUID):
 
     return JSONResponse({"message": "Cita cancelada correctamente"})
 
-@app.post("/citas/nueva")
+@app.get("/api/citas", name="api_citas")
 async def nueva_cita(
     cliente_id: UUID = Form(...),
     fecha: str = Form(...),
