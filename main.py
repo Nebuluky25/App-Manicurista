@@ -289,7 +289,10 @@ async def api_citas(start: str = None, end: str = None):
 
     return JSONResponse(content=eventos)
 
-@app.post("/api/citas", dependencies=[Depends(verify_api_key)])
+@app.post(
+    "/api/citas",
+    dependencies=[Depends(verify_api_key)]
+)
 async def crear_cita(
     cliente_id: UUID = Form(...),
     fecha: str = Form(...),
@@ -297,12 +300,19 @@ async def crear_cita(
     notas: str = Form(None),
     servicio: str = Form(None)
 ):
-    # Verifica si el cliente existe
+    # Verificar si el cliente existe
     cliente_check = supabase_client.table("clientes").select("id").eq("id", str(cliente_id)).execute()
-
     if not cliente_check.data:
         return JSONResponse({"error": "Cliente no encontrado"}, status_code=404)
-
+    
+    # Verificar que la fecha y hora sean válidas
+    try:
+        datetime.strptime(fecha, '%Y-%m-%d')
+        datetime.strptime(hora, '%H:%M')
+    except ValueError:
+        return JSONResponse({"error": "Fecha o hora no válidas"}, status_code=400)
+    
+    # Insertar la cita
     result = supabase_client.table("citas").insert({
         "cliente_id": str(cliente_id),
         "fecha": fecha,
@@ -310,10 +320,10 @@ async def crear_cita(
         "notas": notas,
         "servicio": servicio
     }).execute()
-
+    
     if result.error:
         return JSONResponse({"error": "Error al crear la cita"}, status_code=500)
-
+    
     return JSONResponse({"message": "Cita creada"}, status_code=201)
 
 if __name__ == "__main__":
