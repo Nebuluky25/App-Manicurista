@@ -10,9 +10,9 @@
   <div id="calendar"></div>
 
   <!-- Modal de detalle -->
-  <div id="detalleModal" class="modal">
+  <div id="detalleModal" class="modal" aria-hidden="true" role="dialog" aria-labelledby="modalTitle" aria-modal="true">
     <div class="modal-content">
-      <span class="close">&times;</span>
+      <button class="close" aria-label="Cerrar">&times;</button>
       <div id="detalleContenido"></div>
     </div>
   </div>
@@ -23,13 +23,13 @@
     const calendarEl = document.getElementById('calendar');
     const modal = document.getElementById("detalleModal");
     const modalContent = document.getElementById("detalleContenido");
-    const closeBtn = document.querySelector(".close");
+    const closeBtn = modal.querySelector(".close");
 
     const calendar = new FullCalendar.Calendar(calendarEl, {
       initialView: 'timeGridWeek',
       slotMinTime: "10:00:00",
       slotMaxTime: "20:00:00",
-      hiddenDays: [0, 6],
+      hiddenDays: [0, 6],  // Oculta domingos y sábados
       slotDuration: '01:00:00',
       allDaySlot: false,
       nowIndicator: true,
@@ -53,7 +53,7 @@
         const notas = event.extendedProps.notas;
 
         modalContent.innerHTML = `
-          <h2>${event.title}</h2>
+          <h2 id="modalTitle">${event.title}</h2>
           <p><strong>Fecha:</strong> ${event.start.toLocaleDateString()}</p>
           <p><strong>Hora:</strong> ${event.start.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</p>
           <p><strong>Notas:</strong> ${notas || 'Sin notas'}</p>
@@ -66,6 +66,7 @@
           </div>
         `;
         modal.style.display = "block";
+        modal.setAttribute('aria-hidden', 'false');
       }
     });
 
@@ -73,71 +74,14 @@
 
     closeBtn.onclick = function () {
       modal.style.display = "none";
+      modal.setAttribute('aria-hidden', 'true');
     };
     window.onclick = function (event) {
       if (event.target === modal) {
         modal.style.display = "none";
+        modal.setAttribute('aria-hidden', 'true');
       }
     };
   });
 </script>
-
-<style>
-  .main-content {
-    padding: 1rem;
-    max-width: 1000px;
-    margin: auto;
-  }
-  .botonera {
-    margin-bottom: 1rem;
-  }
-  #calendar {
-    max-width: 100%;
-    background: white;
-    border-radius: 10px;
-    box-shadow: 0 0 10px rgba(0,0,0,0.1);
-  }
-  .modal {
-    display: none;
-    position: fixed;
-    z-index: 1000;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    overflow: auto;
-    background-color: rgba(0,0,0,0.5);
-  }
-  .modal-content {
-    background-color: #fff;
-    margin: 10% auto;
-    padding: 20px;
-    border-radius: 8px;
-    width: 90%;
-    max-width: 500px;
-  }
-  .close {
-    float: right;
-    font-size: 28px;
-    font-weight: bold;
-    cursor: pointer;
-  }
-  .acciones {
-    margin-top: 1rem;
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-  .btn {
-    background: #4CAF50;
-    color: white;
-    padding: 0.5rem 1rem;
-    text-decoration: none;
-    border-radius: 5px;
-    display: inline-block;
-  }
-  .btn.eliminar {
-    background: #e74c3c;
-  }
-</style>
 {% endblock %}
