@@ -9,6 +9,7 @@ from supabase import create_client
 from fastapi.responses import JSONResponse
 from typing import Optional
 from datetime import datetime
+import supabase
 
 load_dotenv()
 
