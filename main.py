@@ -1,6 +1,6 @@
 import os
 from uuid import UUID
-
+from datetime import datetime
 from fastapi import FastAPI, Request, Form, status, Depends, Header, HTTPException
 from fastapi.responses import RedirectResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
@@ -244,7 +244,39 @@ async def cancelar_cita(id: UUID):
 
     return JSONResponse({"message": "Cita cancelada correctamente"})
 
+@app.post("/citas/nueva")
+async def nueva_cita(
+    cliente_id: UUID = Form(...),
+    fecha: str = Form(...),
+    hora: str = Form(...),
+    notas: str = Form(None),
+    servicio: str = Form(None)
+):
+    # Verifica si el cliente existe
+    cliente_check = supabase_client.table("clientes").select("id").eq("id", str(cliente_id)).execute()
+    if not cliente_check.data:
+        return JSONResponse({"error": "Cliente no encontrado"}, status_code=404)
 
+    # Verifica que la fecha y hora sean válidas
+    try:
+        datetime.strptime(fecha, '%Y-%m-%d')
+        datetime.strptime(hora, '%H:%M')
+    except ValueError:
+        return JSONResponse({"error": "Fecha o hora no válidas"}, status_code=400)
+
+    # Inserta la nueva cita
+    result = supabase_client.table("citas").insert({
+        "cliente_id": str(cliente_id),
+        "fecha": fecha,
+        "hora": hora,
+        "notas": notas,
+        "servicio": servicio
+    }).execute()
+
+    if result.error:
+        return JSONResponse({"error": "Error al crear la cita"}, status_code=500)
+
+    return RedirectResponse(url="/citas", status_code=status.HTTP_303_SEE_OTHER)
 
 if __name__ == "__main__":
     import uvicorn
