@@ -9,7 +9,6 @@
 <nav>
     <button id="btn-nueva-cita">Nueva Cita</button>
     <button id="btn-historial" onclick="location.href='/historial-citas'">Historial de Citas</button>
-    <button id="btn-clientes" onclick="location.href='/clientes'">Clientes</button>
 </nav>
 
 <main>
@@ -44,7 +43,6 @@
     </div>
 </div>
 
-<!-- Calendario y lógica -->
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
 <script>
     const apiKey = "{{ api_key }}";
@@ -64,6 +62,7 @@
 
     function cargarHorasDisponibles() {
         horaSelect.innerHTML = '';
+        // franjas disponibles, sin la pausa de 14-16h
         const franjas = [
             ['10:00', '11:00', '12:00'],
             ['16:00', '17:00', '18:00', '19:00']
@@ -83,11 +82,16 @@
         formError.textContent = '';
         citaIdInput.value = cita?.id || '';
         clienteSelect.value = cita?.extendedProps?.cliente_id || '';
-        fechaInput.value = fecha || cita?.start?.slice(0,10) || '';
-        horaSelect.value = cita?.start?.slice(11,16) || '10:00';
-        servicioInput.value = cita?.title && cita.title !== "Cita" ? cita.title : '';
-        notasInput.value = cita?.extendedProps?.notas || '';
+        fechaInput.value = fecha || (cita?.start ? cita.start.slice(0, 10) : '');
         cargarHorasDisponibles();
+        // Si es editar, seleccionar la hora adecuada:
+        if (editar && cita?.start) {
+            horaSelect.value = cita.start.slice(11, 16);
+        } else {
+            horaSelect.value = '10:00';
+        }
+        servicioInput.value = (cita?.title && cita.title !== "Cita") ? cita.title : '';
+        notasInput.value = cita?.extendedProps?.notas || '';
         modal.classList.remove('hidden');
     }
 
@@ -109,7 +113,14 @@
             center: 'title',
             right: 'dayGridMonth,timeGridWeek,timeGridDay'
         },
-        validRange: nowDate => ({ start: nowDate })
+        validRange: nowDate => ({ start: nowDate }),
+        // Mostrar solo franjas horarias disponibles
+        slotMinTime: "10:00:00",
+        slotMaxTime: "20:00:00",
+        businessHours: [
+            { daysOfWeek: [1,2,3,4,5], startTime: '10:00', endTime: '13:00' },
+            { daysOfWeek: [1,2,3,4,5], startTime: '16:00', endTime: '20:00' },
+        ],
     });
     calendar.render();
 
@@ -137,9 +148,11 @@
     async function onEventClick(info) {
         const event = info.event;
         try {
+            // El backend no tiene endpoint para una cita individual, cargamos todas y buscamos
             const res = await fetch(`/api/citas?start=2000-01-01&end=2100-01-01`, {
                 headers: { 'x-api-key': apiKey }
             });
+            if (!res.ok) throw new Error('Error al cargar citas');
             const citas = await res.json();
             const cita = citas.find(c => c.id === event.id);
             if (!cita) throw new Error("Cita no encontrada");
