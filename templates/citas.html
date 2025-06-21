@@ -1,15 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Citas{% endblock %}
 {% block body_class %}citas{% endblock %}
-
 {% block content %}
 <header>
-    <img src="{{ url_for('static', path='logo.png') }}" alt="Logo" class="logo" />
     <h1>Gestión de Citas</h1>
 </header>
 
 <nav>
     <button id="btn-nueva-cita">Nueva Cita</button>
+    <button id="btn-historial" onclick="location.href='/historial-citas'">Historial de Citas</button>
     <button id="btn-clientes" onclick="location.href='/clientes'">Clientes</button>
 </nav>
 
@@ -18,7 +17,7 @@
 </main>
 
 <!-- Modal Crear / Editar Cita -->
-<div id="modal-cita" class="modal" aria-hidden="true" role="dialog" aria-labelledby="modalTitle">
+<div id="modal-cita" class="modal hidden" aria-hidden="true" role="dialog" aria-labelledby="modalTitle">
     <div class="modal-content">
         <span id="modal-close" class="modal-close" role="button" aria-label="Cerrar">&times;</span>
         <h2 id="modalTitle">Nueva Cita</h2>
@@ -61,6 +60,7 @@
     const notasInput = document.getElementById('notas');
     const citaIdInput = document.getElementById('cita-id');
     const formError = document.getElementById('form-error');
+    const btnNuevaCita = document.getElementById('btn-nueva-cita');
 
     function cargarHorasDisponibles() {
         horaSelect.innerHTML = '';
@@ -77,7 +77,24 @@
             }
         }
     }
-    cargarHorasDisponibles();
+
+    function abrirModalCita({ editar = false, cita = null, fecha = null }) {
+        modalTitle.textContent = editar ? "Editar Cita" : "Nueva Cita";
+        formError.textContent = '';
+        citaIdInput.value = cita?.id || '';
+        clienteSelect.value = cita?.extendedProps?.cliente_id || '';
+        fechaInput.value = fecha || cita?.start?.slice(0,10) || '';
+        horaSelect.value = cita?.start?.slice(11,16) || '10:00';
+        servicioInput.value = cita?.title && cita.title !== "Cita" ? cita.title : '';
+        notasInput.value = cita?.extendedProps?.notas || '';
+        cargarHorasDisponibles();
+        modal.classList.remove('hidden');
+    }
+
+    function cerrarModal() {
+        modal.classList.add('hidden');
+        formError.textContent = '';
+    }
 
     const calendar = new FullCalendar.Calendar(calendarEl, {
         initialView: 'dayGridMonth',
@@ -114,23 +131,11 @@
     }
 
     function onDateSelect(info) {
-        modalTitle.textContent = "Nueva Cita";
-        formError.textContent = '';
-        citaIdInput.value = '';
-        clienteSelect.value = '';
-        servicioInput.value = '';
-        notasInput.value = '';
-        fechaInput.value = info.startStr;
-        horaSelect.value = '10:00';
-        modal.style.display = 'block';
+        abrirModalCita({ fecha: info.startStr });
     }
 
     async function onEventClick(info) {
-        modalTitle.textContent = "Editar Cita";
-        formError.textContent = '';
         const event = info.event;
-        citaIdInput.value = event.id;
-
         try {
             const res = await fetch(`/api/citas?start=2000-01-01&end=2100-01-01`, {
                 headers: { 'x-api-key': apiKey }
@@ -138,26 +143,18 @@
             const citas = await res.json();
             const cita = citas.find(c => c.id === event.id);
             if (!cita) throw new Error("Cita no encontrada");
-            clienteSelect.value = cita.extendedProps.cliente_id;
-            fechaInput.value = cita.start.slice(0,10);
-            horaSelect.value = cita.start.slice(11,16);
-            servicioInput.value = cita.title !== "Cita" ? cita.title : '';
-            notasInput.value = cita.extendedProps.notas;
-            modal.style.display = 'block';
+            abrirModalCita({ editar: true, cita });
         } catch (e) {
             alert("Error al cargar cita para editar");
         }
     }
 
-    modalClose.onclick = () => {
-        modal.style.display = 'none';
-        formError.textContent = '';
+    btnNuevaCita.onclick = () => {
+        abrirModalCita({});
     };
+    modalClose.onclick = cerrarModal;
     window.onclick = event => {
-        if (event.target === modal) {
-            modal.style.display = 'none';
-            formError.textContent = '';
-        }
+        if (event.target === modal) cerrarModal();
     };
 
     form.onsubmit = async e => {
@@ -202,7 +199,7 @@
                 const err = await res.json();
                 throw new Error(err.error || 'Error al guardar cita');
             }
-            modal.style.display = 'none';
+            cerrarModal();
             calendar.refetchEvents();
         } catch (err) {
             formError.textContent = err.message;
