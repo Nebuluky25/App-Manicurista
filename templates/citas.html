@@ -8,11 +8,29 @@
 
 <nav>
     <button id="btn-nueva-cita">Nueva Cita</button>
-    <button id="btn-historial" onclick="location.href='/historial-citas'">Historial de Citas</button>
+    <button id="btn-toggle-historial">Mostrar Historial</button>
 </nav>
 
 <main>
     <div id="calendar"></div>
+
+    <section id="historial-citas" class="hidden" style="margin-top: 2rem;">
+        <h2>Historial de Citas</h2>
+        <table id="tabla-historial" border="1" style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr>
+                    <th>Cliente</th>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                    <th>Servicio</th>
+                    <th>Notas</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Se llenará con JS -->
+            </tbody>
+        </table>
+    </section>
 </main>
 
 <!-- Modal Crear / Editar Cita -->
@@ -60,6 +78,55 @@
     const formError = document.getElementById('form-error');
     const btnNuevaCita = document.getElementById('btn-nueva-cita');
 
+    // NUEVO: Elementos para historial
+    const btnToggleHistorial = document.getElementById('btn-toggle-historial');
+    const historialSection = document.getElementById('historial-citas');
+    const tablaCuerpo = document.querySelector('#tabla-historial tbody');
+
+    btnToggleHistorial.addEventListener('click', async () => {
+        const visible = !historialSection.classList.contains('hidden');
+
+        if (visible) {
+            // Ocultar historial
+            historialSection.classList.add('hidden');
+            btnToggleHistorial.textContent = "Mostrar Historial";
+        } else {
+            // Mostrar historial y cargar datos
+            btnToggleHistorial.textContent = "Cargando...";
+            historialSection.classList.remove('hidden');
+
+            try {
+                const res = await fetch('/api/citas?start=2000-01-01&end=2100-01-01', {
+                    headers: { 'x-api-key': apiKey }
+                });
+                if (!res.ok) throw new Error('Error cargando citas');
+                const citas = await res.json();
+
+                tablaCuerpo.innerHTML = '';
+
+                for (const cita of citas) {
+                    const clienteId = cita.extendedProps?.cliente_id || '';
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${clienteId}</td>
+                        <td>${cita.start.slice(0, 10)}</td>
+                        <td>${cita.start.slice(11, 16)}</td>
+                        <td>${cita.title || ''}</td>
+                        <td>${cita.extendedProps?.notas || ''}</td>
+                    `;
+                    tablaCuerpo.appendChild(tr);
+                }
+
+                btnToggleHistorial.textContent = "Ocultar Historial";
+            } catch (e) {
+                alert('Error cargando citas');
+                console.error(e);
+                btnToggleHistorial.textContent = "Mostrar Historial";
+            }
+        }
+    });
+
     function cargarHorasDisponibles() {
         horaSelect.innerHTML = '';
         // franjas disponibles, sin la pausa de 14-16h
@@ -84,7 +151,6 @@
         clienteSelect.value = cita?.extendedProps?.cliente_id || '';
         fechaInput.value = fecha || (cita?.start ? cita.start.slice(0, 10) : '');
         cargarHorasDisponibles();
-        // Si es editar, seleccionar la hora adecuada:
         if (editar && cita?.start) {
             horaSelect.value = cita.start.slice(11, 16);
         } else {
@@ -114,7 +180,6 @@
             right: 'dayGridMonth,timeGridWeek,timeGridDay'
         },
         validRange: nowDate => ({ start: nowDate }),
-        // Mostrar solo franjas horarias disponibles
         slotMinTime: "10:00:00",
         slotMaxTime: "20:00:00",
         businessHours: [
@@ -148,7 +213,6 @@
     async function onEventClick(info) {
         const event = info.event;
         try {
-            // El backend no tiene endpoint para una cita individual, cargamos todas y buscamos
             const res = await fetch(`/api/citas?start=2000-01-01&end=2100-01-01`, {
                 headers: { 'x-api-key': apiKey }
             });

@@ -258,7 +258,7 @@ async def cancelar_cita(id: UUID):
 
     return RedirectResponse(url="/citas", status_code=status.HTTP_303_SEE_OTHER)
 
-# API para obtener citas (usada por JS FullCalendar) - protegida con API key
+# API para obtener citas  - protegida con API key
 @app.get("/api/citas", dependencies=[Depends(verify_api_key)])
 async def api_citas(
     start: Optional[datetime] = Query(None),
