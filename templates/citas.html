@@ -97,8 +97,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   await loadEvents();
 
   calendar.on('selectTime', ev => {
-    const fecha = ev.start._date.toISOString().slice(0, 10);
-    const hora = ev.start._date.toTimeString().slice(0, 5);
+    const fecha = ev.start._date.toISOString().slice(0,10);
+    const hora = ev.start._date.toTimeString().slice(0,5);
     openModal(fecha, hora);
   });
 
@@ -111,61 +111,45 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 async function loadEvents() {
-  try {
-    const res = await fetch("{{ request.url_for('api_citas') }}", {
-      headers: { "x-api-key": "{{ api_key }}" }
-    });
+  const res = await fetch("{{ request.url_for('api_citas') }}", {
+    headers: { "x-api-key": "{{ api_key }}" }
+  });
 
-    if (!res.ok) {
-      alert('Error cargando citas');
-      return;
-    }
-
-    const events = await res.json();
-
-    const schedules = events.map(e => {
-      const fecha = e.fecha || '';
-      let hora = e.hora || '00:00';
-
-      if (hora.length === 5) hora += ':00'; // asegurar formato HH:MM:SS
-
-      const inicioStr = `${fecha}T${hora}`;
-      const inicio = new Date(inicioStr);
-
-      if (isNaN(inicio)) {
-        console.warn('Cita con fecha/hora inválida:', e);
-        return null;
-      }
-
-      const fin = new Date(inicio.getTime() + 60 * 60 * 1000);
-
-      return {
-        id: e.id,
-        calendarId: '1',
-        title: e.servicio || "Sin servicio",
-        category: 'time',
-        dueDateClass: '',
-        start: inicio.toISOString(),
-        end: fin.toISOString(),
-        raw: e,
-        isReadOnly: false
-      };
-    }).filter(e => e !== null);
-
-    calendar.clear();
-    calendar.createSchedules(schedules);
-  } catch (error) {
-    console.error('Error al cargar citas:', error);
-    alert('Error inesperado al cargar citas');
+  if (!res.ok) {
+    alert('Error cargando citas');
+    return;
   }
+
+  const events = await res.json();
+
+  const schedules = events.map(e => {
+    const horaRaw = e.hora || "00:00";
+    const hora = horaRaw.length === 5 ? horaRaw + ':00' : horaRaw;
+    const start = `${e.fecha}T${hora}`;
+    const endDate = new Date(new Date(start).getTime() + 60 * 60 * 1000);
+    const end = endDate.toISOString().slice(0,19);
+
+    return {
+      id: e.id,
+      calendarId: '1',
+      title: e.servicio || "Sin servicio",
+      category: 'time',
+      dueDateClass: '',
+      start: start,
+      end: end,
+      raw: e,
+      isReadOnly: false
+    };
+  });
+
+  calendar.clear();
+  calendar.createSchedules(schedules);
 }
 
 function toggleView() {
   viewMode = (viewMode === 'week') ? 'month' : 'week';
   calendar.changeView(viewMode);
-  this.textContent = (viewMode === 'week')
-    ? 'Historial de Citas (vista mensual)'
-    : 'Volver a vista semanal';
+  this.textContent = (viewMode === 'week') ? 'Historial de Citas (vista mensual)' : 'Volver a vista semanal';
 }
 
 function openModal(fecha = '', hora = '') {
@@ -186,7 +170,7 @@ function openEditarModal(schedule) {
   document.getElementById('edit-id').value = raw.id;
   document.getElementById('edit-cliente').value = raw.cliente_id;
   document.getElementById('edit-fecha').value = raw.fecha;
-  document.getElementById('edit-hora').value = raw.hora.slice(0, 5);
+  document.getElementById('edit-hora').value = raw.hora.slice(0,5);
   document.getElementById('edit-servicio').value = raw.servicio || '';
   document.getElementById('edit-notas').value = raw.notas || '';
 }
@@ -275,3 +259,4 @@ async function eliminarCita() {
   }
 }
 </script>
+{% endblock %}
