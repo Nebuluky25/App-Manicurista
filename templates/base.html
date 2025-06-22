@@ -11,7 +11,10 @@
   <link rel="stylesheet" href="{{ request.url_for('static', path='css/style.css') }}" />
 
   {% block extra_head %}
-  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/main.min.css" rel="stylesheet" />
+  <script src="https://uicdn.toast.com/tui.code-snippet/latest/tui-code-snippet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+<link rel="stylesheet" href="https://uicdn.toast.com/tui-calendar/latest/tui-calendar.min.css" />
+<script src="https://uicdn.toast.com/tui-calendar/latest/tui-calendar.min.js"></script>
   {% endblock %}
 </head>
 <body class="{% block body_class %}base-html{% endblock %}">
