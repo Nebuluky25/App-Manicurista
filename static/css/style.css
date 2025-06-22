@@ -372,8 +372,8 @@ textarea {
   }
 
   .logo {
-    max-width: 140px;
-    margin-bottom: 10px;
+    max-width: 318%;
+    margin-bottom: 116px;
   }
 
   nav {
@@ -388,6 +388,6 @@ textarea {
   }
 
   #calendar {
-    height: 450px;
+    height: 452px;
   }
 }
