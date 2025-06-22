@@ -28,8 +28,10 @@
     border-radius: 10px;
     padding: 15px;
     box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.1);
-    height: 550px;
-    overflow-y: hidden;
+
+    /* Altura dinámica, máximo al 75vh, scroll interno si necesario */
+    max-height: 75vh;
+    overflow-y: auto;
   }
 
   #btn-crear-cita-flotante {
@@ -54,8 +56,8 @@
       padding: 10px !important;
       box-shadow: none !important;
       margin: 10px auto !important;
-      height: 80vh;
-      overflow-y: auto;
+      max-height: 80vh !important;
+      overflow-y: auto !important;
     }
     #btn-historial-citas {
       font-size: 1rem;
@@ -199,25 +201,25 @@ async function loadEvents() {
       dueDateClass: '',
       start: start,
       end: end,
-      raw: e
+      raw: e,
+      isReadOnly: false
     };
   });
 
-  if (calendar) {
-    calendar.clear();
-    calendar.createSchedules(schedules);
-  }
+  calendar.clear();
+  calendar.createSchedules(schedules);
 }
 
 function toggleView() {
-  viewMode = viewMode === 'week' ? 'month' : 'week';
-  calendar.changeView(viewMode, true);
+  viewMode = (viewMode === 'week') ? 'month' : 'week';
+  calendar.changeView(viewMode);
+  this.textContent = (viewMode === 'week') ? 'Historial de Citas (vista mensual)' : 'Volver a vista semanal';
 }
 
 function openModal(fecha = '', hora = '') {
   document.getElementById('modal').style.display = 'block';
-  if (fecha) document.getElementById('fecha').value = fecha;
-  if (hora) document.getElementById('hora').value = hora;
+  document.getElementById('fecha').value = fecha;
+  document.getElementById('hora').value = hora;
 }
 
 function closeModal() {
@@ -226,13 +228,15 @@ function closeModal() {
 }
 
 function openEditarModal(schedule) {
+  const raw = schedule.raw;
   document.getElementById('modal-editar').style.display = 'block';
-  document.getElementById('edit-id').value = schedule.id;
-  document.getElementById('edit-cliente').value = schedule.raw.cliente_id;
-  document.getElementById('edit-fecha').value = schedule.start.slice(0,10);
-  document.getElementById('edit-hora').value = schedule.start.slice(11,16);
-  document.getElementById('edit-servicio').value = schedule.raw.servicio || '';
-  document.getElementById('edit-notas').value = schedule.raw.notas || '';
+
+  document.getElementById('edit-id').value = raw.id;
+  document.getElementById('edit-cliente').value = raw.cliente_id;
+  document.getElementById('edit-fecha').value = raw.fecha;
+  document.getElementById('edit-hora').value = raw.hora.slice(0,5);
+  document.getElementById('edit-servicio').value = raw.servicio || '';
+  document.getElementById('edit-notas').value = raw.notas || '';
 }
 
 function closeEditModal() {
@@ -240,9 +244,10 @@ function closeEditModal() {
   document.getElementById('form-editar-cita').reset();
 }
 
-async function crearCita(event) {
-  event.preventDefault();
-  const form = event.target;
+async function crearCita(e) {
+  e.preventDefault();
+
+  const form = e.target;
   const data = {
     cliente_id: form.cliente_id.value,
     fecha: form.fecha.value,
@@ -254,24 +259,24 @@ async function crearCita(event) {
   const res = await fetch("{{ request.url_for('api_citas') }}", {
     method: 'POST',
     headers: {
-      "Content-Type": "application/json",
-      "x-api-key": "{{ api_key }}"
+      'Content-Type': 'application/json',
+      'x-api-key': '{{ api_key }}'
     },
     body: JSON.stringify(data)
   });
 
-  if (!res.ok) {
+  if (res.ok) {
+    await loadEvents();
+    closeModal();
+  } else {
     alert('Error creando cita');
-    return;
   }
-
-  closeModal();
-  await loadEvents();
 }
 
-async function editarCita(event) {
-  event.preventDefault();
-  const form = event.target;
+async function editarCita(e) {
+  e.preventDefault();
+
+  const form = e.target;
   const id = form.id.value;
   const data = {
     cliente_id: form.cliente_id.value,
@@ -284,37 +289,38 @@ async function editarCita(event) {
   const res = await fetch(`{{ request.url_for('api_citas') }}/${id}`, {
     method: 'PUT',
     headers: {
-      "Content-Type": "application/json",
-      "x-api-key": "{{ api_key }}"
+      'Content-Type': 'application/json',
+      'x-api-key': '{{ api_key }}'
     },
     body: JSON.stringify(data)
   });
 
-  if (!res.ok) {
-    alert('Error actualizando cita');
-    return;
+  if (res.ok) {
+    await loadEvents();
+    closeEditModal();
+  } else {
+    alert('Error editando cita');
   }
-
-  closeEditModal();
-  await loadEvents();
 }
 
 async function eliminarCita() {
   const id = document.getElementById('edit-id').value;
-  if (!confirm('¿Seguro que quieres cancelar esta cita?')) return;
+
+  if (!confirm('¿Quieres cancelar esta cita?')) return;
 
   const res = await fetch(`{{ request.url_for('api_citas') }}/${id}`, {
     method: 'DELETE',
-    headers: { "x-api-key": "{{ api_key }}" }
+    headers: {
+      'x-api-key': '{{ api_key }}'
+    }
   });
 
-  if (!res.ok) {
+  if (res.ok) {
+    await loadEvents();
+    closeEditModal();
+  } else {
     alert('Error cancelando cita');
-    return;
   }
-
-  closeEditModal();
-  await loadEvents();
 }
 </script>
 {% endblock %}
