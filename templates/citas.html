@@ -9,7 +9,7 @@
   Ver Historial de Citas
 </button>
 
-<div id="calendar"></div>
+<div id="calendario"></div>
 
 <!-- Historial de citas -->
 <div id="historial-citas" style="margin-top: 20px; display: none;"></div>
@@ -83,30 +83,28 @@
 <script>
 let calendario;
 let citasGlobales = [];
-let modoVista = 'week';
 
 document.addEventListener('DOMContentLoaded', async () => {
-  const contenedor = document.getElementById('calendar');
+  const contenedor = document.getElementById('calendario');
 
   calendario = new tui.Calendar(contenedor, {
-    defaultView: modoVista,
+    defaultView: 'month',
     taskView: false,
-    scheduleView: ['time'],
-    useDetailPopup: false,
+    scheduleView: true,
     useCreationPopup: false,
+    useDetailPopup: false,
+    month: {
+      daynames: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'],
+      startDayOfWeek: 1, // lunes
+      visibleWeeksCount: 6,
+    },
     week: {
-      startDayOfWeek: 1,
-      workweek: true,
       hourStart: 10,
       hourEnd: 21,
-      narrowWeekend: true,
+      workweek: true,
       visibleWeeksCount: 1,
-      hourFormatter: hour => `${hour}h`
+      timezones: [],
     },
-    month: { visibleWeeksCount: 6 },
-    template: {
-      time: schedule => schedule.title || schedule.service || ''
-    }
   });
 
   await cargarEventos();
@@ -152,7 +150,6 @@ function cerrarModalEditar() {
   document.getElementById('form-editar-cita').reset();
 }
 
-// Nueva versión mejorada de calcularHoraFin
 function calcularHoraFin(horaInicio) {
   if (!horaInicio) return null;
   const [hora, minutos] = horaInicio.split(':').map(Number);
