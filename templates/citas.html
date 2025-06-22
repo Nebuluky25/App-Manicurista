@@ -196,10 +196,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       hourStart: 10,
       hourEnd: 20,
       narrowWeekend: true,
-      visibleWeeksCount: 4,  // muestra 4 semanas = 1 mes
+      visibleWeeksCount: 4,
       hourFormatter: hour => `${hour}h`
     },
-    month: { visibleWeeksCount: 6 }, // si usas vista mes
+    month: { visibleWeeksCount: 6 },
     template: {
       time: schedule => schedule.title || 'Sin servicio'
     },
@@ -257,26 +257,31 @@ function cerrarModalEditar() {
   document.getElementById('form-editar-cita').reset();
 }
 
-// Validar hora para formulario nuevo
-function validarHora(e) {
-  const hora = e.target.value;
-  if (!horaPermitida(hora)) {
-    alert('Hora inválida. Sólo se permiten horas entre 10:00-13:00 y 16:00-20:00');
-    e.target.value = '';
+// Función para sumar 1 hora a un datetime
+function sumarHora(fechaStr, horaStr) {
+  const fecha = new Date(fechaStr + 'T' + horaStr);
+  fecha.setHours(fecha.getHours() + 1);
+  return fecha.toISOString().slice(0, 19);
+}
+
+// Validar horario (solo horas completas entre 10-13 y 16-20)
+function validarHora() {
+  const hora = this.value;
+  if (!hora) return;
+  const h = parseInt(hora.split(':')[0]);
+  if (!((h >= 10 && h < 13) || (h >= 16 && h < 20))) {
+    alert('Hora no válida. Solo permitido entre 10:00-13:00 y 16:00-20:00');
+    this.value = '';
   }
 }
-// Validar hora para formulario editar
-function validarHoraEditar(e) {
-  const hora = e.target.value;
-  if (!horaPermitida(hora)) {
-    alert('Hora inválida. Sólo se permiten horas entre 10:00-13:00 y 16:00-20:00');
-    e.target.value = '';
+function validarHoraEditar() {
+  const hora = this.value;
+  if (!hora) return;
+  const h = parseInt(hora.split(':')[0]);
+  if (!((h >= 10 && h < 13) || (h >= 16 && h < 20))) {
+    alert('Hora no válida. Solo permitido entre 10:00-13:00 y 16:00-20:00');
+    this.value = '';
   }
-}
-function horaPermitida(hora) {
-  if (!hora) return false;
-  const h = parseInt(hora.slice(0, 2));
-  return (h >= 10 && h < 13) || (h >= 16 && h < 20);
 }
 
 // Cargar citas desde API y mostrarlas en calendario
@@ -287,7 +292,7 @@ async function cargarEventos() {
         'X-API-Key': '{{ api_key }}'
       }
     });
-    if (!res.ok) throw new Error('Error cargando citas');
+    if (!res.ok) throw new Error('Error HTTP ' + res.status);
     const data = await res.json();
 
     citasGlobales = data.map(cita => ({
@@ -297,7 +302,7 @@ async function cargarEventos() {
       category: 'time',
       start: `${cita.fecha}T${cita.hora}`,
       end: sumarHora(cita.fecha, cita.hora),
-      raw: cita, // toda la info para editar
+      raw: cita,
       color: '#ffffff',
       bgColor: '#c466bc',
       borderColor: '#c466bc',
@@ -307,56 +312,52 @@ async function cargarEventos() {
     calendario.createSchedules(citasGlobales);
     mostrarHistorial(citasGlobales);
   } catch (e) {
-    alert('No se pudieron cargar las citas');
-    console.error(e);
+    alert('No se pudieron cargar las citas: ' + e.message);
+    console.error('Error cargando citas', e);
   }
 }
-function sumarHora(fecha, hora) {
-  const fechaHora = new Date(fecha + 'T' + hora);
-  fechaHora.setHours(fechaHora.getHours() + 1);
-  return fechaHora.toISOString().slice(0, 16);
-}
 
-// Mostrar historial de citas en lista debajo del calendario
+// Mostrar historial en div con formato
 function mostrarHistorial(citas) {
-  const cont = document.getElementById('historial-citas');
-  if (!cont) return;
-
-  if (citas.length === 0) {
-    cont.innerHTML = '<p>No hay citas programadas.</p>';
+  const div = document.getElementById('historial-citas');
+  div.innerHTML = '';
+  if (!citas.length) {
+    div.textContent = 'No hay citas registradas.';
     return;
   }
-
-  let html = '<ul>';
-  for (const c of citas) {
-    const fechaHora = new Date(c.start);
-    html += `<li><strong>${fechaHora.toLocaleDateString()} ${fechaHora.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</strong> - ${c.title} (${c.raw.cliente_nombre || 'Cliente'})</li>`;
-  }
-  html += '</ul>';
-  cont.innerHTML = html;
+  citas.forEach(cita => {
+    const fechaHora = cita.start.replace('T', ' ');
+    const elem = document.createElement('div');
+    elem.textContent = `${fechaHora} - ${cita.title} (Cliente ID: ${cita.raw.cliente_id})`;
+    elem.style.padding = '6px 0';
+    div.appendChild(elem);
+  });
 }
 
-// Mostrar/ocultar historial
+// Alternar visibilidad del historial
 function toggleHistorial() {
-  const cont = document.getElementById('historial-citas');
-  if (cont.style.display === 'none') {
-    cont.style.display = 'block';
+  const div = document.getElementById('historial-citas');
+  if (div.style.display === 'none') {
+    div.style.display = 'block';
+    this.textContent = 'Ocultar Historial';
   } else {
-    cont.style.display = 'none';
+    div.style.display = 'none';
+    this.textContent = 'Ver Historial de Citas';
   }
 }
 
-// Crear nueva cita (POST)
+// Crear cita (POST)
 async function crearCita(e) {
   e.preventDefault();
   const form = e.target;
-  const data = {
-    cliente_id: form.cliente_id.value,
-    fecha: form.fecha.value,
-    hora: form.hora.value,
-    servicio: form.servicio.value,
-    notas: form.notas.value,
-  };
+  const formData = new FormData(form);
+  const datos = Object.fromEntries(formData.entries());
+
+  // Validación extra: fecha y hora correctas
+  if (!datos.fecha || !datos.hora) {
+    alert('Fecha y hora son obligatorias');
+    return;
+  }
 
   try {
     const res = await fetch("{{ url_for('api_citas') }}", {
@@ -365,15 +366,13 @@ async function crearCita(e) {
         'Content-Type': 'application/json',
         'X-API-Key': '{{ api_key }}'
       },
-      body: JSON.stringify(data)
+      body: JSON.stringify(datos)
     });
-    if (!res.ok) throw new Error('Error al crear cita');
-
-    await cargarEventos();
+    if (!res.ok) throw new Error('Error al crear cita: ' + res.status);
     cerrarModal();
+    await cargarEventos();
   } catch (e) {
-    alert('Error al crear cita');
-    console.error(e);
+    alert('No se pudo crear la cita: ' + e.message);
   }
 }
 
@@ -381,56 +380,44 @@ async function crearCita(e) {
 async function editarCita(e) {
   e.preventDefault();
   const form = e.target;
-  const id = form.id.value;
-  const data = {
-    cliente_id: form.cliente_id.value,
-    fecha: form.fecha.value,
-    hora: form.hora.value,
-    servicio: form.servicio.value,
-    notas: form.notas.value,
-  };
+  const formData = new FormData(form);
+  const datos = Object.fromEntries(formData.entries());
 
   try {
-    const res = await fetch(`{{ url_for('api_citas') }}/${id}`, {
+    const res = await fetch(`{{ url_for('api_citas') }}/${datos.id}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
         'X-API-Key': '{{ api_key }}'
       },
-      body: JSON.stringify(data)
+      body: JSON.stringify(datos)
     });
-    if (!res.ok) throw new Error('Error al actualizar cita');
-
-    await cargarEventos();
+    if (!res.ok) throw new Error('Error al editar cita: ' + res.status);
     cerrarModalEditar();
+    await cargarEventos();
   } catch (e) {
-    alert('Error al actualizar cita');
-    console.error(e);
+    alert('No se pudo editar la cita: ' + e.message);
   }
 }
 
 // Eliminar cita (DELETE)
 async function eliminarCita() {
+  if (!confirm('¿Seguro que quieres cancelar esta cita?')) return;
   const id = document.getElementById('edit-id').value;
-  if (!id) return alert('No hay cita seleccionada para eliminar');
-
-  if (!confirm('¿Confirmas cancelar esta cita?')) return;
+  if (!id) return;
 
   try {
     const res = await fetch(`{{ url_for('api_citas') }}/${id}`, {
       method: 'DELETE',
-      headers: {
-        'X-API-Key': '{{ api_key }}'
-      }
+      headers: { 'X-API-Key': '{{ api_key }}' }
     });
-    if (!res.ok) throw new Error('Error al eliminar cita');
-
-    await cargarEventos();
+    if (!res.ok) throw new Error('Error al cancelar cita: ' + res.status);
     cerrarModalEditar();
+    await cargarEventos();
   } catch (e) {
-    alert('Error al cancelar cita');
-    console.error(e);
+    alert('No se pudo cancelar la cita: ' + e.message);
   }
 }
 </script>
 {% endblock %}
+
