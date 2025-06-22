@@ -158,7 +158,8 @@ li:hover {
   padding: 15px;
   box-shadow: 0 4px 12px rgba(162, 89, 198, 0.3);
   height: calc(100vh - 180px); /* altura dinámica, resta espacio para header y margen */
-  max-height: 100vh; /* no excede la ventana */
+  max-height: 100vh;
+  min-height: 500px ;/* no excede la ventana */
   overflow: hidden !important; /* quitar scroll interno */
   color: var(--text-dark);
   box-sizing: border-box;
@@ -294,11 +295,13 @@ footer {
 /* Líneas divisorias del calendario */
 .tui-full-calendar-timegrid-gridline {
   border-bottom: 1px solid var(--primary) !important;
+  height: 100% !important;
 }
 
 /* Color de las horas en la columna izquierda */
 .tui-full-calendar-timegrid-hour {
   color: var(--primary) !important;
+  min-height: 60px !important;
   font-weight: 600;
 }
 
