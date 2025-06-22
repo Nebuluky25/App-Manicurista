@@ -133,6 +133,7 @@ async def cliente_detalle(request: Request, id: UUID):
 
 # --- CITAS ---
 
+# Ruta para mostrar la página de citas con clientes y API key para JS
 @app.get("/citas", response_class=HTMLResponse)
 async def citas(request: Request):
     clientes_resp = supabase_client.table("clientes").select("id, nombre, apellidos").order("nombre").execute()
@@ -143,37 +144,41 @@ async def citas(request: Request):
         "api_key": SUPABASE_API_TOKEN,
     })
 
-@app.get("/citas/nueva", response_class=HTMLResponse)
-async def nueva_cita_form(request: Request, fecha: str = '', hora: str = ''):
-    clientes_resp = supabase_client.table("clientes").select("id, nombre, apellidos").order("nombre").execute()
-    clientes = clientes_resp.data or []
-    return templates.TemplateResponse("cita_form.html", {
-        "request": request,
-        "clientes": clientes,
-        "fecha": fecha,
-        "hora": hora
-    })
+# API para obtener citas (protegida por API key)
+@app.get("/api/citas", dependencies=[Depends(verify_api_key)])
+async def api_citas():
+    response = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas").execute()
 
+    eventos = []
+    if response.data:
+        for row in response.data:
+            hora = row.get("hora") or "00:00:00"
+            if len(hora) == 5:  # si hora formato HH:MM, añadir segundos
+                hora += ":00"
+            eventos.append({
+                "id": row["id"],
+                "title": row.get("servicio") or "Cita",
+                "start": f"{row['fecha']}T{hora}",
+                "extendedProps": {
+                    "cliente_id": row.get("cliente_id"),
+                    "notas": row.get("notas") or ""
+                }
+            })
+    return JSONResponse(eventos)
+
+# Crear nueva cita desde formulario
 @app.post("/citas/nueva")
 async def nueva_cita(
     cliente_id: UUID = Form(...),
     fecha: str = Form(...),
     hora: str = Form(...),
-    notas: Optional[str] = Form(None),
-    servicio: Optional[str] = Form(None)
+    notas: str = Form(None),
+    servicio: str = Form(None)
 ):
-    # Verificar cliente existe
+    # Verifica cliente
     cliente_check = supabase_client.table("clientes").select("id").eq("id", str(cliente_id)).execute()
     if not cliente_check.data:
         return JSONResponse({"error": "Cliente no encontrado"}, status_code=404)
-
-    # Validar formato fecha y hora
-    try:
-        datetime.strptime(fecha, '%Y-%m-%d')
-        datetime.strptime(hora, '%H:%M')
-    except ValueError:
-        return JSONResponse({"error": "Fecha o hora no válidas"}, status_code=400)
-
     result = supabase_client.table("citas").insert({
         "cliente_id": str(cliente_id),
         "fecha": fecha,
@@ -181,118 +186,9 @@ async def nueva_cita(
         "notas": notas,
         "servicio": servicio
     }).execute()
-
     if result.error:
         return JSONResponse({"error": "Error al crear cita"}, status_code=500)
-
     return RedirectResponse(url="/citas", status_code=status.HTTP_303_SEE_OTHER)
-
-@app.get("/citas/editar/{id}", response_class=HTMLResponse)
-async def editar_cita_form(request: Request, id: UUID):
-    cita_resp = supabase_client.table("citas").select("*").eq("id", str(id)).single().execute()
-    if not cita_resp.data:
-        return HTMLResponse("<h1>Cita no encontrada</h1>", status_code=404)
-
-    clientes_resp = supabase_client.table("clientes").select("id, nombre, apellidos").order("nombre").execute()
-    clientes = clientes_resp.data or []
-
-    return templates.TemplateResponse("cita_form.html", {
-        "request": request,
-        "cita": cita_resp.data,
-        "clientes": clientes
-    })
-
-@app.post("/citas/editar/{id}")
-async def editar_cita(
-    id: UUID,
-    cliente_id: UUID = Form(...),
-    fecha: str = Form(...),
-    hora: str = Form(...),
-    notas: Optional[str] = Form(None),
-    servicio: Optional[str] = Form(None)
-):
-    cliente_check = supabase_client.table("clientes").select("id").eq("id", str(cliente_id)).execute()
-    if not cliente_check.data:
-        return JSONResponse({"error": "Cliente no encontrado"}, status_code=404)
-
-    try:
-        datetime.strptime(fecha, '%Y-%m-%d')
-        datetime.strptime(hora, '%H:%M')
-    except ValueError:
-        return JSONResponse({"error": "Fecha o hora no válidas"}, status_code=400)
-
-    result = supabase_client.table("citas").update({
-        "cliente_id": str(cliente_id),
-        "fecha": fecha,
-        "hora": hora,
-        "notas": notas,
-        "servicio": servicio
-    }).eq("id", str(id)).execute()
-
-    if result.error:
-        return JSONResponse({"error": f"Error al editar cita: {result.error.message}"}, status_code=500)
-
-    if not result.data:
-        return JSONResponse({"error": "Cita no encontrada o sin cambios"}, status_code=404)
-
-    return RedirectResponse(url="/citas", status_code=status.HTTP_303_SEE_OTHER)
-
-@app.post("/citas/cancelar/{id}")
-async def cancelar_cita(id: UUID):
-    cita_check = supabase_client.table("citas").select("id").eq("id", str(id)).execute()
-    if not cita_check.data:
-        return JSONResponse({"error": "Cita no encontrada"}, status_code=404)
-
-    result = supabase_client.table("citas").delete().eq("id", str(id)).execute()
-    if result.error:
-        return JSONResponse({"error": "No se pudo cancelar la cita"}, status_code=500)
-
-    return RedirectResponse(url="/citas", status_code=status.HTTP_303_SEE_OTHER)
-
-# --- API para obtener citas (protección con API key) ---
-
-@app.get("/api/citas", dependencies=[Depends(verify_api_key)])
-async def api_citas(
-    start: Optional[datetime] = Query(None),
-    end: Optional[datetime] = Query(None)
-):
-    query = supabase_client.table("citas").select(
-        """
-        id,
-        cliente_id,
-        fecha,
-        hora,
-        notas,
-        servicio,
-        clientes(nombre, apellidos)
-        """
-    )
-
-    if start:
-        query = query.gte("fecha", start.strftime("%Y-%m-%d"))
-    if end:
-        query = query.lte("fecha", end.strftime("%Y-%m-%d"))
-
-    resp = query.execute()
-
-    if resp.error:
-        raise HTTPException(status_code=500, detail=resp.error.message)
-
-    # Mapear datos para frontend
-    citas = []
-    for c in resp.data:
-        cliente = c.get("clientes") or {}
-        citas.append({
-            "id": c["id"],
-            "cliente_id": c["cliente_id"],
-            "cliente_nombre": f"{cliente.get('nombre', '')} {cliente.get('apellidos', '')}".strip(),
-            "fecha": c["fecha"],
-            "hora": c["hora"],
-            "notas": c.get("notas"),
-            "servicio": c.get("servicio"),
-        })
-
-    return {"citas": citas}
 
 
 if __name__ == "__main__":
