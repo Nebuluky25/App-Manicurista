@@ -2,18 +2,21 @@
 {% block title %}Citas{% endblock %}
 {% block body_class %}citas-html{% endblock %}
 
-
-
-
 {% block content %}
 <h1>Calendario de Citas</h1>
 
-<h2 class="historial-citas-titulo">Historial de citas (vista mensual)</h2>
+<!-- Botón para cambiar vista semanal/mensual -->
+<button id="btn-historial-citas" style="margin-bottom: 15px; padding: 8px 12px; border-radius: 6px; background:#c466bc; color:#fff; border:none; cursor:pointer;">
+  Historial de Citas (vista mensual)
+</button>
 
 <div id="calendar"></div>
 
 <!-- Botón flotante para crear cita -->
-<button id="btn-crear-cita-flotante" onclick="openModal()">＋</button>
+<button id="btn-crear-cita-flotante" onclick="abrirModal()" 
+  style="position:fixed; bottom:30px; right:30px; background:#c466bc; border:none; border-radius:50%; width:50px; height:50px; font-size:28px; color:#fff; cursor:pointer; box-shadow: 0 4px 10px rgba(196,102,188,0.7);">
+  ＋
+</button>
 
 <!-- Modal crear cita -->
 <div id="modal" style="display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%);
@@ -34,7 +37,7 @@
     <label>Notas:<textarea id="notas" name="notas" rows="3"></textarea></label>
     <div style="display:flex; justify-content:space-between;">
       <button type="submit">Crear cita</button>
-      <button type="button" onclick="closeModal()">Cancelar</button>
+      <button type="button" onclick="cerrarModal()">Cancelar</button>
     </div>
   </form>
 </div>
@@ -59,10 +62,12 @@
     <label>Notas:<textarea id="edit-notas" name="notas" rows="3"></textarea></label>
     <div style="display:flex; justify-content:space-between;">
       <button type="submit">Guardar cambios</button>
-      <button type="button" onclick="closeEditModal()">Cancelar</button>
+      <button type="button" onclick="cerrarModalEditar()">Cancelar</button>
     </div>
   </form>
-  <button id="btn-eliminar-cita" style="margin-top:8px; background:#d9534f; color:#cf9fc7; border:none; padding:8px; border-radius:6px; width:100%;">Cancelar cita</button>
+  <button id="btn-eliminar-cita" style="margin-top:8px; background:#d9534f; color:#cf9fc7; border:none; padding:8px; border-radius:6px; width:100%; cursor:pointer;">
+    Cancelar cita
+  </button>
 </div>
 {% endblock %}
 
@@ -75,24 +80,28 @@
 
 <script>
 let calendario;
-let modoVista = 'semana';
+let modoVista = 'week';
 
 document.addEventListener('DOMContentLoaded', async () => {
   const contenedor = document.getElementById('calendar');
 
   calendario = new tui.Calendar(contenedor, {
-    defaultView: 'week',
+    defaultView: modoVista,
     taskView: false,
     scheduleView: ['time'],
     week: {
       startDayOfWeek: 1,
       workweek: true,
-      hourStart: 9,
-      hourEnd: 21,
-      narrowWeekend: true
+      hourStart: 10,
+      hourEnd: 20,
+      narrowWeekend: true,
+      visibleWeeksCount: 1
+    },
+    month: {
+      visibleWeeksCount: 6
     },
     template: {
-      time: cita => cita.title
+      time: (schedule) => schedule.title || schedule.service || ''
     }
   });
 
@@ -114,9 +123,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 // Cambia entre vista semanal y mensual
 function cambiarVista() {
-  modoVista = (modoVista === 'semana') ? 'mes' : 'semana';
+  if(modoVista === 'week'){
+    modoVista = 'month';
+    this.textContent = 'Volver a vista semanal';
+  } else {
+    modoVista = 'week';
+    this.textContent = 'Historial de Citas (vista mensual)';
+  }
   calendario.changeView(modoVista);
-  this.textContent = (modoVista === 'semana') ? 'Historial de Citas (vista mensual)' : 'Volver a vista semanal';
 }
 
 // Abre el modal para crear una nueva cita
@@ -134,7 +148,8 @@ function cerrarModal() {
 
 // Abre el modal para editar una cita existente
 function abrirModalEditar(cita) {
-  const datos = cita.raw;
+  const datos = cita.raw || cita;
+
   document.getElementById('modal-editar').style.display = 'block';
 
   document.getElementById('edit-id').value = datos.id;
@@ -150,6 +165,47 @@ function cerrarModalEditar() {
   document.getElementById('modal-editar').style.display = 'none';
   document.getElementById('form-editar-cita').reset();
 }
+
+async function cargarEventos() {
+  const res = await fetch("{{ request.url_for('api_citas') }}", {
+    headers: {
+      'x-api-key': '{{ api_key }}'
+    }
+  });
+
+  if(!res.ok) {
+    alert('Error cargando citas');
+    return;
+  }
+
+  const citas = await res.json();
+
+  // Limpiar eventos existentes
+  calendario.clear();
+
+  citas.forEach(cita => {
+    calendario.createSchedules([{
+      id: cita.id,
+      calendarId: '1',
+      title: cita.servicio || 'Sin servicio',
+      category: 'time',
+      dueDateClass: '',
+      start: `${cita.fecha}T${cita.hora}`,
+      end: calcularHoraFin(cita.hora),
+      raw: cita
+    }]);
+  });
+}
+
+// Calcula la hora de fin sumando 1 hora a la hora de inicio
+function calcularHoraFin(horaInicio) {
+  let [h, m] = horaInicio.split(':').map(Number);
+  h += 1;
+  if(h >= 24) h -= 24;
+  // Formatear a hh:mm:ss
+  return `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:00`;
+}
+
 async function crearCita(e) {
   e.preventDefault();
 
@@ -172,8 +228,8 @@ async function crearCita(e) {
   });
 
   if (res.ok) {
-    await loadEvents();
-    closeModal();
+    await cargarEventos();
+    cerrarModal();
   } else {
     alert('Error creando cita');
   }
@@ -202,8 +258,8 @@ async function editarCita(e) {
   });
 
   if (res.ok) {
-    await loadEvents();
-    closeEditModal();
+    await cargarEventos();
+    cerrarModalEditar();
   } else {
     alert('Error editando cita');
   }
@@ -222,8 +278,8 @@ async function eliminarCita() {
   });
 
   if (res.ok) {
-    await loadEvents();
-    closeEditModal();
+    await cargarEventos();
+    cerrarModalEditar();
   } else {
     alert('Error cancelando cita');
   }
