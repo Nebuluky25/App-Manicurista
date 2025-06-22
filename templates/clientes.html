@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Clientes{% endblock %}
-{% block body_class %}clientes-html{% endblock %}  
+{% block body_class %}clientes-html{% endblock %}  {# coincide con tu CSS body.clientes #}
 
 {% block content %}
 <main class="content marco">  {# clase marco para borde, content para estilos #}
@@ -67,22 +67,16 @@
 
 {% block extra_js %}
 <script>
-  document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('btn-toggle-historial').addEventListener('click', () => {
+    const divHistorial = document.getElementById('historialClientes');
     const btn = document.getElementById('btn-toggle-historial');
-    if (!btn) {
-      console.error("Botón 'btn-toggle-historial' no encontrado");
-      return;
+    if (divHistorial.style.display === 'none' || divHistorial.style.display === '') {
+      divHistorial.style.display = 'block';
+      btn.setAttribute('aria-expanded', 'true');
+    } else {
+      divHistorial.style.display = 'none';
+      btn.setAttribute('aria-expanded', 'false');
     }
-    btn.addEventListener('click', () => {
-      const divHistorial = document.getElementById('historialClientes');
-      if (divHistorial.style.display === 'none' || divHistorial.style.display === '') {
-        divHistorial.style.display = 'block';
-        btn.setAttribute('aria-expanded', 'true');
-      } else {
-        divHistorial.style.display = 'none';
-        btn.setAttribute('aria-expanded', 'false');
-      }
-    });
   });
 </script>
 {% endblock %}
