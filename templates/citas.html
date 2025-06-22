@@ -185,7 +185,9 @@ async function loadEvents() {
   const events = await res.json();
 
   const schedules = events.map(e => {
-    const start = `${e.fecha}T${e.hora.length === 5 ? e.hora + ':00' : e.hora}`;
+    const horaRaw = e.hora || "00:00";
+    const hora = horaRaw.length === 5 ? horaRaw + ':00' : horaRaw;
+    const start = `${e.fecha}T${hora}`;
     const endDate = new Date(new Date(start).getTime() + 60 * 60 * 1000);
     const end = endDate.toISOString().slice(0,19);
 
