@@ -23,7 +23,7 @@ html, body {
 
 /* BASE - Escritorio */
 header {
-  width: 100%;
+  width: max-content;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -53,9 +53,9 @@ nav {
 }
 
 /* BASE - Móvil */
-@media (max-width: 600px) {
+@media (max-width: 700px) {
   .logo {
-    max-width: 318%;
+    max-width: 400%;
     margin-bottom: 116px;
   }
 
@@ -70,6 +70,13 @@ nav {
   }
 }
 /* CLIENTES - Escritorio */
+header {
+  width: max-content;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
 .content {
   max-height: calc(100vh - 250px);
   overflow-y: auto;
@@ -85,7 +92,7 @@ ul {
 }
 
 li {
-  background: #fff;
+  background: #cc3eca;
   margin-bottom: 8px;
   padding: 8px 12px;
   border-radius: 4px;
@@ -103,6 +110,7 @@ li {
   }
 }
 /* CITAS - Escritorio */
+
 #calendar {
   background: var(--light-bg);
   border-radius: 12px;
