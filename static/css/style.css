@@ -1,10 +1,10 @@
 :root {
-  --primary: #f040f0;        /* Color principal / botones */
-  --secondary: #c466bc;      /* Color secundario / hover */
-  --accent: #efbce7;         /* Color acento / fondos */
-  --light-bg: #f8e1f4;       /* Fondo claro general */
-  --text-light: #f1c6f1;     /* Texto claro */
-  --text-dark: #333;         /* Texto oscuro */
+  --primary: #f040f0;
+  --secondary: #c466bc;
+  --accent: #efbce7;
+  --light-bg: #f8e1f4;
+  --text-light: #f1c6f1;
+  --text-dark: #333;
   --border-radius: 12px;
 }
 
@@ -14,8 +14,7 @@
 }
 
 html, body {
-  margin: 0;
-  padding: 0;
+  margin: 0; padding: 0;
   font-family: Arial, sans-serif;
   background: var(--light-bg);
   color: var(--text-dark);
@@ -23,11 +22,10 @@ html, body {
   width: 100%;
 }
 
-/* Body según página */
-/* BASE (home u otra) */
+/* BODY SEGÚN PÁGINA */
 body.base-html header {
   background: var(--light-bg);
-  border-color: var(--primary);
+  border-bottom: 6px solid var(--primary);
   box-shadow: 0 4px 15px rgba(160, 64, 240, 0.4);
 }
 
@@ -37,13 +35,9 @@ body.base-html .logo {
   max-height: 120px;
 }
 
-
-
-
-/* CLIENTES */
 body.clientes-html header {
   background: var(--accent);
-  border-color: var(--secondary);
+  border-bottom: 6px solid var(--secondary);
   box-shadow: 0 4px 20px rgba(196, 102, 188, 0.5);
 }
 
@@ -53,11 +47,9 @@ body.clientes-html .logo {
   max-height: 100px;
 }
 
-
-/* CITAS */
 body.citas-html header {
   background: var(--primary);
-  border-color: var(--accent);
+  border-bottom: 6px solid var(--accent);
   box-shadow: 0 4px 25px rgba(240, 64, 240, 0.6);
 }
 
@@ -66,7 +58,6 @@ body.citas-html .logo {
   box-shadow: 0 0 30px var(--text-light);
   max-height: 130px;
 }
-
 
 /* Navegación */
 nav {
@@ -80,7 +71,7 @@ nav {
 
 nav a, button {
   background: var(--primary);
-  color: rgb(229, 91, 239);
+  color: var(--text-light);
   padding: 12px 24px;
   border-radius: 40px;
   border: none;
@@ -186,21 +177,22 @@ footer {
     max-height: 90px;
     margin-bottom: 15px;
   }
-   
-  /* Opcional: ajustes específicos por página en móvil */
+
+  /* Ajustes específicos por página en móvil */
   body.base-html .logo {
     border-width: 6px;
+    border-style: solid;
   }
 
   body.clientes-html .logo {
     border-width: 4px;
+    border-style: solid;
   }
 
   body.citas-html .logo {
     border-width: 8px;
+    border-style: solid;
   }
-
-
 
   nav {
     gap: 18px;
@@ -215,19 +207,16 @@ footer {
     box-shadow: 0 3px 10px rgba(240, 64, 240, 0.4);
   }
 
-  /* Contenido */
   .content {
     padding: 15px 10px;
     min-height: auto;
   }
 
-  /* Lista items */
   li {
     font-size: 1.1rem;
     padding: 12px 16px;
   }
 
-  /* Calendario */
   #calendar {
     height: 450px;
   }
