@@ -82,7 +82,7 @@
 
 <script>
 let calendario;
-let citasGlobales = [];  // Guardar citas globalmente
+let citasGlobales = [];
 let modoVista = 'week';
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -125,7 +125,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('btn-eliminar-cita').addEventListener('click', eliminarCita);
 });
 
-// Funciones para abrir/cerrar modales
 function abrirModal(fecha = '', hora = '') {
   document.getElementById('modal').style.display = 'block';
   document.getElementById('fecha').value = fecha;
@@ -153,42 +152,48 @@ function cerrarModalEditar() {
   document.getElementById('form-editar-cita').reset();
 }
 
-// Carga las citas de la API y las pone en el calendario y en la variable global
-async function cargarEventos() {
-  const res = await fetch("{{ request.url_for('api_citas') }}", {
-    headers: { 'x-api-key': '{{ api_key }}' }
-  });
-
-  if (!res.ok) {
-    alert('Error cargando citas');
-    return;
-  }
-
-  citasGlobales = await res.json();  // Guardamos globalmente
-  calendario.clear();
-
-  citasGlobales.forEach(cita => {
-    calendario.createSchedules([{
-      id: cita.id,
-      calendarId: '1',
-      title: cita.servicio || 'Sin servicio',
-      category: 'time',
-      start: `${cita.fecha}T${cita.hora}`,
-      end: calcularHoraFin(cita.hora),
-      raw: cita
-    }]);
-  });
-}
-
-// Suma 1 hora a la hora inicial para la cita
+// Nueva versión mejorada de calcularHoraFin
 function calcularHoraFin(horaInicio) {
-  let [h, m] = horaInicio.split(':').map(Number);
-  h += 1;
-  if (h >= 24) h -= 24;
-  return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:00`;
+  if (!horaInicio) return null;
+  const [hora, minutos] = horaInicio.split(':').map(Number);
+  if (isNaN(hora) || isNaN(minutos)) return null;
+
+  let fechaFin = new Date();
+  fechaFin.setHours(hora + 1, minutos, 0, 0); // Suma 1 hora
+  const h = fechaFin.getHours().toString().padStart(2, '0');
+  const m = fechaFin.getMinutes().toString().padStart(2, '0');
+  return `${h}:${m}`;
 }
 
-// Crear nueva cita (POST)
+async function cargarEventos() {
+  try {
+    const res = await fetch("{{ request.url_for('api_citas') }}", {
+      headers: { 'x-api-key': '{{ api_key }}' }
+    });
+    if (!res.ok) throw new Error('Error cargando citas');
+    const citas = await res.json();
+
+    citasGlobales = citas.map(cita => {
+      const horaFin = calcularHoraFin(cita.hora);
+      return {
+        id: cita.id,
+        calendarId: '1',
+        title: cita.servicio || 'Sin servicio',
+        category: 'time',
+        start: `${cita.fecha}T${cita.hora}`,
+        end: horaFin ? `${cita.fecha}T${horaFin}` : undefined,
+        raw: cita,
+      };
+    });
+
+    calendario.clear();
+    calendario.createSchedules(citasGlobales);
+  } catch (error) {
+    console.error('Error cargando citas:', error);
+    alert('Error cargando citas');
+  }
+}
+
 async function crearCita(e) {
   e.preventDefault();
   const form = e.target;
@@ -214,7 +219,6 @@ async function crearCita(e) {
   }
 }
 
-// Editar cita existente (PUT)
 async function editarCita(e) {
   e.preventDefault();
   const form = e.target;
@@ -241,7 +245,6 @@ async function editarCita(e) {
   }
 }
 
-// Cancelar cita (DELETE)
 async function eliminarCita() {
   const id = document.getElementById('edit-id').value;
   if (!confirm('¿Quieres cancelar esta cita?')) return;
@@ -259,39 +262,35 @@ async function eliminarCita() {
   }
 }
 
-// Mostrar/ocultar historial usando citasGlobales y actualizando texto botón
 function toggleHistorial() {
-  const btn = document.getElementById('btn-historial-citas');
-  const divHistorial = document.getElementById('historial-citas');
-
-  if (divHistorial.style.display === 'none' || divHistorial.style.display === '') {
-    // Mostrar historial
-    divHistorial.style.display = 'block';
-    btn.textContent = 'Ocultar Historial de Citas';
-
-    if (citasGlobales.length === 0) {
-      divHistorial.innerHTML = '<p>No hay citas.</p>';
-    } else {
-      // Ordenar por fecha descendente
-      let citasOrdenadas = [...citasGlobales].sort((a,b) => b.fecha.localeCompare(a.fecha) || b.hora.localeCompare(a.hora));
-
-      let html = '<h2>Historial de Citas</h2><ul style="list-style:none; padding-left:0;">';
-      citasOrdenadas.forEach(cita => {
-        let fechaHora = `${cita.fecha} ${cita.hora}`;
-        html += `<li style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid #ccc;">
-          <strong>Fecha:</strong> ${fechaHora}<br>
-          <strong>Cliente:</strong> ${cita.cliente_nombre || cita.cliente_id}<br>
-          <strong>Servicio:</strong> ${cita.servicio || '-'}<br>
-          <strong>Notas:</strong> ${cita.notas || '-'}
-        </li>`;
-      });
-      html += '</ul>';
-      divHistorial.innerHTML = html;
-    }
+  const div = document.getElementById('historial-citas');
+  if (div.style.display === 'none') {
+    mostrarHistorial();
+    div.style.display = 'block';
   } else {
-    // Ocultar historial
-    divHistorial.style.display = 'none';
-    btn.textContent = 'Ver Historial de Citas';
+    div.style.display = 'none';
+  }
+}
+
+async function mostrarHistorial() {
+  try {
+    const res = await fetch("{{ request.url_for('api_citas') }}", {
+      headers: { 'x-api-key': '{{ api_key }}' }
+    });
+    if (!res.ok) throw new Error('Error cargando historial');
+    const citas = await res.json();
+
+    const div = document.getElementById('historial-citas');
+    div.innerHTML = '<h2>Historial de Citas</h2><ul style="list-style:none; padding:0;">' +
+      citas.map(cita => {
+        return `<li style="border-bottom:1px solid #c466bc; padding:8px 0;">
+          <b>${cita.fecha} ${cita.hora}</b> - ${cita.servicio || 'Sin servicio'}<br>
+          Cliente: ${cita.cliente_id}<br>
+          Notas: ${cita.notas || ''}
+        </li>`;
+      }).join('') + '</ul>';
+  } catch (error) {
+    console.error('Error cargando historial:', error);
   }
 }
 </script>

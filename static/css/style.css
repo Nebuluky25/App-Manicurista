@@ -157,19 +157,19 @@ li:hover {
   border-radius: var(--border-radius);
   padding: 15px;
   box-shadow: 0 4px 12px rgba(162, 89, 198, 0.3);
-  height: calc(100vh - 180px); /* altura dinámica, resta espacio para header y margen */
-  max-height: 100vh;
-  min-height: 500px ;/* no excede la ventana */
-  overflow: hidden !important; /* quitar scroll interno */
+  height: auto;
+  max-height: 500px;
+  min-height: p80vh ;/* no excede la ventana */
+  overflow: visible !important; /* quitar scroll interno */
   color: var(--text-dark);
-  box-sizing: border-box;
+  
 }
 /* Ajuste calendario en móvil */
 @media (max-width: 700px) {
   #calendar {
-    height: calc(100vh - 140px); /* menos margen en móvil para que quede visible */
-    padding: 10px;
-    overflow: hidden !important;
+    height: calc(100vh - 140px); /* En móvil, altura casi total menos espacio superior/inferior */
+    padding: 10px;               /* Menos padding para aprovechar espacio */
+    overflow: hidden !important; /* Ocultar scroll o desbordes en móvil */
   }
 }
 
