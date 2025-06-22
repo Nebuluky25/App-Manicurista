@@ -1,17 +1,13 @@
-:root {
-  --primary: #f040f0;
-  --secondary: #c466bc;
-  --accent: #efbce7;
-  --light-bg: #f8e1f4;
-  --text-light: #f1c6f1;
-  --text-dark: #333;
-  --border-radius: 12px;
+root {
+    --primary: rgb(111 75 111 / 40%);
+    --secondary: #c466bc;
+    /* --accent: #efbce7; */
+    --light-bg: #f8e1f4;
+    --text-light: #f1c6f1;
+    /* --text-dark: #333; */
+    --border-radius: 12px;
 }
-
 /* Reset y reglas generales */
-*, *::before, *::after {
-  box-sizing: border-box;
-}
 
 html, body {
   margin: 0; padding: 0;
@@ -24,9 +20,9 @@ html, body {
 
 /* BODY SEGÚN PÁGINA */
 body.base-html header {
-  background: var(--light-bg);
-  border-bottom: 6px solid var(--primary);
-  box-shadow: 0 4px 15px rgba(160, 64, 240, 0.4);
+  background: #b486ad;
+  border-bottom:#825d82;
+  box-shadow: 0 8px 10px rgb(4 2 6 / 40%);;
 }
 
 body.base-html .logo {
@@ -93,7 +89,7 @@ nav a:hover, button:hover {
   max-width: 1200px;
   margin: 20px auto;
   padding: 10px 20px;
-  background: white;
+  background: rgb(193, 144, 183);
   border-radius: var(--border-radius);
   box-shadow: 0 4px 12px rgba(162, 89, 198, 0.1);
   min-height: calc(100vh - 250px);
