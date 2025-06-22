@@ -112,62 +112,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('btn-eliminar-cita').addEventListener('click', eliminarCita);
 });
 
-async function loadEvents() {
-  const url = "{{ request.url_for('api_citas') }}";
-  const apiKey = "{{ api_key }}";
-
-  console.log('Fetch URL:', url);
-  console.log('API Key:', apiKey);
-
-  try {
-    const res = await fetch(url, {
-      headers: { "x-api-key": apiKey }
-    });
-
-    if (!res.ok) {
-      alert('Error cargando citas: ' + res.status);
-      const errorText = await res.text();
-      console.error('Error response:', errorText);
-      return;
-    }
-
-    const events = await res.json();
-    console.log('Eventos recibidos:', events);
-
-    const schedules = events.map(e => {
-      // Manejo de la hora: asegurar formato hh:mm:ss
-      let horaRaw = e.hora || "00:00";
-      if (horaRaw.length === 5) {
-        horaRaw += ':00';
-      }
-      // Formato ISO para fecha + hora
-      const start = `${e.fecha}T${horaRaw}`;
-
-      // Sumar 1 hora para el fin (asumiendo duración 1h)
-      const endDate = new Date(new Date(start).getTime() + 60 * 60 * 1000);
-      const end = endDate.toISOString().slice(0, 19);
-
-      return {
-        id: e.id,
-        calendarId: '1',
-        title: e.servicio || "Sin servicio",
-        category: 'time',
-        dueDateClass: '',
-        start: start,
-        end: end,
-        raw: e,
-        isReadOnly: false
-      };
-    });
-
-    calendar.clear();
-    calendar.createSchedules(schedules);
-
-  } catch (error) {
-    console.error('Error en loadEvents:', error);
-    alert('Error inesperado cargando citas');
-  }
-}
 
 function toggleView() {
   viewMode = (viewMode === 'week') ? 'month' : 'week';

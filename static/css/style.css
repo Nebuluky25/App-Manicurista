@@ -1,10 +1,10 @@
 root {
     --primary: rgb(111 75 111 / 40%);
     --secondary: #c466bc;
-    /* --accent: #efbce7; */
+     --accent: #efbce7; 
     --light-bg: #f8e1f4;
     --text-light: #f1c6f1;
-    /* --text-dark: #333; */
+    --text-dark: #333; 
     --border-radius: 12px;
 }
 /* Reset y reglas generales */
@@ -12,8 +12,8 @@ root {
 html, body {
   margin: 0; padding: 0;
   font-family: Arial, sans-serif;
-  background: var(--light-bg);
-  color: var(--text-dark);
+  background: rgb(111 75 111 / 40%);
+  color: #c466bc ;
   height: 100%;
   width: 100%;
 }
