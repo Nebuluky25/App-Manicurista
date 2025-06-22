@@ -168,7 +168,8 @@ async function cargarEventos() {
       calendario.createSchedules([{
         id: cita.id,
         calendarId: '1',
-        title: cita.servicio || 'Sin servicio',
+        // Aquí mostramos cliente_nombre y servicio juntos
+        title: `${cita.cliente_nombre || 'Cliente'} - ${cita.servicio || 'Sin servicio'}`,
         category: 'time',
         start: `${cita.fecha}T${cita.hora}`,
         end: moment(`${cita.fecha}T${cita.hora}`).add(1, 'hour').toISOString(),
@@ -271,6 +272,7 @@ function mostrarHistorial() {
   }
   const items = citasGlobales.map(cita => {
     return `<div style="border-bottom: 1px solid #ccc; padding: 8px 0;">
+      <strong>Cliente:</strong> ${cita.cliente_nombre || 'Desconocido'} <br>
       <strong>Fecha:</strong> ${cita.fecha} <strong>Hora:</strong> ${cita.hora} <br>
       <strong>Servicio:</strong> ${cita.servicio || 'Sin servicio'} <br>
       <strong>Notas:</strong> ${cita.notas || '-'}
@@ -278,5 +280,4 @@ function mostrarHistorial() {
   });
   div.innerHTML = items.join('');
 }
-</script>
-{% endblock %}
+

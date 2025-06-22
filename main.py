@@ -298,25 +298,39 @@ async def api_citas(
 
     return JSONResponse(content=eventos)
 
-# API para crear cita vía JS (protegida con API key)
 @app.post("/api/citas", dependencies=[Depends(verify_api_key)])
-async def crear_cita(
-    cliente_id: UUID = Form(...),
-    fecha: str = Form(...),
-    hora: str = Form(...),
-    notas: Optional[str] = Form(None),
-    servicio: Optional[str] = Form(None)
-):
+async def crear_cita(request: Request):
+    data = await request.json()
+
+    cliente_id = data.get("cliente_id")
+    fecha = data.get("fecha")
+    hora = data.get("hora")
+    notas = data.get("notas")
+    servicio = data.get("servicio")
+
+    # Validación básica
+    if not cliente_id or not fecha or not hora:
+        return JSONResponse({"error": "Faltan campos obligatorios"}, status_code=400)
+
+    # Validar que cliente_id sea un UUID válido
+    try:
+        cliente_id = UUID(cliente_id)
+    except ValueError:
+        return JSONResponse({"error": "cliente_id no es un UUID válido"}, status_code=400)
+
+    # Validar que el cliente exista
     cliente_check = supabase_client.table("clientes").select("id").eq("id", str(cliente_id)).execute()
     if not cliente_check.data:
         return JSONResponse({"error": "Cliente no encontrado"}, status_code=404)
 
+    # Validar formato de fecha y hora
     try:
         datetime.strptime(fecha, '%Y-%m-%d')
         datetime.strptime(hora, '%H:%M')
     except ValueError:
         return JSONResponse({"error": "Fecha o hora no válidas"}, status_code=400)
 
+    # Insertar en Supabase
     result = supabase_client.table("citas").insert({
         "cliente_id": str(cliente_id),
         "fecha": fecha,
@@ -329,8 +343,6 @@ async def crear_cita(
         return JSONResponse({"error": "Error al crear la cita"}, status_code=500)
 
     return JSONResponse({"message": "Cita creada"}, status_code=201)
-
-
 
 
 if __name__ == "__main__":
