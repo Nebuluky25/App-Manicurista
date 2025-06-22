@@ -168,7 +168,6 @@ async function cargarEventos() {
       calendario.createSchedules([{
         id: cita.id,
         calendarId: '1',
-        // Aquí mostramos cliente_nombre y servicio juntos
         title: `${cita.cliente_nombre || 'Cliente'} - ${cita.servicio || 'Sin servicio'}`,
         category: 'time',
         start: `${cita.fecha}T${cita.hora}`,
@@ -280,4 +279,5 @@ function mostrarHistorial() {
   });
   div.innerHTML = items.join('');
 }
-
+</script>
+{% endblock %}
