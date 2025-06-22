@@ -170,12 +170,12 @@ async def nueva_cita(
     notas: Optional[str] = Form(None),
     servicio: Optional[str] = Form(None)
 ):
-    # Comprobar que cliente existe
+    # Validar cliente
     cliente_check = supabase_client.table("clientes").select("id").eq("id", str(cliente_id)).execute()
     if not cliente_check.data:
         return JSONResponse({"error": "Cliente no encontrado"}, status_code=404)
 
-    # Validar fecha y hora (formato)
+    # Validar formato fecha y hora
     try:
         datetime.strptime(fecha, '%Y-%m-%d')
         datetime.strptime(hora, '%H:%M')
@@ -258,7 +258,7 @@ async def cancelar_cita(id: UUID):
 
     return RedirectResponse(url="/citas", status_code=status.HTTP_303_SEE_OTHER)
 
-# API para obtener citas  - protegida con API key
+# API para obtener citas (protegida con API key)
 @app.get("/api/citas", dependencies=[Depends(verify_api_key)])
 async def api_citas(
     start: Optional[datetime] = Query(None),
@@ -273,14 +273,13 @@ async def api_citas(
         for row in response.data:
             hora = row.get("hora") or "00:00:00"
             if len(hora) == 5:
-                hora += ":00"  # añadir segundos si falta
+                hora += ":00"  # Añadir segundos si faltan
 
             try:
                 fecha_cita = datetime.fromisoformat(row['fecha'])
             except Exception:
                 continue
 
-            # Filtrar por rango si se pasa start y end
             if start and end:
                 start_naive = start.replace(tzinfo=None)
                 end_naive = end.replace(tzinfo=None)
