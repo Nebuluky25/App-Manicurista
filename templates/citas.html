@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Citas{% endblock %}
-{% block body_class %}c-html{% endblock %}
+{% block body_class %}citas-html{% endblock %}
 
 
 
@@ -8,7 +8,7 @@
 {% block content %}
 <h1>Calendario de Citas</h1>
 
-<button id="btn-historial-citas" type="button">Historial de Citas (vista mensual)</button>
+<h2 class="historial-citas-titulo">Historial de citas (vista mensual)</h2>
 
 <div id="calendar"></div>
 
@@ -74,13 +74,13 @@
 <script src="https://uicdn.toast.com/tui-calendar/latest/tui-calendar.min.js"></script>
 
 <script>
-let calendar;
-let viewMode = 'week';
+let calendario;
+let modoVista = 'semana';
 
 document.addEventListener('DOMContentLoaded', async () => {
-  const container = document.getElementById('calendar');
+  const contenedor = document.getElementById('calendar');
 
-  calendar = new tui.Calendar(container, {
+  calendario = new tui.Calendar(contenedor, {
     defaultView: 'week',
     taskView: false,
     scheduleView: ['time'],
@@ -92,96 +92,64 @@ document.addEventListener('DOMContentLoaded', async () => {
       narrowWeekend: true
     },
     template: {
-      time: schedule => schedule.title
+      time: cita => cita.title
     }
   });
 
-  await loadEvents();
+  await cargarEventos();
 
-  calendar.on('selectTime', ev => {
-    const fecha = ev.start._date.toISOString().slice(0,10);
-    const hora = ev.start._date.toTimeString().slice(0,5);
-    openModal(fecha, hora);
+  calendario.on('selectTime', evento => {
+    const fecha = evento.start._date.toISOString().slice(0, 10);
+    const hora = evento.start._date.toTimeString().slice(0, 5);
+    abrirModal(fecha, hora);
   });
 
-  calendar.on('clickSchedule', ev => openEditarModal(ev.schedule));
+  calendario.on('clickSchedule', evento => abrirModalEditar(evento.schedule));
 
-  document.getElementById('btn-historial-citas').addEventListener('click', toggleView);
+  document.getElementById('btn-historial-citas').addEventListener('click', cambiarVista);
   document.getElementById('form-nueva-cita').addEventListener('submit', crearCita);
   document.getElementById('form-editar-cita').addEventListener('submit', editarCita);
   document.getElementById('btn-eliminar-cita').addEventListener('click', eliminarCita);
 });
 
-async function loadEvents() {
-  const res = await fetch("{{ request.url_for('api_citas') }}", {
-    headers: { "x-api-key": "{{ api_key }}" }
-  });
-
-  if (!res.ok) {
-    alert('Error cargando citas');
-    return;
-  }
-
-  const events = await res.json();
-
-  const schedules = events.map(e => {
-    const horaRaw = e.hora || "00:00";
-    const hora = horaRaw.length === 5 ? horaRaw + ':00' : horaRaw;
-    const start = `${e.fecha}T${hora}`;
-    const endDate = new Date(new Date(start).getTime() + 60 * 60 * 1000);
-    const end = endDate.toISOString().slice(0,19);
-
-    return {
-      id: e.id,
-      calendarId: '1',
-      title: e.servicio || "Sin servicio",
-      category: 'time',
-      dueDateClass: '',
-      start: start,
-      end: end,
-      raw: e,
-      isReadOnly: false
-    };
-  });
-
-  calendar.clear();
-  calendar.createSchedules(schedules);
+// Cambia entre vista semanal y mensual
+function cambiarVista() {
+  modoVista = (modoVista === 'semana') ? 'mes' : 'semana';
+  calendario.changeView(modoVista);
+  this.textContent = (modoVista === 'semana') ? 'Historial de Citas (vista mensual)' : 'Volver a vista semanal';
 }
 
-function toggleView() {
-  viewMode = (viewMode === 'week') ? 'month' : 'week';
-  calendar.changeView(viewMode);
-  this.textContent = (viewMode === 'week') ? 'Historial de Citas (vista mensual)' : 'Volver a vista semanal';
-}
-
-function openModal(fecha = '', hora = '') {
+// Abre el modal para crear una nueva cita
+function abrirModal(fecha = '', hora = '') {
   document.getElementById('modal').style.display = 'block';
   document.getElementById('fecha').value = fecha;
   document.getElementById('hora').value = hora;
 }
 
-function closeModal() {
+// Cierra el modal de nueva cita y resetea el formulario
+function cerrarModal() {
   document.getElementById('modal').style.display = 'none';
   document.getElementById('form-nueva-cita').reset();
 }
 
-function openEditarModal(schedule) {
-  const raw = schedule.raw;
+// Abre el modal para editar una cita existente
+function abrirModalEditar(cita) {
+  const datos = cita.raw;
   document.getElementById('modal-editar').style.display = 'block';
 
-  document.getElementById('edit-id').value = raw.id;
-  document.getElementById('edit-cliente').value = raw.cliente_id;
-  document.getElementById('edit-fecha').value = raw.fecha;
-  document.getElementById('edit-hora').value = raw.hora.slice(0,5);
-  document.getElementById('edit-servicio').value = raw.servicio || '';
-  document.getElementById('edit-notas').value = raw.notas || '';
+  document.getElementById('edit-id').value = datos.id;
+  document.getElementById('edit-cliente').value = datos.cliente_id;
+  document.getElementById('edit-fecha').value = datos.fecha;
+  document.getElementById('edit-hora').value = datos.hora.slice(0, 5);
+  document.getElementById('edit-servicio').value = datos.servicio || '';
+  document.getElementById('edit-notas').value = datos.notas || '';
 }
 
-function closeEditModal() {
+// Cierra el modal de edición y resetea el formulario
+function cerrarModalEditar() {
   document.getElementById('modal-editar').style.display = 'none';
   document.getElementById('form-editar-cita').reset();
 }
-
 async function crearCita(e) {
   e.preventDefault();
 
@@ -261,4 +229,5 @@ async function eliminarCita() {
   }
 }
 </script>
+
 {% endblock %}
