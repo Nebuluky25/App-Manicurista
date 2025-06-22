@@ -5,38 +5,113 @@
 {% block content %}
 <h1>Calendario de Citas</h1>
 
-<!-- Selector vista calendario -->
 <label for="select-vista">Vista: </label>
 <select id="select-vista">
   <option value="month" selected>Mes</option>
   <option value="week">Semana</option>
 </select>
 
-<button id="btn-historial-citas" class="btn-historial">
-  Ver Historial de Citas
-</button>
+<button id="btn-historial-citas" class="btn-historial">Ver Historial de Citas</button>
 
 <div id="calendar" style="max-width: 1200px; height: 800px; margin: auto;"></div>
 
-<!-- Historial de citas -->
-<div id="historial-citas" class="historial-citas" style="display: none;"></div>
+<div id="historial-citas" class="historial-citas" style="display: none; max-width: 1200px; margin: 20px auto; font-family: Arial, sans-serif;">
+  <h2>Historial de Citas</h2>
+  <table id="tabla-historial" border="1" cellpadding="8" cellspacing="0" style="width: 100%; border-collapse: collapse;">
+    <thead>
+      <tr style="background-color: #4A90E2; color: white;">
+        <th>Fecha</th>
+        <th>Hora</th>
+        <th>Cliente</th>
+        <th>Servicio</th>
+        <th>Notas</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
 
-<!-- Resto del contenido (modales, botones) igual -->
+<!-- Modal Nueva Cita -->
+<div id="modal-nueva-cita" class="modal" style="display:none;">
+  <div class="modal-content">
+    <span class="close" id="cerrar-nueva-cita">&times;</span>
+    <h2>Nueva Cita</h2>
+    <form id="form-nueva-cita">
+      <label for="cliente_id">Cliente:</label><br/>
+      <select id="cliente_id" name="cliente_id" required>
+        <option value="">Seleccione un cliente</option>
+        {% for cliente in clientes %}
+        <option value="{{ cliente.id }}">{{ cliente.nombre }} {{ cliente.apellidos }}</option>
+        {% endfor %}
+      </select><br/><br/>
 
-...
+      <label for="fecha">Fecha:</label><br/>
+      <input type="date" id="fecha" name="fecha" required /><br/><br/>
+
+      <label for="hora">Hora:</label><br/>
+      <select id="hora" name="hora" required>
+        <option value="">Seleccione una hora</option>
+        <!-- Horas se llenan con JS -->
+      </select><br/><br/>
+
+      <label for="servicio">Servicio:</label><br/>
+      <input type="text" id="servicio" name="servicio" maxlength="100" /><br/><br/>
+
+      <label for="notas">Notas:</label><br/>
+      <textarea id="notas" name="notas" rows="3" maxlength="250"></textarea><br/><br/>
+
+      <button type="submit">Crear Cita</button>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Editar Cita -->
+<div id="modal-editar-cita" class="modal" style="display:none;">
+  <div class="modal-content">
+    <span class="close" id="cerrar-editar-cita">&times;</span>
+    <h2>Editar Cita</h2>
+    <form id="form-editar-cita">
+      <input type="hidden" id="edit-id" name="id" />
+      <label for="edit-cliente_id">Cliente:</label><br/>
+      <select id="edit-cliente_id" name="cliente_id" required>
+        <option value="">Seleccione un cliente</option>
+        {% for cliente in clientes %}
+        <option value="{{ cliente.id }}">{{ cliente.nombre }} {{ cliente.apellidos }}</option>
+        {% endfor %}
+      </select><br/><br/>
+
+      <label for="edit-fecha">Fecha:</label><br/>
+      <input type="date" id="edit-fecha" name="fecha" required /><br/><br/>
+
+      <label for="edit-hora">Hora:</label><br/>
+      <select id="edit-hora" name="hora" required>
+        <option value="">Seleccione una hora</option>
+        <!-- Horas se llenan con JS -->
+      </select><br/><br/>
+
+      <label for="edit-servicio">Servicio:</label><br/>
+      <input type="text" id="edit-servicio" name="servicio" maxlength="100" /><br/><br/>
+
+      <label for="edit-notas">Notas:</label><br/>
+      <textarea id="edit-notas" name="notas" rows="3" maxlength="250"></textarea><br/><br/>
+
+      <button type="submit">Guardar Cambios</button>
+      <button type="button" id="btn-eliminar-cita" style="margin-left: 1em; background-color: #e74c3c; color: white;">Eliminar Cita</button>
+    </form>
+  </div>
+</div>
 
 {% endblock %}
 
 {% block extra_css %}
 <style>
-  /* Aumentar tamaño de celdas y fuente del calendario */
+  /* Calendario: tamaños y estilos */
 
-  /* Para vista mes (month) */
   .tui-full-calendar-month-dayname {
     font-size: 1.3em !important;
   }
   .tui-full-calendar-month-weekday-grid {
-    height: 140px !important;  /* alto filas del mes */
+    height: 140px !important;
   }
   .tui-full-calendar-month-daygrid-date {
     font-size: 1.2em !important;
@@ -46,10 +121,8 @@
     font-size: 1.1em !important;
     padding: 5px 8px !important;
   }
-
-  /* Para vista semana (week) */
   .tui-full-calendar-weekday-grid {
-    height: 90px !important; /* aumentar altura de filas en semana */
+    height: 90px !important;
   }
   .tui-full-calendar-timegrid-hourline {
     height: 90px !important;
@@ -62,86 +135,433 @@
     padding: 6px 10px !important;
   }
 
-  /* Otros estilos de botones y modales sin cambios... */
+  /* Botones */
+  #btn-historial-citas {
+    margin: 10px 0 20px 0;
+    padding: 8px 15px;
+    font-weight: bold;
+    background-color: #4A90E2;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  #btn-historial-citas:hover {
+    background-color: #357ABD;
+  }
 
+  /* Modal básico */
+  .modal {
+    position: fixed;
+    z-index: 9999;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgba(0,0,0,0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .modal-content {
+    background-color: white;
+    padding: 20px 30px;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  }
+  .modal-content h2 {
+    margin-top: 0;
+  }
+  .modal-content label {
+    font-weight: 600;
+  }
+  .modal-content input[type="text"],
+  .modal-content select,
+  .modal-content input[type="date"],
+  .modal-content textarea {
+    width: 100%;
+    padding: 6px 8px;
+    margin-top: 4px;
+    margin-bottom: 15px;
+    box-sizing: border-box;
+    font-size: 1em;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    font-family: Arial, sans-serif;
+  }
+  .modal-content button[type="submit"],
+  .modal-content button[type="button"] {
+    cursor: pointer;
+    padding: 10px 18px;
+    font-weight: bold;
+    border: none;
+    border-radius: 4px;
+  }
+  .modal-content button[type="submit"] {
+    background-color: #4A90E2;
+    color: white;
+  }
+  .modal-content button[type="submit"]:hover {
+    background-color: #357ABD;
+  }
+  .modal-content button#btn-eliminar-cita:hover {
+    background-color: #c0392b;
+  }
+  .modal-content .close {
+    float: right;
+    font-size: 1.5em;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  /* Historial */
+  #historial-citas table tbody tr:nth-child(odd) {
+    background-color: #f2f2f2;
+  }
+
+  /* Responsive móvil */
+  @media (max-width: 720px) {
+    #calendar {
+      height: 500px;
+      max-width: 100%;
+    }
+    .modal-content {
+      width: 95%;
+      padding: 15px 20px;
+    }
+    h1, h2 {
+      font-size: 1.5em;
+    }
+    #btn-historial-citas {
+      width: 100%;
+      font-size: 1.1em;
+    }
+    select, input, textarea {
+      font-size: 1.1em;
+    }
+    button[type="submit"], button[type="button"] {
+      font-size: 1.1em;
+      padding: 12px 20px;
+    }
+  }
 </style>
 {% endblock %}
 
 {% block extra_js %}
-<!-- Dependencias -->
-<script src="https://uicdn.toast.com/tui.code-snippet/latest/tui-code-snippet.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
-<link rel="stylesheet" href="https://uicdn.toast.com/tui-calendar/latest/tui-calendar.min.css" />
 <script src="https://uicdn.toast.com/tui-calendar/latest/tui-calendar.min.js"></script>
+<link rel="stylesheet" href="https://uicdn.toast.com/tui-calendar/latest/tui-calendar.min.css" />
 
 <script>
-let calendario;
-let citasGlobales = [];
-let modoVista = 'month'; // cambio aquí a "month"
+  const API_KEY = "{{ api_key }}";  // Pasa la api_key desde FastAPI cuando renderices la plantilla
+  const API_CITAS_URL = "{{ request.url_for('api_citas') }}";
 
-document.addEventListener('DOMContentLoaded', async () => {
-  const contenedor = document.getElementById('calendar');
+  // Horarios permitidos
+  const horariosManana = ["10:00", "11:00", "12:00"];
+  const horariosTarde = ["16:00", "17:00", "18:00", "19:00"];
 
-  calendario = new tui.Calendar(contenedor, {
-    defaultView: modoVista,
-    taskView: false,
-    scheduleView: ['time'],
-    useDetailPopup: false,
-    useCreationPopup: false,
-    week: {
-      startDayOfWeek: 1,
-      workweek: true,
-      hourStart: 10,
-      hourEnd: 20,
-      narrowWeekend: true,
-      visibleWeeksCount: 4,
-      hourFormatter: hour => `${hour}h`
-    },
-    month: {
-      visibleWeeksCount: 6,
-      daynames: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
-    },
-    template: {
-      time: schedule => schedule.title || 'Sin servicio'
-    },
-  });
+  // Combinar franjas
+  const horariosDisponibles = [...horariosManana, ...horariosTarde];
 
-  await cargarEventos();
+  // Inicializar calendario
+  let calendar;
 
-  calendario.on('selectTime', evento => {
-    const fechaObj = evento.start._date;
-    const fecha = fechaObj.toISOString().slice(0, 10);
-    const horaNum = fechaObj.getHours();
+  document.addEventListener("DOMContentLoaded", () => {
+    const selectVista = document.getElementById("select-vista");
+    const btnHistorial = document.getElementById("btn-historial-citas");
+    const historialDiv = document.getElementById("historial-citas");
 
-    // Validar franjas horarias permitidas: 10-13 y 16-20
-    if (!((horaNum >= 10 && horaNum < 13) || (horaNum >= 16 && horaNum < 20))) {
-      alert('Solo se permiten citas de 1 hora entre 10:00-13:00 y 16:00-20:00');
-      return;
+    // Inicializar calendario
+    calendar = new tui.Calendar('#calendar', {
+      defaultView: 'month',
+      taskView: false,
+      scheduleView: ['time'],
+      useCreationPopup: false,
+      useDetailPopup: false,
+      week: {
+        startDayOfWeek: 1,
+        daynames: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
+      },
+      month: {
+        visibleWeeksCount: 6
+      },
+      template: {
+        time: function(schedule) {
+          return schedule.start.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) + ' - ' + schedule.title;
+        }
+      },
+      scheduleFilter: true
+    });
+
+    cargarCitas();
+
+    selectVista.addEventListener("change", () => {
+      calendar.changeView(selectVista.value, true);
+    });
+
+    btnHistorial.addEventListener("click", () => {
+      if (historialDiv.style.display === "none") {
+        cargarHistorial();
+        historialDiv.style.display = "block";
+        btnHistorial.textContent = "Ocultar Historial de Citas";
+      } else {
+        historialDiv.style.display = "none";
+        btnHistorial.textContent = "Ver Historial de Citas";
+      }
+    });
+
+    // Modal y formulario nueva cita
+    const modalNueva = document.getElementById("modal-nueva-cita");
+    const formNueva = document.getElementById("form-nueva-cita");
+    const btnCerrarNueva = document.getElementById("cerrar-nueva-cita");
+
+    // Modal editar cita
+    const modalEditar = document.getElementById("modal-editar-cita");
+    const formEditar = document.getElementById("form-editar-cita");
+    const btnCerrarEditar = document.getElementById("cerrar-editar-cita");
+    const btnEliminar = document.getElementById("btn-eliminar-cita");
+
+    // Mostrar modal nueva cita al hacer click en fecha/hora vacía en calendario
+    calendar.on('beforeCreateSchedule', function(event) {
+      // Al hacer doble click para crear cita
+      abrirModalNueva(event.start);
+    });
+
+    // Mostrar modal editar cita al hacer click en cita existente
+    calendar.on('clickSchedule', function(event) {
+      abrirModalEditar(event.schedule);
+    });
+
+    // Para que solo muestre horas válidas en select de hora
+    function llenarHorasSelect(selectElem, fechaStr) {
+      selectElem.innerHTML = '<option value="">Seleccione una hora</option>';
+
+      // Puede haber lógica para validar si la fecha es fin de semana, etc. (no obligatorio)
+      horariosDisponibles.forEach(hora => {
+        const option = document.createElement("option");
+        option.value = hora;
+        option.textContent = hora;
+        selectElem.appendChild(option);
+      });
     }
 
-    const hora = fechaObj.toTimeString().slice(0, 5);
-    abrirModal(fecha, hora);
+    // Abrir modal nueva cita
+    function abrirModalNueva(fechaHora) {
+      llenarHorasSelect(document.getElementById("hora"), fechaHora.toISOString().slice(0,10));
+      document.getElementById("fecha").value = fechaHora.toISOString().slice(0,10);
+      document.getElementById("hora").value = fechaHora.toTimeString().slice(0,5);
+      formNueva.reset();
+      // Dejar fecha y hora prellenadas
+      document.getElementById("fecha").value = fechaHora.toISOString().slice(0,10);
+      document.getElementById("hora").value = fechaHora.toTimeString().slice(0,5);
+
+      modalNueva.style.display = "flex";
+    }
+
+    btnCerrarNueva.onclick = () => {
+      modalNueva.style.display = "none";
+    };
+
+    window.onclick = function(event) {
+      if (event.target == modalNueva) {
+        modalNueva.style.display = "none";
+      }
+      if (event.target == modalEditar) {
+        modalEditar.style.display = "none";
+      }
+    };
+
+    formNueva.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const data = {
+        cliente_id: formNueva.cliente_id.value,
+        fecha: formNueva.fecha.value,
+        hora: formNueva.hora.value,
+        servicio: formNueva.servicio.value,
+        notas: formNueva.notas.value
+      };
+
+      if (!data.cliente_id || !data.fecha || !data.hora) {
+        alert("Por favor, complete los campos obligatorios.");
+        return;
+      }
+
+      try {
+        const resp = await fetch(API_CITAS_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": API_KEY
+          },
+          body: JSON.stringify(data)
+        });
+
+        if (!resp.ok) {
+          const errorData = await resp.json();
+          throw new Error(errorData.detail || "Error al crear la cita");
+        }
+
+        modalNueva.style.display = "none";
+        formNueva.reset();
+        cargarCitas();
+        alert("Cita creada correctamente.");
+      } catch(err) {
+        alert("Error: " + err.message);
+      }
+    });
+
+    // Abrir modal editar con datos
+    function abrirModalEditar(schedule) {
+      llenarHorasSelect(document.getElementById("edit-hora"), schedule.start.toISOString().slice(0,10));
+      document.getElementById("edit-id").value = schedule.id;
+      document.getElementById("edit-cliente_id").value = schedule.raw.cliente_id;
+      document.getElementById("edit-fecha").value = schedule.start.toISOString().slice(0,10);
+      document.getElementById("edit-hora").value = schedule.start.toTimeString().slice(0,5);
+      document.getElementById("edit-servicio").value = schedule.title.replace(/^Servicio:\s*/, "") || "";
+      document.getElementById("edit-notas").value = schedule.raw.notas || "";
+
+      modalEditar.style.display = "flex";
+    }
+
+    btnCerrarEditar.onclick = () => {
+      modalEditar.style.display = "none";
+    };
+
+    formEditar.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const data = {
+        cliente_id: formEditar.cliente_id.value,
+        fecha: formEditar.fecha.value,
+        hora: formEditar.hora.value,
+        servicio: formEditar.servicio.value,
+        notas: formEditar.notas.value
+      };
+
+      const id = formEditar.id.value;
+
+      if (!data.cliente_id || !data.fecha || !data.hora) {
+        alert("Por favor, complete los campos obligatorios.");
+        return;
+      }
+
+      try {
+        const resp = await fetch(`${API_CITAS_URL}/${id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": API_KEY
+          },
+          body: JSON.stringify(data)
+        });
+
+        if (!resp.ok) {
+          const errorData = await resp.json();
+          throw new Error(errorData.detail || "Error al actualizar la cita");
+        }
+
+        modalEditar.style.display = "none";
+        cargarCitas();
+        alert("Cita actualizada correctamente.");
+      } catch(err) {
+        alert("Error: " + err.message);
+      }
+    });
+
+    btnEliminar.addEventListener("click", async () => {
+      if (!confirm("¿Está seguro de que quiere eliminar esta cita?")) return;
+
+      const id = formEditar.id.value;
+
+      try {
+        const resp = await fetch(`${API_CITAS_URL}/${id}`, {
+          method: "DELETE",
+          headers: {
+            "x-api-key": API_KEY
+          }
+        });
+
+        if (!resp.ok) {
+          const errorData = await resp.json();
+          throw new Error(errorData.detail || "Error al eliminar la cita");
+        }
+
+        modalEditar.style.display = "none";
+        cargarCitas();
+        alert("Cita eliminada correctamente.");
+      } catch(err) {
+        alert("Error: " + err.message);
+      }
+    });
+
+    // Cargar citas y poner en calendario
+    async function cargarCitas() {
+      try {
+        const resp = await fetch(API_CITAS_URL, {
+          headers: { "x-api-key": API_KEY }
+        });
+        if (!resp.ok) throw new Error("No se pudo cargar las citas.");
+        const citas = await resp.json();
+
+        // Mapear citas a formato calendario
+        const schedules = citas.map(cita => {
+          // Convertir fecha y hora a Date ISOString
+          const startStr = cita.fecha + "T" + cita.hora + ":00";
+          const start = new Date(startStr);
+          // Fin a 1h después
+          const end = new Date(start.getTime() + 60 * 60 * 1000);
+
+          return {
+            id: cita.id,
+            calendarId: "1",
+            title: `Servicio: ${cita.servicio || "Ninguno"} - ${cita.cliente_nombre || "Cliente"}`,
+            category: "time",
+            dueDateClass: "",
+            start: start,
+            end: end,
+            raw: {
+              cliente_id: cita.cliente_id,
+              notas: cita.notas,
+              servicio: cita.servicio
+            }
+          };
+        });
+
+        calendar.clear();
+        calendar.createSchedules(schedules);
+      } catch(err) {
+        alert("Error cargando citas: " + err.message);
+      }
+    }
+
+    // Cargar historial y mostrar en tabla
+    async function cargarHistorial() {
+      try {
+        const resp = await fetch(API_CITAS_URL, {
+          headers: { "x-api-key": API_KEY }
+        });
+        if (!resp.ok) throw new Error("No se pudo cargar el historial.");
+        const citas = await resp.json();
+
+        const tbody = document.querySelector("#tabla-historial tbody");
+        tbody.innerHTML = "";
+
+        citas.forEach(cita => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${cita.fecha}</td>
+            <td>${cita.hora}</td>
+            <td>${cita.cliente_nombre || "Cliente"}</td>
+            <td>${cita.servicio || ""}</td>
+            <td>${cita.notas || ""}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch(err) {
+        alert("Error cargando historial: " + err.message);
+      }
+    }
   });
-
-  calendario.on('clickSchedule', evento => abrirModalEditar(evento.schedule.raw || evento.schedule));
-
-  document.getElementById('btn-historial-citas').addEventListener('click', toggleHistorial);
-  document.getElementById('form-nueva-cita').addEventListener('submit', crearCita);
-  document.getElementById('form-editar-cita').addEventListener('submit', editarCita);
-  document.getElementById('btn-eliminar-cita').addEventListener('click', eliminarCita);
-
-  document.getElementById('hora').addEventListener('change', validarHora);
-  document.getElementById('edit-hora').addEventListener('change', validarHoraEditar);
-
-  // Cambiar vista calendario con selector
-  document.getElementById('select-vista').addEventListener('change', async (e) => {
-    modoVista = e.target.value;
-    calendario.changeView(modoVista, true);
-    await cargarEventos();
-  });
-});
-
-// resto de funciones igual ...
-
 </script>
 {% endblock %}
