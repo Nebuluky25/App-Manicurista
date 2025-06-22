@@ -13,7 +13,7 @@ html, body {
   margin: 0; padding: 0;
   font-family: Arial, sans-serif;
   background: rgb(111 75 111 / 40%);
-  color: #c466bc ;
+  color: #c466bc;
   height: 100%;
   width: 100%;
 }
@@ -21,14 +21,14 @@ html, body {
 /* BODY SEGÚN PÁGINA */
 body.base-html header {
   background: #b486ad;
-  border-bottom:#825d82;
+  border-bottom: #825d82;
   box-shadow: 0 8px 10px rgb(4 2 6 / 40%);
 }
 
 body.base-html .logo {
   border: 8px solid var(--primary);
   box-shadow: 0 0 25px var(--secondary);
-  max-height: 120px; /* este tamaño será modificado en escritorio */
+  max-height: 120px; /* será modificado en escritorio */
 }
 
 body.clientes-html header {
@@ -47,6 +47,7 @@ body.citas-html header {
   background: var(--primary);
   border-bottom: 6px solid var(--accent);
   box-shadow: 0 4px 25px rgba(240, 64, 240, 0.6);
+  color: var(--text-light);
 }
 
 body.citas-html .logo {
@@ -55,13 +56,31 @@ body.citas-html .logo {
   max-height: 130px; /* será modificado en escritorio */
 }
 
-/* Centrar h1 en Clientes y Citas para móvil (estilo base) */
+/* Logos siempre centrados */
+.logo {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Ajuste específico para tamaños de logo */
+body.base-html .logo,
+body.clientes-html .logo,
+body.citas-html .logo {
+  max-height: 130px; /* Móvil */
+  border-style: solid;
+}
+
+/* Centrar h1 en Clientes y Citas (móvil y escritorio) */
 body.clientes-html h1,
 body.citas-html h1 {
   text-align: center;
   color: var(--secondary);
   margin-top: 20px;
   margin-bottom: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-size: 2rem; /* tamaño grande igual para móvil y escritorio */
 }
 
 /* Navegación */
@@ -103,6 +122,7 @@ nav a:hover, button:hover {
   box-shadow: 0 4px 12px rgba(162, 89, 198, 0.1);
   min-height: calc(100vh - 250px);
   overflow-y: auto;
+  color: var(--text-light);
 }
 
 /* --- LISTAS (Clientes, Historial, etc) --- */
@@ -135,12 +155,18 @@ li:hover {
   border-radius: var(--border-radius);
   padding: 15px;
   box-shadow: 0 4px 12px rgba(162, 89, 198, 0.3);
-  height: 550px;
+  height: 500px; /* altura ajustada para que quepa sin scroll */
+  max-height: 100vh; /* que no exceda la ventana */
+  overflow: visible !important; /* forzar visibilidad sin scroll interno */
+  color: var(--text-dark);
 }
 
-.fc {
-  background-color: var(--light-bg);
-  color: var(--primary);
+/* Ajuste calendario en móvil */
+@media (max-width: 700px) {
+  #calendar {
+    height: 450px; /* un poco más pequeño para móvil */
+    padding: 8px;
+  }
 }
 
 /* Ocultar franjas horarias no disponibles */
@@ -163,6 +189,15 @@ li:hover {
   color: var(--text-dark);
 }
 
+/* Frase "Historial de citas (vista mensual)" centrada */
+.historial-citas-titulo {
+  text-align: center;
+  font-weight: 600;
+  font-size: 1.5rem;
+  margin: 20px 0;
+  color: var(--secondary);
+}
+
 /* --- FOOTER --- */
 footer {
   text-align: center;
@@ -178,6 +213,7 @@ footer {
   header {
     padding: 15px 10px;
     box-shadow: 0 2px 10px rgba(160, 64, 240, 0.3);
+    color: var(--text-light);
   }
 
   .logo {
@@ -212,20 +248,19 @@ footer {
     padding: 10px 18px;
     border-radius: 30px;
     box-shadow: 0 3px 10px rgba(240, 64, 240, 0.4);
+    background: var(--primary);
+    color: var(--text-light);
   }
 
   .content {
     padding: 15px 10px;
     min-height: auto;
+    color: var(--text-light);
   }
 
   li {
     font-size: 1.1rem;
     padding: 12px 16px;
-  }
-
-  #calendar {
-    height: 450px;
   }
 
   .fc-toolbar-title {
@@ -294,7 +329,7 @@ footer {
   /* H1 más grandes y centrados en escritorio */
   body.clientes-html h1,
   body.citas-html h1 {
-    font-size: 2rem; /* tamaño grande como en móvil */
+    font-size: 2rem; /* tamaño grande igual para móvil y escritorio */
     text-align: center;
     color: var(--secondary);
     margin-top: 20px;
