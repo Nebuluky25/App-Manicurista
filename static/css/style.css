@@ -12,7 +12,7 @@
 html, body {
   margin: 0; padding: 0;
   font-family: Arial, sans-serif;
-  background: rgb(111 75 111 / 40%);
+  background: var(--primary);
   color: #c466bc;
   height: 100%;
   width: 100%;
@@ -20,27 +20,29 @@ html, body {
 
 /* BODY SEGÚN PÁGINA */
 body.base-html header {
-  background: #b486ad;
-  border-bottom: #825d82;
-  box-shadow: 0 8px 10px rgb(4 2 6 / 40%);
+  background: var(--primary);
+  border-bottom: 6px solid var(--accent);
+  box-shadow: 0 4px 25px rgba(240, 64, 240, 0.6);
+  color: var(--text-light);
 }
 
 body.base-html .logo {
-  border: 8px solid var(--primary);
-  box-shadow: 0 0 25px var(--secondary);
-  max-height: 120px; /* será modificado en escritorio */
+  border: 10px solid var(--accent);
+  box-shadow: 0 0 30px var(--text-light);
+  max-height: 190px;  /* será modificado en escritorio */
 }
 
 body.clientes-html header {
-  background: var(--accent);
-  border-bottom: 6px solid var(--secondary);
-  box-shadow: 0 4px 20px rgba(196, 102, 188, 0.5);
+   background: var(--primary);
+  border-bottom: 6px solid var(--accent);
+  box-shadow: 0 4px 25px rgba(240, 64, 240, 0.6);
+  color: var(--text-light);
 }
 
 body.clientes-html .logo {
-  border: 6px solid var(--secondary);
-  box-shadow: 0 0 20px var(--primary);
-  max-height: 100px; /* será modificado en escritorio */
+   border: 10px solid var(--accent);
+  box-shadow: 0 0 30px var(--text-light);
+  max-height: 130px; /* será modificado en escritorio */
 }
 
 body.citas-html header {
@@ -155,17 +157,18 @@ li:hover {
   border-radius: var(--border-radius);
   padding: 15px;
   box-shadow: 0 4px 12px rgba(162, 89, 198, 0.3);
-  height: 500px; /* altura ajustada para que quepa sin scroll */
-  max-height: 100vh; /* que no exceda la ventana */
-  overflow: visible !important; /* forzar visibilidad sin scroll interno */
+  height: calc(100vh - 180px); /* altura dinámica, resta espacio para header y margen */
+  max-height: 100vh; /* no excede la ventana */
+  overflow: hidden !important; /* quitar scroll interno */
   color: var(--text-dark);
+  box-sizing: border-box;
 }
-
 /* Ajuste calendario en móvil */
 @media (max-width: 700px) {
   #calendar {
-    height: 450px; /* un poco más pequeño para móvil */
-    padding: 8px;
+    height: calc(100vh - 140px); /* menos margen en móvil para que quede visible */
+    padding: 10px;
+    overflow: hidden !important;
   }
 }
 
