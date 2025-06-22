@@ -78,7 +78,7 @@
     const formError = document.getElementById('form-error');
     const btnNuevaCita = document.getElementById('btn-nueva-cita');
 
-    // NUEVO: Elementos para historial
+    // Elementos para historial
     const btnToggleHistorial = document.getElementById('btn-toggle-historial');
     const historialSection = document.getElementById('historial-citas');
     const tablaCuerpo = document.querySelector('#tabla-historial tbody');
@@ -105,13 +105,17 @@
                 tablaCuerpo.innerHTML = '';
 
                 for (const cita of citas) {
+                    // Aquí extraemos cliente de extendedProps o directamente del cliente_id
                     const clienteId = cita.extendedProps?.cliente_id || '';
+                    // O si tienes clientes cargados, podrías mostrar el nombre (no incluido aquí)
+                    const fecha = cita.start ? cita.start.slice(0, 10) : '';
+                    const hora = cita.start ? cita.start.slice(11, 16) : '';
 
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
                         <td>${clienteId}</td>
-                        <td>${cita.start.slice(0, 10)}</td>
-                        <td>${cita.start.slice(11, 16)}</td>
+                        <td>${fecha}</td>
+                        <td>${hora}</td>
                         <td>${cita.title || ''}</td>
                         <td>${cita.extendedProps?.notas || ''}</td>
                     `;
@@ -223,6 +227,7 @@
             abrirModalCita({ editar: true, cita });
         } catch (e) {
             alert("Error al cargar cita para editar");
+            console.error(e);
         }
     }
 
