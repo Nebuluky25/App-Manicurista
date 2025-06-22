@@ -181,11 +181,13 @@ async function cargarEventos() {
 }
 
 // Suma 1 hora a la hora inicial para la cita
-function calcularHoraFin(horaInicio) {
-  let [h, m] = horaInicio.split(':').map(Number);
-  h += 1;
-  if (h >= 24) h -= 24;
-  return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:00`;
+function calcularHoraFin(hora, servicio) {
+  if (!hora || typeof hora !== 'string') {
+    console.error('Hora no válida:', hora);
+    return null; // O alguna hora por defecto
+  }
+  const partes = hora.split(':');
+  // resto del cálculo...
 }
 
 // Crear nueva cita (POST)
