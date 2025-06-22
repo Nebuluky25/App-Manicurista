@@ -264,7 +264,7 @@ async def api_citas(
         hora,
         notas,
         servicio,
-        clientes!inner(nombre, apellidos)
+        clientes(nombre, apellidos)
         """
     )
 
