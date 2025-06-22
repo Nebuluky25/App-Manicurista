@@ -34,7 +34,7 @@
       </select>
     </label>
     <label>Fecha:<input type="date" id="fecha" name="fecha" required></label>
-    <label>Hora:<input type="time" id="hora" name="hora" required></label>
+    <label>Hora:<input type="time" id="hora" name="hora" min="10:00" max="19:00" step="3600" required></label>
     <label>Servicio:<input type="text" id="servicio" name="servicio"></label>
     <label>Notas:<textarea id="notas" name="notas" rows="3"></textarea></label>
     <div style="display:flex; justify-content:space-between;">
@@ -59,7 +59,7 @@
       </select>
     </label>
     <label>Fecha:<input type="date" id="edit-fecha" name="fecha" required></label>
-    <label>Hora:<input type="time" id="edit-hora" name="hora" required></label>
+    <label>Hora:<input type="time" id="edit-hora" name="hora" min="10:00" max="19:00" step="3600" required></label>
     <label>Servicio:<input type="text" id="edit-servicio" name="servicio"></label>
     <label>Notas:<textarea id="edit-notas" name="notas" rows="3"></textarea></label>
     <div style="display:flex; justify-content:space-between;">
@@ -82,14 +82,14 @@
 
 <script>
 let calendario;
-let citasGlobales = [];
-const apiKey = '{{ api_key }}';
+let citasGlobales = [];  // Guardar citas globalmente
+let modoVista = 'week';
 
 document.addEventListener('DOMContentLoaded', async () => {
   const contenedor = document.getElementById('calendar');
 
   calendario = new tui.Calendar(contenedor, {
-    defaultView: 'week',
+    defaultView: modoVista,
     taskView: false,
     scheduleView: ['time'],
     useDetailPopup: false,
@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       startDayOfWeek: 1,
       workweek: true,
       hourStart: 10,
-      hourEnd: 21,
+      hourEnd: 20,
       narrowWeekend: true,
       visibleWeeksCount: 1,
       hourFormatter: hour => `${hour}h`
@@ -106,14 +106,25 @@ document.addEventListener('DOMContentLoaded', async () => {
     month: { visibleWeeksCount: 6 },
     template: {
       time: schedule => schedule.title || schedule.service || ''
-    }
+    },
+    // Evitamos que se seleccionen horas fuera de los rangos 10-13 y 16-20
+    // Para esto interceptamos selectTime y validamos
   });
 
   await cargarEventos();
 
   calendario.on('selectTime', evento => {
-    const fecha = evento.start._date.toISOString().slice(0, 10);
-    const hora = evento.start._date.toTimeString().slice(0, 5);
+    const fechaObj = evento.start._date;
+    const fecha = fechaObj.toISOString().slice(0, 10);
+    const horaNum = fechaObj.getHours();
+
+    // Permitir solo citas de 1 hora en franjas 10-13 y 16-20 (sin 14-16)
+    if (!((horaNum >= 10 && horaNum < 13) || (horaNum >= 16 && horaNum < 20))) {
+      alert('Solo se permiten citas de 1 hora entre 10:00-13:00 y 16:00-20:00');
+      return;
+    }
+
+    const hora = fechaObj.toTimeString().slice(0, 5);
     abrirModal(fecha, hora);
   });
 
@@ -153,35 +164,42 @@ function cerrarModalEditar() {
   document.getElementById('form-editar-cita').reset();
 }
 
-// Carga las citas desde la API y las muestra en calendario y variable global
+// Carga las citas de la API y las pone en el calendario y en la variable global
 async function cargarEventos() {
-  try {
-    const res = await fetch("{{ request.url_for('api_citas') }}", {
-      headers: { 'x-api-key': apiKey }
-    });
-    if (!res.ok) throw new Error('Error al cargar citas');
+  const res = await fetch("{{ request.url_for('api_citas') }}", {
+    headers: { 'x-api-key': '{{ api_key }}' }
+  });
 
-    citasGlobales = await res.json();
-    calendario.clear();
-
-    citasGlobales.forEach(cita => {
-      calendario.createSchedules([{
-        id: cita.id,
-        calendarId: '1',
-        title: `${cita.cliente_nombre || 'Cliente'} - ${cita.servicio || 'Sin servicio'}`,
-        category: 'time',
-        start: `${cita.fecha}T${cita.hora}`,
-        end: moment(`${cita.fecha}T${cita.hora}`).add(1, 'hour').toISOString(),
-        cliente_id: cita.cliente_id,
-        notas: cita.notas,
-        raw: cita
-      }]);
-    });
-  } catch (e) {
-    alert(e.message);
+  if (!res.ok) {
+    alert('Error cargando citas');
+    return;
   }
+
+  citasGlobales = await res.json();  // Guardamos globalmente
+  calendario.clear();
+
+  citasGlobales.forEach(cita => {
+    calendario.createSchedules([{
+      id: cita.id,
+      calendarId: '1',
+      title: cita.servicio || 'Sin servicio',
+      category: 'time',
+      start: `${cita.fecha}T${cita.hora}`,
+      end: calcularHoraFin(cita.hora),
+      raw: cita
+    }]);
+  });
 }
 
+// Suma 1 hora a la hora inicial para la cita
+function calcularHoraFin(horaInicio) {
+  let [h, m] = horaInicio.split(':').map(Number);
+  h += 1;
+  if (h >= 24) h -= 24;
+  return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:00`;
+}
+
+// Crear nueva cita (POST)
 async function crearCita(e) {
   e.preventDefault();
   const form = e.target;
@@ -190,94 +208,106 @@ async function crearCita(e) {
     fecha: form.fecha.value,
     hora: form.hora.value,
     servicio: form.servicio.value,
-    notas: form.notas.value,
+    notas: form.notas.value
   };
-  try {
-    const res = await fetch("/api/citas", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-api-key": apiKey
-      },
-      body: JSON.stringify(data)
-    });
-    if (!res.ok) throw new Error('Error al crear cita');
-    cerrarModal();
+
+  const res = await fetch("{{ request.url_for('api_citas') }}", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-api-key': '{{ api_key }}' },
+    body: JSON.stringify(data)
+  });
+
+  if (res.ok) {
     await cargarEventos();
-  } catch (error) {
-    alert(error.message);
+    cerrarModal();
+  } else {
+    alert('Error creando cita');
   }
 }
 
+// Editar cita existente (PUT)
 async function editarCita(e) {
   e.preventDefault();
   const form = e.target;
-  const id = form['id'].value || document.getElementById('edit-id').value;
+  const id = form.id.value;
   const data = {
     cliente_id: form.cliente_id.value,
     fecha: form.fecha.value,
     hora: form.hora.value,
     servicio: form.servicio.value,
-    notas: form.notas.value,
+    notas: form.notas.value
   };
-  try {
-    const res = await fetch(`/api/citas/${id}`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        "x-api-key": apiKey
-      },
-      body: JSON.stringify(data)
-    });
-    if (!res.ok) throw new Error('Error al editar cita');
-    cerrarModalEditar();
+
+  const res = await fetch(`{{ request.url_for('api_citas') }}/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', 'x-api-key': '{{ api_key }}' },
+    body: JSON.stringify(data)
+  });
+
+  if (res.ok) {
     await cargarEventos();
-  } catch (error) {
-    alert(error.message);
+    cerrarModalEditar();
+  } else {
+    alert('Error editando cita');
   }
 }
 
+// Cancelar cita (DELETE)
 async function eliminarCita() {
   const id = document.getElementById('edit-id').value;
-  if (!confirm("¿Quieres cancelar esta cita?")) return;
-  try {
-    const res = await fetch(`/api/citas/${id}`, {
-      method: "DELETE",
-      headers: { "x-api-key": apiKey }
-    });
-    if (!res.ok) throw new Error('Error al cancelar cita');
-    cerrarModalEditar();
-    await cargarEventos();
-  } catch (error) {
-    alert(error.message);
-  }
-}
+  if (!confirm('¿Quieres cancelar esta cita?')) return;
 
-function toggleHistorial() {
-  const div = document.getElementById('historial-citas');
-  if (div.style.display === 'none') {
-    div.style.display = 'block';
-    mostrarHistorial();
-  } else {
-    div.style.display = 'none';
-  }
-}
-
-function mostrarHistorial() {
-  const div = document.getElementById('historial-citas');
-  if (citasGlobales.length === 0) {
-    div.innerHTML = '<p>No hay citas en el historial.</p>';
-    return;
-  }
-  const items = citasGlobales.map(cita => {
-    return `<div style="border-bottom: 1px solid #ccc; padding: 8px 0;">
-      <strong>Cliente:</strong> ${cita.cliente_nombre || 'Desconocido'} <br>
-      <strong>Fecha:</strong> ${cita.fecha} <strong>Hora:</strong> ${cita.hora} <br>
-      <strong>Servicio:</strong> ${cita.servicio || 'Sin servicio'} <br>
-      <strong>Notas:</strong> ${cita.notas || '-'}
-    </div>`;
+  const res = await fetch(`{{ request.url_for('api_citas') }}/${id}`, {
+    method: 'DELETE',
+    headers: { 'x-api-key': '{{ api_key }}' }
   });
-  div.innerHTML = items.join('');
+
+  if (res.ok) {
+    await cargarEventos();
+    cerrarModalEditar();
+  } else {
+    alert('Error cancelando cita');
+  }
+}
+
+// Mostrar/ocultar historial usando citasGlobales y actualizando texto botón
+function toggleHistorial() {
+  const btn = document.getElementById('btn-historial-citas');
+  const divHistorial = document.getElementById('historial-citas');
+
+  if (divHistorial.style.display === 'none' || divHistorial.style.display === '') {
+    // Mostrar historial
+    divHistorial.style.display = 'block';
+    btn.textContent = 'Ocultar Historial de Citas';
+
+    if (citasGlobales.length === 0) {
+      divHistorial.innerHTML = '<p>No hay citas.</p>';
+    } else {
+      // Ordenar por fecha descendente y hora descendente
+      let citasOrdenadas = [...citasGlobales].sort((a,b) => {
+        let cmpFecha = b.fecha.localeCompare(a.fecha);
+        if (cmpFecha !== 0) return cmpFecha;
+        return b.hora.localeCompare(a.hora);
+      });
+
+      let html = '<h2>Historial de Citas</h2><ul style="list-style:none; padding-left:0;">';
+      citasOrdenadas.forEach(cita => {
+        let fechaHora = `${cita.fecha} ${cita.hora}`;
+        // Mostrar nombre completo del cliente si está, sino el cliente_id
+        let clienteNombre = cita.cliente_nombre ? cita.cliente_nombre : '(cliente desconocido)';
+        html += `<li style="margin-bottom:10px; padding:8px; border-bottom:1px solid #ddd;">
+          <strong>${clienteNombre}</strong><br>
+          Fecha: ${cita.fecha} - Hora: ${cita.hora} - Servicio: ${cita.servicio || '-'}<br>
+          Notas: ${cita.notas || '-'}
+        </li>`;
+      });
+      html += '</ul>';
+      divHistorial.innerHTML = html;
+    }
+  } else {
+    divHistorial.style.display = 'none';
+    btn.textContent = 'Ver Historial de Citas';
+  }
 }
 </script>
 {% endblock %}
