@@ -24,13 +24,15 @@ html, body {
   margin-left: auto;
   margin-right: auto;
   border-style: solid;
+  border: 10px solid var(--accent);
+  box-shadow: 0 0 30px var(--text-light);
 }
 
 /* ------------------------------------------ */
 /* --------- ESTILOS POR CADA PÁGINA -------- */
 /* ------------------------------------------ */
 
-/* BASE.HTML */
+/* Header común para base, clientes y citas */
 body.base-html header,
 body.clientes-html header,
 body.citas-html header {
@@ -40,24 +42,17 @@ body.citas-html header {
   color: var(--text-light);
 }
 
+/* Tamaños específicos de logo por página */
 body.base-html .logo {
-  border: 10px solid var(--accent);
-  box-shadow: 0 0 30px var(--text-light);
-  max-height: 190px; /* sobreescrito por media queries */
+  max-height: 190px; /* más grande para base */
 }
 
-body.clientes-html .logo {
-  border: 10px solid var(--accent);
-  box-shadow: 0 0 30px var(--text-light);
-  max-height: 130px;
-}
-
+body.clientes-html .logo,
 body.citas-html .logo {
-  border: 10px solid var(--accent);
-  box-shadow: 0 0 30px var(--text-light);
   max-height: 130px;
 }
 
+/* Títulos en clientes y citas */
 body.clientes-html h1,
 body.citas-html h1 {
   text-align: center;
@@ -220,12 +215,7 @@ footer {
   .logo {
     max-height: 90px;
     margin-bottom: 15px;
-  }
-
-  body.base-html .logo,
-  body.clientes-html .logo,
-  body.citas-html .logo {
-    border-width: 8px;
+    border-width: 8px !important;
   }
 
   nav {
@@ -276,19 +266,6 @@ footer {
     display: block;
     margin: 0 auto 20px auto;
     max-height: 180px;
-  }
-
-  body.base-html .logo {
-    border-width: 12px;
-     box-shadow: 0 0 30px var(--text-light);
-  }
-
-  body.clientes-html .logo {
-    border-width: 12px;
-     box-shadow: 0 0 30px var(--text-light);
-  }
-
-  body.citas-html .logo {
     border-width: 12px;
     box-shadow: 0 0 30px var(--text-light);
   }
@@ -298,8 +275,7 @@ footer {
     font-size: 2rem;
     text-align: center;
     color: var(--secondary);
-    margin-top: 20px;
-    margin-bottom: 20px;
+    margin: 20px 0;
     font-weight: 700;
     line-height: 1.2;
   }

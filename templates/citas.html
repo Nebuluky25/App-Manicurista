@@ -185,7 +185,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const contenedor = document.getElementById('calendar');
 
   calendario = new tui.Calendar(contenedor, {
-    defaultView: modoVista,
+    defaultView: modoVista, // 'week' por defecto
     taskView: false,
     scheduleView: ['time'],
     useDetailPopup: false,
@@ -196,10 +196,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       hourStart: 10,
       hourEnd: 20,
       narrowWeekend: true,
-      visibleWeeksCount: 1,
+      visibleWeeksCount: 4,  // muestra 4 semanas = 1 mes
       hourFormatter: hour => `${hour}h`
     },
-    month: { visibleWeeksCount: 6 },
+    month: { visibleWeeksCount: 6 }, // si usas vista mes
     template: {
       time: schedule => schedule.title || 'Sin servicio'
     },
@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const fecha = fechaObj.toISOString().slice(0, 10);
     const horaNum = fechaObj.getHours();
 
-    // Validar franjas horarias permitidas
+    // Validar franjas horarias permitidas: 10-13 y 16-20
     if (!((horaNum >= 10 && horaNum < 13) || (horaNum >= 16 && horaNum < 20))) {
       alert('Solo se permiten citas de 1 hora entre 10:00-13:00 y 16:00-20:00');
       return;
@@ -229,7 +229,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('form-editar-cita').addEventListener('submit', editarCita);
   document.getElementById('btn-eliminar-cita').addEventListener('click', eliminarCita);
 
-  // Validación extra para hora en formulario nueva cita
   document.getElementById('hora').addEventListener('change', validarHora);
   document.getElementById('edit-hora').addEventListener('change', validarHoraEditar);
 });
@@ -240,198 +239,197 @@ function abrirModal(fecha = '', hora = '') {
   document.getElementById('fecha').value = fecha;
   document.getElementById('hora').value = hora;
 }
-
 function cerrarModal() {
   document.getElementById('modal').style.display = 'none';
   document.getElementById('form-nueva-cita').reset();
 }
-
 function abrirModalEditar(cita) {
   document.getElementById('modal-editar').style.display = 'block';
   document.getElementById('edit-id').value = cita.id;
   document.getElementById('edit-cliente').value = cita.cliente_id;
   document.getElementById('edit-fecha').value = cita.fecha;
-  document.getElementById('edit-hora').value = cita.hora;
-  document.getElementById('edit-servicio').value = cita.servicio || '';
-  document.getElementById('edit-notas').value = cita.notas || '';
+  document.getElementById('edit-hora').value = cita.hora.slice(0, 5);
+  document.getElementById('edit-servicio').value = cita.servicio;
+  document.getElementById('edit-notas').value = cita.notas;
 }
-
 function cerrarModalEditar() {
   document.getElementById('modal-editar').style.display = 'none';
   document.getElementById('form-editar-cita').reset();
 }
 
-// Validar que hora no esté en pausa (14:00 a 16:00)
-function validarHora(event) {
-  const hora = event.target.value;
-  if (hora >= '13:00' && hora < '16:00') {
-    alert('No se permiten citas en la pausa de 13:00 a 16:00');
-    event.target.value = '';
+// Validar hora para formulario nuevo
+function validarHora(e) {
+  const hora = e.target.value;
+  if (!horaPermitida(hora)) {
+    alert('Hora inválida. Sólo se permiten horas entre 10:00-13:00 y 16:00-20:00');
+    e.target.value = '';
   }
 }
-function validarHoraEditar(event) {
-  validarHora(event);
+// Validar hora para formulario editar
+function validarHoraEditar(e) {
+  const hora = e.target.value;
+  if (!horaPermitida(hora)) {
+    alert('Hora inválida. Sólo se permiten horas entre 10:00-13:00 y 16:00-20:00');
+    e.target.value = '';
+  }
+}
+function horaPermitida(hora) {
+  if (!hora) return false;
+  const h = parseInt(hora.slice(0, 2));
+  return (h >= 10 && h < 13) || (h >= 16 && h < 20);
 }
 
-// Calcular hora fin ISO completa sumando 1h
-function calcularHoraFin(fecha, horaInicio) {
-  let [h, m] = horaInicio.split(':').map(Number);
-  h += 1;
-  if (h >= 24) h -= 24;
-  return `${fecha}T${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:00`;
-}
-
-// Cargar citas desde backend y pintarlas
+// Cargar citas desde API y mostrarlas en calendario
 async function cargarEventos() {
   try {
-    const res = await fetch("{{ request.url_for('api_citas') }}", {
-      headers: { 'x-api-key': '{{ api_key }}' }
+    const res = await fetch("{{ url_for('api_citas') }}", {
+      headers: {
+        'X-API-Key': '{{ api_key }}'
+      }
     });
     if (!res.ok) throw new Error('Error cargando citas');
+    const data = await res.json();
 
-    citasGlobales = await res.json();
+    citasGlobales = data.map(cita => ({
+      id: cita.id,
+      calendarId: '1',
+      title: cita.servicio || 'Sin servicio',
+      category: 'time',
+      start: `${cita.fecha}T${cita.hora}`,
+      end: sumarHora(cita.fecha, cita.hora),
+      raw: cita, // toda la info para editar
+      color: '#ffffff',
+      bgColor: '#c466bc',
+      borderColor: '#c466bc',
+    }));
+
     calendario.clear();
-
-    citasGlobales.forEach(cita => {
-      calendario.createSchedules([{
-        id: cita.id,
-        calendarId: '1',
-        title: cita.servicio || 'Sin servicio',
-        category: 'time',
-        start: `${cita.fecha}T${cita.hora}`,
-        end: calcularHoraFin(cita.fecha, cita.hora),
-        raw: cita
-      }]);
-    });
-  } catch (error) {
-    alert(error.message);
+    calendario.createSchedules(citasGlobales);
+    mostrarHistorial(citasGlobales);
+  } catch (e) {
+    alert('No se pudieron cargar las citas');
+    console.error(e);
   }
 }
-
-// Mostrar / ocultar historial de citas
-function toggleHistorial() {
-  const historial = document.getElementById('historial-citas');
-  if (historial.style.display === 'none') {
-    historial.style.display = 'block';
-    mostrarHistorial();
-  } else {
-    historial.style.display = 'none';
-  }
+function sumarHora(fecha, hora) {
+  const fechaHora = new Date(fecha + 'T' + hora);
+  fechaHora.setHours(fechaHora.getHours() + 1);
+  return fechaHora.toISOString().slice(0, 16);
 }
 
-// Mostrar listado simple de historial
-function mostrarHistorial() {
-  const historial = document.getElementById('historial-citas');
-  historial.innerHTML = '';
-  if (!citasGlobales.length) {
-    historial.innerHTML = '<p>No hay citas registradas.</p>';
+// Mostrar historial de citas en lista debajo del calendario
+function mostrarHistorial(citas) {
+  const cont = document.getElementById('historial-citas');
+  if (!cont) return;
+
+  if (citas.length === 0) {
+    cont.innerHTML = '<p>No hay citas programadas.</p>';
     return;
   }
-  citasGlobales.forEach(cita => {
-    const fechaHora = `${cita.fecha} ${cita.hora}`;
-    const cliente = "{{ clientes|map(attribute='id')|list }}" // No directo, usar raw data o pasar nombre en cita si quieres.
-    historial.innerHTML += `<p><strong>${cita.servicio || 'Sin servicio'}</strong> el ${fechaHora}</p>`;
-  });
+
+  let html = '<ul>';
+  for (const c of citas) {
+    const fechaHora = new Date(c.start);
+    html += `<li><strong>${fechaHora.toLocaleDateString()} ${fechaHora.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</strong> - ${c.title} (${c.raw.cliente_nombre || 'Cliente'})</li>`;
+  }
+  html += '</ul>';
+  cont.innerHTML = html;
 }
 
-// Crear cita
-async function crearCita(event) {
-  event.preventDefault();
-  const form = event.target;
+// Mostrar/ocultar historial
+function toggleHistorial() {
+  const cont = document.getElementById('historial-citas');
+  if (cont.style.display === 'none') {
+    cont.style.display = 'block';
+  } else {
+    cont.style.display = 'none';
+  }
+}
 
+// Crear nueva cita (POST)
+async function crearCita(e) {
+  e.preventDefault();
+  const form = e.target;
   const data = {
     cliente_id: form.cliente_id.value,
     fecha: form.fecha.value,
     hora: form.hora.value,
     servicio: form.servicio.value,
-    notas: form.notas.value
+    notas: form.notas.value,
   };
 
-  // Validar horario permitido (10-13,16-20)
-  if (!((data.hora >= '10:00' && data.hora < '13:00') || (data.hora >= '16:00' && data.hora < '20:00'))) {
-    alert('La hora debe estar entre 10:00-13:00 o 16:00-20:00');
-    return;
-  }
-
   try {
-    const res = await fetch("{{ request.url_for('api_citas') }}", {
+    const res = await fetch("{{ url_for('api_citas') }}", {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-api-key': '{{ api_key }}'
+        'X-API-Key': '{{ api_key }}'
       },
       body: JSON.stringify(data)
     });
+    if (!res.ok) throw new Error('Error al crear cita');
 
-    if (!res.ok) throw new Error('Error creando cita');
-
-    alert('Cita creada correctamente');
-    cerrarModal();
     await cargarEventos();
-  } catch (error) {
-    alert(error.message);
+    cerrarModal();
+  } catch (e) {
+    alert('Error al crear cita');
+    console.error(e);
   }
 }
 
-// Editar cita
-async function editarCita(event) {
-  event.preventDefault();
-  const form = event.target;
-
+// Editar cita (PUT)
+async function editarCita(e) {
+  e.preventDefault();
+  const form = e.target;
+  const id = form.id.value;
   const data = {
     cliente_id: form.cliente_id.value,
     fecha: form.fecha.value,
     hora: form.hora.value,
     servicio: form.servicio.value,
-    notas: form.notas.value
+    notas: form.notas.value,
   };
-  const id = form.id.value;
-
-  if (!((data.hora >= '10:00' && data.hora < '13:00') || (data.hora >= '16:00' && data.hora < '20:00'))) {
-    alert('La hora debe estar entre 10:00-13:00 o 16:00-20:00');
-    return;
-  }
 
   try {
-    const res = await fetch(`{{ request.url_for('api_citas') }}/${id}`, {
+    const res = await fetch(`{{ url_for('api_citas') }}/${id}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
-        'x-api-key': '{{ api_key }}'
+        'X-API-Key': '{{ api_key }}'
       },
       body: JSON.stringify(data)
     });
+    if (!res.ok) throw new Error('Error al actualizar cita');
 
-    if (!res.ok) throw new Error('Error actualizando cita');
-
-    alert('Cita actualizada correctamente');
-    cerrarModalEditar();
     await cargarEventos();
-  } catch (error) {
-    alert(error.message);
+    cerrarModalEditar();
+  } catch (e) {
+    alert('Error al actualizar cita');
+    console.error(e);
   }
 }
 
-// Eliminar cita
+// Eliminar cita (DELETE)
 async function eliminarCita() {
   const id = document.getElementById('edit-id').value;
-  if (!id) return;
+  if (!id) return alert('No hay cita seleccionada para eliminar');
 
-  if (!confirm('¿Seguro que quieres cancelar esta cita?')) return;
+  if (!confirm('¿Confirmas cancelar esta cita?')) return;
 
   try {
-    const res = await fetch(`{{ request.url_for('api_citas') }}/${id}`, {
+    const res = await fetch(`{{ url_for('api_citas') }}/${id}`, {
       method: 'DELETE',
-      headers: { 'x-api-key': '{{ api_key }}' }
+      headers: {
+        'X-API-Key': '{{ api_key }}'
+      }
     });
+    if (!res.ok) throw new Error('Error al eliminar cita');
 
-    if (!res.ok) throw new Error('Error eliminando cita');
-
-    alert('Cita cancelada correctamente');
-    cerrarModalEditar();
     await cargarEventos();
-  } catch (error) {
-    alert(error.message);
+    cerrarModalEditar();
+  } catch (e) {
+    alert('Error al cancelar cita');
+    console.error(e);
   }
 }
 </script>
