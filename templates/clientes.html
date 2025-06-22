@@ -6,12 +6,11 @@
 <main class="content marco">  {# clase marco para borde, content para estilos #}
   <h1>Clientes</h1>
 
-  <a href="{{ request.url_for('nuevo_cliente_form') }}" class="button nuevo-cliente-btn btn">➕ Nuevo Cliente</a>
+  <a href="{{ request.url_for('nuevo_cliente_form') }}" class="btn btn-primary">➕ Nuevo Cliente</a>
 
-  <!-- Botón para mostrar/ocultar historial -->
-  <button id="btn-toggle-historial" class="button historial-btn btn" aria-expanded="false" aria-controls="historialClientes">
-    📋 Historial de clientes
-  </button>
+<button id="btn-toggle-historial" class="btn btn-primary" aria-expanded="false" aria-controls="historialClientes">
+  📋 Historial de clientes
+</button>
 
   <!-- Filtro de búsqueda -->
   <form method="get" action="{{ request.url_for('clientes') }}" class="form-filtro-clientes" style="margin-top: 1rem; margin-bottom: 1rem;">
