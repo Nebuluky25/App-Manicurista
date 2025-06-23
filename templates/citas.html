@@ -116,10 +116,13 @@ document.getElementById("form-nueva-cita").onsubmit = async e => {
     notas: fm['notas'].value
   };
   const resp = await fetch(id ? `/api/citas/${id}` : '/api/citas', {
-    method: id ? 'PUT' : 'POST',
-    header: { 'Content-Type':'application/json','x-api-key':'{{ api_key }}' },
-    body: JSON.stringify(payload)
-  });
+  method: id ? 'PUT' : 'POST',
+  headers: { 
+    'Content-Type': 'application/json', 
+    'x-api-key': '{{ api_key }}' 
+  },
+  body: JSON.stringify(payload)
+});
   if (!resp.ok) alert('Error guardando cita');
   closeModal();
   cargarCitas();
