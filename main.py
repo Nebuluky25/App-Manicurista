@@ -111,8 +111,8 @@ async def nuevo_cliente(
             "correo_electronico": correo_electronico
         }).execute()
 
-        if result.status_code != 201:
-            raise HTTPException(status_code=500, detail=result.data)
+        if not result.data:
+            raise HTTPException(status_code=500, detail="Error al crear cliente")
 
         return RedirectResponse(url="/clientes", status_code=status.HTTP_303_SEE_OTHER)
 
@@ -204,11 +204,11 @@ async def crear_cita(cita: CitaCreate):
         }
         response = supabase_client.table("citas").insert(data).execute()
 
-        if response.error:
-            # Aquí solo lanzamos error si Supabase reporta alguno
-            raise HTTPException(status_code=500, detail=response.error.message)
+        # Alternativamente, chequeo si no hay datos devueltos
+        if not response.data:
+            raise HTTPException(status_code=500, detail="No se devolvieron datos tras crear cita")
 
-        return {"message": "Cita creada"}
+        return {"message": "Cita creada exitosamente"}
 
     except Exception as e:
         print(f"❌ Error creando cita: {e}")
