@@ -30,8 +30,7 @@
 
 <!-- Contenedor oculto de historial de citas -->
 <div id="historialCitas" class="tabla-clientes-container" style="display:none; margin-top:1em;">
-  {% if citas %}
-  <table class="tabla-clientes" role="table" aria-label="Historial de citas">
+  <table class="tabla-clientes" id="tabla-historial" role="table" aria-label="Historial de citas">
     <thead>
       <tr>
         <th scope="col">Fecha</th>
@@ -41,7 +40,7 @@
         <th scope="col">Notas</th>
       </tr>
     </thead>
-    <tbody>
+    <tbody id="cuerpo-historial">
       {% for c in citas %}
       <tr>
         <td>{{ c.fecha }}</td>
@@ -53,12 +52,9 @@
       {% endfor %}
     </tbody>
   </table>
-  {% else %}
-  <p>No hay citas registradas.</p>
-  {% endif %}
 </div>
 
-<!-- Modal para crear/editar cita -->
+<!-- Modal -->
 <div id="modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <h2 id="modal-title">Crear o editar cita</h2>
   <form id="form-nueva-cita">
@@ -135,7 +131,7 @@ function closeModal() {
   citaActualId = null;
 }
 
-// Configuración calendario TUI
+// Calendario
 const calendar = new tui.Calendar('#calendar', {
   defaultView: 'month',
   taskView: false,
@@ -150,16 +146,14 @@ const calendar = new tui.Calendar('#calendar', {
 });
 
 function actualizarEtiquetaMes() {
-  const fecha = calendar.getDate();
+  const fecha = calendar.getDate().toDate();  // Conversión de TZDate
   const opciones = { month: 'long', year: 'numeric' };
   const mesTexto = fecha.toLocaleDateString('es-ES', opciones);
   document.getElementById("calendar-month-label").textContent = mesTexto;
   document.getElementById("mes-actual").textContent = mesTexto;
 }
 
-calendar.on('afterRenderSchedule', actualizarEtiquetaMes);
-actualizarEtiquetaMes();
-
+// Navegación
 document.getElementById("btn-prev").onclick = () => {
   calendar.prev();
   actualizarEtiquetaMes();
@@ -169,13 +163,15 @@ document.getElementById("btn-next").onclick = () => {
   actualizarEtiquetaMes();
 };
 
+// Cargar citas y actualizar historial
 async function cargarCitas() {
   try {
-    let r = await fetch('/api/citas', {
+    const resp = await fetch('/api/citas', {
       headers: { 'x-api-key': '{{ api_key }}' }
     });
-    if (!r.ok) throw new Error("Error al cargar citas");
-    let data = await r.json();
+    if (!resp.ok) throw new Error("Error al cargar citas");
+    const data = await resp.json();
+
     calendar.clear();
     calendar.createSchedules(data.map(evt => ({
       id: evt.id,
@@ -186,14 +182,35 @@ async function cargarCitas() {
       end: new Date(new Date(evt.fecha + 'T' + evt.hora).getTime() + 3600000),
       raw: evt
     })));
-  } catch (err) {
-    alert(err.message);
+
+    actualizarEtiquetaMes();
+    actualizarHistorial(data);
+  } catch (error) {
+    alert(error.message);
   }
 }
+
+// Actualiza la tabla del historial en tiempo real
+function actualizarHistorial(data) {
+  const cuerpo = document.getElementById("cuerpo-historial");
+  cuerpo.innerHTML = "";
+  data.sort((a, b) => (a.fecha > b.fecha ? -1 : 1));
+  for (const c of data) {
+    const fila = document.createElement("tr");
+    fila.innerHTML = `
+      <td>${c.fecha}</td>
+      <td>${c.hora}</td>
+      <td>${c.cliente_nombre}</td>
+      <td>${c.servicio || '-'}</td>
+      <td>${c.notas || '-'}</td>`;
+    cuerpo.appendChild(fila);
+  }
+}
+
 cargarCitas();
 
 calendar.on('beforeCreateSchedule', ev => {
-  const start = ev.start;
+  const start = ev.start.toDate();
   const fecha = start.toISOString().slice(0, 10);
   const hora = start.toTimeString().slice(0, 5);
   openModal(fecha, hora);
@@ -228,7 +245,7 @@ document.getElementById("form-nueva-cita").onsubmit = async e => {
     });
     if (!resp.ok) throw new Error("Error al guardar cita");
     closeModal();
-    cargarCitas();
+    await cargarCitas();
   } catch (error) {
     alert(error.message);
   }
@@ -244,13 +261,13 @@ document.getElementById("btn-eliminar-cita").onclick = async () => {
     });
     if (!resp.ok) throw new Error("Error al eliminar cita");
     closeModal();
-    cargarCitas();
+    await cargarCitas();
   } catch (error) {
     alert(error.message);
   }
 };
 
-// Toggle historial
+// Mostrar/ocultar historial
 document.getElementById("btn-toggle-historial-citas").onclick = e => {
   const historial = document.getElementById("historialCitas");
   const expanded = e.target.getAttribute('aria-expanded') === 'true';
