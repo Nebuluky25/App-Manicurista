@@ -4,6 +4,14 @@
 
 {% block content %}
 <h1>Calendario de Citas</h1>
+
+<!-- Navegación por meses -->
+<div class="calendar-nav">
+  <button id="btn-prev">← Anterior</button>
+  <span id="calendar-month-label"></span>
+  <button id="btn-next">Siguiente →</button>
+</div>
+
 <div id="calendar"></div>
 <button id="btn-crear-cita-flotante">＋</button>
 
@@ -42,9 +50,9 @@
   {% endif %}
 </div>
 
-<!-- Modal de creación/edición -->
+<!-- Modal -->
 <div id="modal" class="modal" aria-hidden="true">
-  <h2>Crear o editar cita</h2>
+  <h2 id="modal-title">Crear o editar cita</h2>
   <form id="form-nueva-cita">
     <input type="hidden" id="cita-id" name="id">
     <label>Cliente:
@@ -70,6 +78,7 @@
     <div class="buttons">
       <button type="submit">Guardar</button>
       <button type="button" onclick="closeModal()">Cancelar</button>
+      <button type="button" id="btn-eliminar-cita" style="display:none;">🗑 Eliminar</button>
     </div>
   </form>
 </div>
@@ -78,22 +87,31 @@
 {% block extra_js %}
 <script>
 let modoEdicion = false;
+let citaActualId = null;
 
 function openModal(fecha = '', hora = '', datos = null) {
   document.getElementById("modal").style.display = 'block';
+  const btnEliminar = document.getElementById("btn-eliminar-cita");
+
   if (datos) {
     modoEdicion = true;
+    citaActualId = datos.id;
+    document.getElementById("modal-title").textContent = "Editar cita";
     document.getElementById("cita-id").value = datos.id;
     document.getElementById("cliente_id").value = datos.cliente_id;
     document.getElementById("fecha").value = datos.fecha;
     document.getElementById("hora").value = datos.hora;
     document.getElementById("servicio").value = datos.servicio || '';
     document.getElementById("notas").value = datos.notas || '';
+    btnEliminar.style.display = "inline-block";
   } else {
     modoEdicion = false;
+    citaActualId = null;
+    document.getElementById("modal-title").textContent = "Crear cita";
     document.getElementById("form-nueva-cita").reset();
     document.getElementById("fecha").value = fecha;
     document.getElementById("hora").value = hora;
+    btnEliminar.style.display = "none";
   }
 }
 
@@ -102,6 +120,7 @@ function closeModal() {
   document.getElementById("form-nueva-cita").reset();
   document.getElementById("cita-id").value = '';
   modoEdicion = false;
+  citaActualId = null;
 }
 
 const calendar = new tui.Calendar('#calendar', {
@@ -117,12 +136,22 @@ const calendar = new tui.Calendar('#calendar', {
   }
 });
 
-// 🔁 Detectar cambio de mes sin alerta molesta
-calendar.on('afterRenderSchedule', () => {
-  const month = calendar.getDate().getMonth() + 1;
-  const year = calendar.getDate().getFullYear();
-  console.log(`📅 Mostrando el mes: ${month}/${year}`);
-});
+function actualizarEtiquetaMes() {
+  const fecha = calendar.getDate();
+  const opciones = { month: 'long', year: 'numeric' };
+  document.getElementById("calendar-month-label").textContent = fecha.toLocaleDateString('es-ES', opciones);
+}
+
+calendar.on('afterRenderSchedule', actualizarEtiquetaMes);
+
+document.getElementById("btn-prev").onclick = () => {
+  calendar.prev();
+  actualizarEtiquetaMes();
+};
+document.getElementById("btn-next").onclick = () => {
+  calendar.next();
+  actualizarEtiquetaMes();
+};
 
 async function cargarCitas() {
   let r = await fetch('/api/citas', {
@@ -150,7 +179,8 @@ calendar.on('beforeCreateSchedule', ev => {
 });
 
 calendar.on('clickSchedule', ev => {
-  openModal('', '', ev.schedule.raw);
+  const cita = ev.schedule.raw;
+  openModal('', '', cita);
 });
 
 document.getElementById("btn-crear-cita-flotante").onclick = () => openModal();
@@ -182,15 +212,38 @@ document.getElementById("form-nueva-cita").onsubmit = async e => {
   cargarCitas();
 };
 
-// ✅ Botón para mostrar/ocultar historial de citas
+// ❌ Eliminar cita
+document.getElementById("btn-eliminar-cita").onclick = async () => {
+  if (citaActualId && confirm("¿Estás seguro de eliminar esta cita?")) {
+    const resp = await fetch(`/api/citas/${citaActualId}`, {
+      method: 'DELETE',
+      headers: { 'x-api-key': '{{ api_key }}' }
+    });
+    if (!resp.ok) {
+      alert("Error al eliminar la cita");
+    }
+    closeModal();
+    cargarCitas();
+  }
+};
+
+// Mostrar/ocultar historial
 document.getElementById("btn-toggle-historial-citas").addEventListener("click", () => {
   const historial = document.getElementById("historialCitas");
-  const visible = historial.style.display === "block";
-  historial.style.display = visible ? "none" : "block";
+  historial.style.display = historial.style.display === "block" ? "none" : "block";
 });
 </script>
 
 <style>
+.calendar-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 1em 0;
+}
+.calendar-nav button {
+  padding: 0.5em 1em;
+}
 .modal {
   display: none;
   position: fixed;
