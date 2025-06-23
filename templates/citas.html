@@ -74,15 +74,26 @@ const calendar = new tui.Calendar('#calendar', {
   useCreationPopup: false,
   useDetailPopup: false,
   isReadOnly: false,
-  week: {
-    startDayOfWeek: 1,
-    workweek: true,
-    hourStart: 10,
-    hourEnd: 20,
-    daynames: ['Lun','Mar','Mié','Jue','Vie']
+  month: {
+    startDayOfWeek: 1, // semana empieza en lunes
+    workweek: true,     // oculta sábado y domingo
+    daynames: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie']
   }
 });
 
+// 👉 Detectar cambio de mes
+calendar.on('beforeRenderSchedule', () => {
+  const rangeStart = calendar.getDateRangeStart();
+  const rangeEnd = calendar.getDateRangeEnd();
+  console.log(`⏩ Mostrando desde ${rangeStart.toDate().toLocaleDateString()} hasta ${rangeEnd.toDate().toLocaleDateString()}`);
+});
+
+// O más simple: detectar cambio de vista (por ejemplo al cambiar de mes)
+calendar.on('afterRenderSchedule', () => {
+  const currentMonth = calendar.getDate().getMonth() + 1;
+  const currentYear = calendar.getDate().getFullYear();
+  alert(`📅 Estás viendo el mes: ${currentMonth}/${currentYear}`);
+});
 async function cargarCitas() {
   let r = await fetch('/api/citas', {
     headers: { 'x-api-key': '{{ api_key }}' }
