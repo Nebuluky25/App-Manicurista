@@ -1,12 +1,20 @@
-{% extends "base.html" %} {% block title %}Citas{% endblock %} {% block body_class %}citas-html{% endblock %} {% block content %}
+{% extends "base.html" %}
+{% block title %}Citas{% endblock %}
+{% block body_class %}citas-html{% endblock %}
 
+{% block content %}
 <h1>Calendario de Citas</h1>
 <button id="btn-historial-citas" type="button" aria-pressed="false">Historial de Citas (vista mensual)</button>
-<div id="calendar" aria-label="Calendario de citas"></div><!-- Botón flotante para crear cita --><button id="btn-crear-cita-flotante" aria-label="Crear nueva cita" onclick="openModal()">＋</button>
 
-<!-- Modal crear cita --><div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitleCrear" aria-hidden="true">
+<div id="calendar" aria-label="Calendario de citas"></div>
+
+<!-- Botón flotante para crear cita -->
+<button id="btn-crear-cita-flotante" aria-label="Crear nueva cita" onclick="openModal()">＋</button>
+
+<!-- Modal crear cita -->
+<div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitleCrear" aria-hidden="true">
   <h2 id="modalTitleCrear">Crear nueva cita</h2>
-  <form id="form-nueva-cita" method="POST" action="/citas/nueva">
+  <form id="form-nueva-cita" method="POST">
     <label for="cliente">Cliente:
       <select id="cliente" name="cliente_id" required>
         <option value="" disabled selected>Selecciona un cliente</option>
@@ -16,7 +24,7 @@
       </select>
     </label>
     <label for="fecha">Fecha:
-      <input type="date" id="fecha" name="fecha" required min="{{ now().strftime('%Y-%m-%d') }}">
+      <input type="date" id="fecha" name="fecha" required min="{{ hoy }}">
     </label>
     <label for="hora">Hora:
       <input type="time" id="hora" name="hora" required>
@@ -32,10 +40,10 @@
       <button type="button" onclick="closeModal()">Cancelar</button>
     </div>
   </form>
-</div>{% endblock %}
+</div>
+{% endblock %}
 
 {% block extra_js %}
-
 <script>
 function openModal() {
   document.getElementById("modal").style.display = "block";
@@ -44,7 +52,7 @@ function closeModal() {
   document.getElementById("modal").style.display = "none";
 }
 
-// Inicializar calendario con TUI Calendar
+// Inicializar TUI Calendar
 const calendar = new tui.Calendar('#calendar', {
   defaultView: 'week',
   taskView: false,
@@ -53,25 +61,29 @@ const calendar = new tui.Calendar('#calendar', {
     startDayOfWeek: 1,
     workweek: true,
     hourStart: 10,
-    hourEnd: 20
+    hourEnd: 20,
+    narrowWeekend: true
   },
+  useDetailPopup: true,
+  useCreationPopup: false,
 });
 
+// Cargar citas desde la API
 fetch("/api/citas", {
   headers: {
-    "x-api-key": localStorage.getItem("x-api-key") || ""
+    "x-api-key": "{{ api_key }}"
   }
 })
 .then(res => res.json())
 .then(data => {
   calendar.clear();
   data.forEach(evt => {
-    const start = new Date(evt.start);
-    const end = new Date(start.getTime() + 60 * 60 * 1000);
+    const start = new Date(`${evt.fecha}T${evt.hora}`);
+    const end = new Date(start.getTime() + 60 * 60 * 1000); // 1 hora
     calendar.createSchedules([{
       id: evt.id,
       calendarId: "1",
-      title: evt.title,
+      title: evt.servicio || "Cita",
       category: "time",
       start,
       end
@@ -79,5 +91,36 @@ fetch("/api/citas", {
   });
 })
 .catch(err => alert("Error cargando citas: " + err));
-</script>{% endblock %}
 
+// Envío del formulario para crear cita
+document.getElementById("form-nueva-cita").addEventListener("submit", function (e) {
+  e.preventDefault();
+  const form = e.target;
+  const data = {
+    cliente_id: form.cliente_id.value,
+    fecha: form.fecha.value,
+    hora: form.hora.value,
+    servicio: form.servicio.value,
+    notas: form.notas.value
+  };
+
+  fetch("/api/citas", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": "{{ api_key }}"
+    },
+    body: JSON.stringify(data)
+  })
+  .then(res => {
+    if (!res.ok) throw new Error("No se pudo crear la cita.");
+    return res.json();
+  })
+  .then(() => {
+    closeModal();
+    location.reload();
+  })
+  .catch(err => alert("Error: " + err.message));
+});
+</script>
+{% endblock %}

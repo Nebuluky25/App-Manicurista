@@ -1,6 +1,6 @@
 import os
 from uuid import UUID
-from datetime import datetime
+from datetime import date
 from fastapi import FastAPI, Request, Form, status, Depends, Header, HTTPException, Query
 from fastapi.responses import RedirectResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -142,8 +142,8 @@ async def citas(request: Request):
         "request": request,
         "clientes": clientes,
         "api_key": SUPABASE_API_TOKEN,
+        "hoy": date.today().isoformat()
     })
-
 # API para obtener citas (protegida por API key)
 @app.get("/api/citas", dependencies=[Depends(verify_api_key)])
 async def get_citas():
