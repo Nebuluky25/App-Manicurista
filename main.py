@@ -38,10 +38,10 @@ class CitaCreate(BaseModel):
     hora: time
     servicio: Optional[str] = None
     notas: Optional[str] = None
-    recordatorio_enviado: Optional[bool] = False
-    confirmada: Optional[bool] = False
-    cancelada: Optional[bool] = False
-    duracion: Optional[int] = None
+   # recordatorio_enviado: Optional[bool] = False
+   # confirmada: Optional[bool] = False
+   # cancelada: Optional[bool] = False
+   # duracion: Optional[int] = None
 
 class CitaUpdate(BaseModel):
     cliente_id: Optional[UUID] = None
@@ -49,10 +49,10 @@ class CitaUpdate(BaseModel):
     hora: Optional[time] = None
     servicio: Optional[str] = None
     notas: Optional[str] = None
-    recordatorio_enviado: Optional[bool] = None
-    confirmada: Optional[bool] = None
-    cancelada: Optional[bool] = None
-    duracion: Optional[int] = None
+   # recordatorio_enviado: Optional[bool] = None
+   # confirmada: Optional[bool] = None
+    #cancelada: Optional[bool] = None
+   # duracion: Optional[int] = None
 
 class CitaOut(BaseModel):
     id: UUID
@@ -62,19 +62,16 @@ class CitaOut(BaseModel):
     hora: time
     servicio: Optional[str]
     notas: Optional[str]
-    recordatorio_enviado: Optional[bool]
-    confirmada: Optional[bool]
-    cancelada: Optional[bool]
-    duracion: Optional[int]
+   # recordatorio_enviado: Optional[bool]
+   # confirmada: Optional[bool]
+    #cancelada: Optional[bool]
+   # duracion: Optional[int]
 
 # ───── INDEX ───────────────────────────────────────────────────────────────────
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
     return templates.TemplateResponse("base.html", {"request": request})
 
-@app.get("/servicios", response_class=HTMLResponse)
-async def servicios(request: Request):
-    return templates.TemplateResponse("servicios.html", {"request": request})
 
 # ───── CLIENTES ────────────────────────────────────────────────────────────────
 @app.get("/clientes", response_class=HTMLResponse, name="clientes")
@@ -147,104 +144,59 @@ async def cliente_detalle(request: Request, id: UUID):
     return templates.TemplateResponse("cliente_detalle.html", {"request": request, "cliente": response.data})
 
 
-def obtener_clientes() -> List[dict]:
-    try:
-        response = supabase_client.table("clientes").select("id,nombre,apellidos").order("nombre").execute()
-        if response.error:
-            print("❌ Error al obtener clientes:", response.error.message)
-            return []
-        return response.data or []
-    except Exception as e:
-        print("❌ Exception en obtener_clientes:", e)
-        return []
 
 # ───── CITAS (API) ─────────────────────────────────────────────────────────────
-@app.get("/citas", response_class=HTMLResponse, name="citas")
-async def citas(request: Request):
-    clientes = await run_in_threadpool(obtener_clientes)
-    api_key = SUPABASE_API_TOKEN
+@app.get("/citas", response_class=HTMLResponse)
+async def render_citas(request: Request):
+    resp = supabase_client.table("clientes").select("id,nombre,apellidos").order("nombre").execute()
+    clientes = resp.data or []
     hoy = date.today().isoformat()
     return templates.TemplateResponse("citas.html", {
         "request": request,
         "clientes": clientes,
-        "api_key": api_key,
-        "hoy": hoy
+        "hoy": hoy,
+        "api_key": SUPABASE_API_TOKEN
     })
-
 
 @app.get("/api/citas", response_model=List[CitaOut], dependencies=[Depends(verify_api_key)])
 async def get_citas():
-    try:
-        response = supabase_client.table("citas").select(
-            """
-            id,
-            cliente_id,
-            fecha,
-            hora,
-            servicio,
-            notas,
-            recordatorio_enviado,
-            confirmada,
-            cancelada,
-            duracion,
-            clientes (
-                nombre,
-                apellidos
-            )
-            """
-        ).order("fecha").execute()
-
-        if not response.data:
-            return []
-
-        citas = []
-        for c in response.data:
-            cliente = c.get("clientes", {})
-            nombre_completo = f"{cliente.get('nombre', '')} {cliente.get('apellidos', '')}".strip()
-            citas.append(CitaOut(
-                id=c["id"],
-                cliente_id=c["cliente_id"],
-                cliente_nombre=nombre_completo,
-                fecha=c["fecha"],
-                hora=c["hora"],
-                servicio=c.get("servicio"),
-                notas=c.get("notas"),
-                recordatorio_enviado=c.get("recordatorio_enviado"),
-                confirmada=c.get("confirmada"),
-                cancelada=c.get("cancelada"),
-                duracion=c.get("duracion")
-            ))
-        return citas
-    except Exception as e:
-        print("❌ Error al obtener citas:", e)
-        raise HTTPException(status_code=500, detail="No se pudieron obtener las citas")
+    resp = supabase_client.table("citas").select("""
+        id, cliente_id, fecha, hora, servicio, notas,
+        clientes (nombre, apellidos)
+    """).order("fecha").execute()
+    data = resp.data or []
+    citas = []
+    for c in data:
+        cliente = c.get("clientes", {})
+        nombre_completo = f"{cliente.get('nombre','')} {cliente.get('apellidos','')}".strip()
+        citas.append(CitaOut(
+            id=c["id"],
+            cliente_id=c["cliente_id"],
+            cliente_nombre=nombre_completo,
+            fecha=c["fecha"],
+            hora=c["hora"],
+            servicio=c.get("servicio"),
+            notas=c.get("notas")
+        ))
+    return citas
 
 @app.post("/api/citas", dependencies=[Depends(verify_api_key)])
 async def crear_cita(cita: CitaCreate):
-    cliente_check = supabase_client.table("clientes").select("id").eq("id", str(cita.cliente_id)).execute()
-    if not cliente_check.data:
+    check = supabase_client.table("clientes").select("id").eq("id", str(cita.cliente_id)).execute()
+    if not check.data:
         return JSONResponse({"error": "Cliente no encontrado"}, status_code=404)
-
-    result = supabase_client.table("citas").insert(cita.dict()).execute()
-    if result.error:
-        return JSONResponse({"error": "Error al crear cita"}, status_code=500)
-
-    return JSONResponse({"message": "Cita creada con éxito"})
+    supabase_client.table("citas").insert(cita.dict()).execute()
+    return JSONResponse({"message": "Cita creada"}, status_code=201)
 
 @app.put("/api/citas/{id}", dependencies=[Depends(verify_api_key)])
 async def actualizar_cita(id: UUID, cita: CitaUpdate):
-    result = supabase_client.table("citas").update(cita.dict(exclude_unset=True)).eq("id", str(id)).execute()
-    if result.error:
-        return JSONResponse({"error": "Error al actualizar cita"}, status_code=500)
-    return JSONResponse({"message": "Cita actualizada correctamente"})
+    supabase_client.table("citas").update(cita.dict(exclude_unset=True)).eq("id", str(id)).execute()
+    return JSONResponse({"message": "Cita actualizada"})
 
 @app.delete("/api/citas/{id}", dependencies=[Depends(verify_api_key)])
 async def eliminar_cita(id: UUID):
-    result = supabase_client.table("citas").delete().eq("id", str(id)).execute()
-    if result.error:
-        return JSONResponse({"error": "Error al eliminar cita"}, status_code=500)
-    return JSONResponse({"message": "Cita eliminada correctamente"})
-
+    supabase_client.table("citas").delete().eq("id", str(id)).execute()
+    return JSONResponse({"message": "Cita eliminada"})
 # ───── RUN (for local dev) ─────────────────────────────────────────────────────
 if __name__ == "__main__":
     import uvicorn
