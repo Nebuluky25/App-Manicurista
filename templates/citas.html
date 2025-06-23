@@ -14,7 +14,7 @@
 <!-- Modal crear/editar cita -->
 <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitleCrear" aria-hidden="true">
   <h2 id="modalTitleCrear">Crear o editar cita</h2>
-  <form id="form-nueva-cita" method="POST">
+  <form id="form-nueva-cita">
     <label for="cliente">Cliente:
       <select id="cliente" name="cliente_id" required>
         <option value="" disabled selected>Selecciona un cliente</option>
@@ -35,7 +35,7 @@
     <label for="notas">Notas:
       <textarea id="notas" name="notas"></textarea>
     </label>
-    <div style="display:flex; justify-content:space-between;">
+    <div style="display:flex; justify-content:space-between; gap:1em;">
       <button type="submit">Guardar cita</button>
       <button type="button" onclick="closeModal()">Cancelar</button>
     </div>
@@ -45,14 +45,19 @@
 
 {% block extra_js %}
 <script>
-// Modal control
+// Inicializar modal
 function openModal(fecha = '', hora = '') {
-  document.getElementById("modal").style.display = "block";
+  const modal = document.getElementById("modal");
+  modal.style.display = "block";
+  modal.setAttribute("aria-hidden", "false");
+
   if (fecha) document.getElementById("fecha").value = fecha;
   if (hora) document.getElementById("hora").value = hora;
 }
 function closeModal() {
-  document.getElementById("modal").style.display = "none";
+  const modal = document.getElementById("modal");
+  modal.style.display = "none";
+  modal.setAttribute("aria-hidden", "true");
   document.getElementById("form-nueva-cita").reset();
 }
 
@@ -61,10 +66,10 @@ const calendar = new tui.Calendar('#calendar', {
   defaultView: 'month',
   taskView: false,
   useCreationPopup: false,
-  useDetailPopup: true,
+  useDetailPopup: false,
   month: {
     visibleWeeksCount: 5,
-    startDayOfWeek: 1, // Lunes
+    startDayOfWeek: 1,
     workweek: true,
     daynames: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'],
     isAlways6Weeks: false
@@ -79,7 +84,7 @@ const calendar = new tui.Calendar('#calendar', {
   }
 });
 
-// Cargar citas desde la API
+// Cargar citas
 function cargarCitas() {
   fetch("/api/citas", {
     headers: { "x-api-key": "{{ api_key }}" }
@@ -93,7 +98,7 @@ function cargarCitas() {
       calendar.createSchedules([{
         id: evt.id,
         calendarId: "1",
-        title: evt.servicio || "Cita",
+        title: evt.servicio ? `${evt.servicio} (${evt.cliente_nombre})` : `Cita (${evt.cliente_nombre})`,
         category: "time",
         start,
         end
@@ -104,20 +109,33 @@ function cargarCitas() {
 }
 cargarCitas();
 
-// Click sobre fecha → abrir modal con fecha seleccionada
+// Click en celda del calendario → modal con fecha
+calendar.on('selectSchedule', ev => {
+  const start = new Date(ev.start._date);
+  const fecha = start.toISOString().split('T')[0];
+  const hora = start.toTimeString().slice(0,5);
+  openModal(fecha, hora);
+});
+
 calendar.on('clickDayname', ev => {
   const fecha = ev.date.toISOString().split('T')[0];
   openModal(fecha);
 });
 
-calendar.on('clickSchedule', ev => {
-  const cita = ev.schedule;
-  const fecha = cita.start.toISOString().split('T')[0];
-  const hora = cita.start.toTimeString().slice(0,5);
-  openModal(fecha, hora);
+calendar.on('clickMore', ev => {
+  const fecha = ev.date.toISOString().split('T')[0];
+  openModal(fecha);
 });
 
-// Envío del formulario
+calendar.on('click', ev => {
+  if (ev?.start) {
+    const fecha = ev.start.toISOString().split('T')[0];
+    const hora = ev.start.toTimeString().slice(0, 5);
+    openModal(fecha, hora);
+  }
+});
+
+// Enviar cita nueva
 document.getElementById("form-nueva-cita").addEventListener("submit", function (e) {
   e.preventDefault();
   const form = e.target;
@@ -150,7 +168,7 @@ document.getElementById("form-nueva-cita").addEventListener("submit", function (
 </script>
 
 <style>
-/* Tamaño más grande para las celdas mensuales */
+/* Calendario y modal */
 .tui-calendar-month-dayname {
   font-size: 1rem;
   font-weight: bold;
@@ -165,14 +183,43 @@ document.getElementById("form-nueva-cita").addEventListener("submit", function (
   background: white;
   padding: 20px;
   position: fixed;
-  top: 20%;
+  top: 15%;
   left: 10%;
   width: 80%;
   max-width: 500px;
   border: 1px solid #ccc;
   display: none;
-  z-index: 10;
+  z-index: 1000;
   box-shadow: 0 0 10px rgba(0,0,0,0.3);
+}
+#btn-crear-cita-flotante {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #007bff;
+  color: white;
+  font-size: 2rem;
+  border: none;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  z-index: 999;
+}
+@media (max-width: 768px) {
+  h1 {
+    font-size: 1.5rem;
+    text-align: center;
+  }
+  .modal {
+    width: 90%;
+    left: 5%;
+    top: 10%;
+  }
+  #btn-crear-cita-flotante {
+    font-size: 1.8rem;
+    width: 45px;
+    height: 45px;
+  }
 }
 </style>
 {% endblock %}
