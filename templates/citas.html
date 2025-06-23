@@ -73,12 +73,49 @@ const calendar = new tui.Calendar('#calendar', {
   taskView: false,
   useCreationPopup: false,
   useDetailPopup: false,
-  month: {
-    visibleWeeksCount: 5, startDayOfWeek: 1, workweek: true,
+  isReadOnly: false,
+  week: {
+    startDayOfWeek: 1,
+    workweek: true,
+    hourStart: 10,
+    hourEnd: 20,
     daynames: ['Lun','Mar','Mié','Jue','Vie']
   }
 });
 
+async function cargarCitas() {
+  let r = await fetch('/api/citas', {
+    headers: { 'x-api-key': '{{ api_key }}' }
+  });
+  let data = await r.json();
+  calendar.clear();
+  calendar.createSchedules(data.map(evt => ({
+    id: evt.id,
+    calendarId: '1',
+    title: evt.servicio ? `${evt.servicio} (${evt.cliente_nombre})` : `Cita (${evt.cliente_nombre})`,
+    category: 'time',
+    start: new Date(evt.fecha + 'T' + evt.hora),
+    end: new Date(new Date(evt.fecha + 'T' + evt.hora).getTime() + 3600000),
+    raw: evt
+  })));
+}
+cargarCitas();
+
+// ✅ Crear nueva cita al hacer clic en hueco libre
+calendar.on('beforeCreateSchedule', ev => {
+  const start = ev.start;
+  const fecha = start.toISOString().slice(0, 10);
+  const hora = start.toTimeString().slice(0, 5);
+  openModal(fecha, hora);
+});
+
+// ✅ Editar cita existente
+calendar.on('clickSchedule', ev => {
+  openModal('', '', ev.schedule.raw);
+});
+
+// ✅ Botón flotante para crear sin fecha/hora
+document.getElementById("btn-crear-cita-flotante").onclick = () => openModal();
 async function cargarCitas() {
   let r = await fetch('/api/citas', { headers:{'x-api-key': '{{ api_key }}'} });
   let data = await r.json();
@@ -96,11 +133,10 @@ async function cargarCitas() {
 }
 cargarCitas();
 
-calendar.on('click', ev => {
-  if (ev.start) openModal(ev.start.toISOString().slice(0,10), ev.start.toTimeString().slice(0,5));
-});
 
-calendar.on('clickSchedule', ev => openModal('', '', ev.schedule.raw));
+
+
+
 
 document.getElementById("btn-crear-cita-flotante").onclick = () => openModal();
 
@@ -123,7 +159,10 @@ document.getElementById("form-nueva-cita").onsubmit = async e => {
   },
   body: JSON.stringify(payload)
 });
-  if (!resp.ok) alert('Error guardando cita');
+  if (!resp.ok) {
+  const errorText = await resp.text();
+  alert(`Error guardando cita: ${errorText}`);
+}
   closeModal();
   cargarCitas();
 };
