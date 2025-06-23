@@ -146,6 +146,11 @@ async def cliente_detalle(request: Request, id: UUID):
     return templates.TemplateResponse("cliente_detalle.html", {"request": request, "cliente": response.data})
 
 # ───── CITAS (API) ─────────────────────────────────────────────────────────────
+@app.get("/citas", response_class=HTMLResponse, name="citas")
+async def citas(request: Request):
+    return templates.TemplateResponse("citas.html", {"request": request})
+
+
 @app.get("/api/citas", response_model=List[CitaOut], dependencies=[Depends(verify_api_key)])
 async def get_citas():
     try:
