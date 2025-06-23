@@ -147,16 +147,21 @@ async def cliente_detalle(request: Request, id: UUID):
 
 
 async def obtener_clientes() -> List[dict]:
-    response = supabase_client.table("clientes").select("id,nombre,apellidos").order("nombre").execute()
-    if response.error:
-        print("❌ Error al obtener clientes:", response.error.message)
+    try:
+        response = supabase_client.table("clientes").select("id,nombre,apellidos").order("nombre").execute()
+        if response.error:
+            print("❌ Error al obtener clientes:", response.error.message)
+            return []
+        return response.data or []
+    except Exception as e:
+        print("❌ Exception en obtener_clientes:", e)
         return []
-    return response.data or []
+
 # ───── CITAS (API) ─────────────────────────────────────────────────────────────
 @app.get("/citas", response_class=HTMLResponse, name="citas")
 async def citas(request: Request):
-    clientes = await obtener_clientes()  # función que te devuelve lista de clientes
-    api_key = "tu_api_key_correcta"     # o la obtienes de entorno/configuración
+    clientes = await obtener_clientes()
+    api_key = SUPABASE_API_TOKEN  # Ahora sí, variable de entorno real
     hoy = date.today().isoformat()
     return templates.TemplateResponse("citas.html", {
         "request": request,
