@@ -5,10 +5,9 @@
 {% block content %}
 <h1>Calendario de Citas</h1>
 
-<!-- Frase y botón de historial -->
-<div style="display:flex; align-items:center; justify-content:space-between; margin-top:1em;">
-    <h2>Calendario de Citas</h2>
-    <button id="btn-toggle-historial-citas" class="btn btn-primary" aria-expanded="false" aria-controls="historialCitas" style="margin-left:1em;">
+<!-- Botón de historial -->
+<div style="display:flex; justify-content:flex-start; margin-top:1em; gap:1em;">
+    <button id="btn-toggle-historial-citas" class="btn btn-primary" aria-expanded="false" aria-controls="historialCitas">
         📋 Historial de citas
     </button>
 </div>
@@ -17,9 +16,9 @@
 <h3 id="mes-actual" style="text-align:center; margin-top:0.5em;"></h3>
 
 <!-- Navegación por meses -->
-<div class="calendar-nav">
+<div class="calendar-nav" style="text-align:center; margin-bottom: 0.5em;">
   <button id="btn-prev">← Anterior</button>
-  <span id="calendar-month-label"></span>
+  <span id="calendar-month-label" style="margin: 0 1em;"></span>
   <button id="btn-next">Siguiente →</button>
 </div>
 
@@ -162,6 +161,7 @@ function actualizarEtiquetaMes() {
 }
 
 calendar.on('afterRenderSchedule', actualizarEtiquetaMes);
+actualizarEtiquetaMes(); // Mostrar al cargar
 
 // Botones de navegación
 document.getElementById("btn-prev").onclick = () => {
@@ -271,8 +271,8 @@ document.getElementById("btn-toggle-historial-citas").onclick = e => {
     historial.style.display = 'none';
   }
 };
-
 </script>
+
 <style>
   /* Ajustes básicos y responsive */
   #calendar {
@@ -334,33 +334,12 @@ document.getElementById("btn-toggle-historial-citas").onclick = e => {
   }
   .tabla-clientes th,
   .tabla-clientes td {
-    border: 1px solid #ccc;
-    padding: 0.5em;
-    text-align: left;
+    border: 1px solid #ddd;
+    padding: 0.4em 0.6em;
   }
-  @media (max-width: 600px) {
-    #calendar {
-      max-width: 100%;
-      font-size: 14px;
-    }
-    #btn-crear-cita-flotante {
-      width: 40px;
-      height: 40px;
-      font-size: 1.5rem;
-      bottom: 20px;
-      right: 20px;
-    }
-    .modal {
-      max-width: 90%;
-      top: 5%;
-    }
-    .modal .buttons {
-      flex-direction: column;
-      gap: 0.5em;
-    }
-    .modal .buttons button {
-      width: 100%;
-    }
+  .tabla-clientes th {
+    background-color: #007bff;
+    color: white;
   }
 </style>
 {% endblock %}
