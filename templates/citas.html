@@ -14,6 +14,10 @@
 <!-- Modal crear/editar cita -->
 <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitleCrear" aria-hidden="true" tabindex="-1">
   <h2 id="modalTitleCrear">Crear o editar cita</h2>
+
+  <!-- DEBUG: muestra la cantidad de clientes -->
+  <p>Clientes disponibles: {{ clientes|length }}</p>
+
   <form id="form-nueva-cita">
     <label for="cliente">Cliente:
       <select id="cliente" name="cliente_id" required>
@@ -120,11 +124,11 @@ async function cargarCitas() {
 }
 cargarCitas();
 
-// Eventos para abrir modal en huecos libres
-calendar.on('beforeCreateSchedule', ev => {
-  const startDate = ev.start;
-  const fecha = startDate.toISOString().slice(0,10);
-  const hora = startDate.toTimeString().slice(0,5);
+// Evento para abrir modal al hacer clic en la zona horaria vacía (celda)
+calendar.on('clickTimezones', (ev) => {
+  const time = ev.date;
+  const fecha = time.toISOString().slice(0,10);
+  const hora = time.toTimeString().slice(0,5);
   openModal(fecha, hora);
 });
 
