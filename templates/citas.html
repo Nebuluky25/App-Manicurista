@@ -26,7 +26,7 @@
 <div id="calendar"></div>
 
 <!-- Botón flotante para crear cita -->
-<button id="btn-crear-cita-flotante" title="Crear nueva cita">＋</button>
+<button id="btn-crear-cita-flotante" title="Crear nueva cita" aria-label="Crear nueva cita">＋</button>
 
 <!-- Contenedor oculto de historial de citas -->
 <div id="historialCitas" class="tabla-clientes-container" style="display:none; margin-top:1em;">
@@ -63,7 +63,7 @@
   <h2 id="modal-title">Crear o editar cita</h2>
   <form id="form-nueva-cita">
     <input type="hidden" id="cita-id" name="id">
-    <label>Cliente:
+    <label for="cliente_id">Cliente:
       <select id="cliente_id" name="cliente_id" required>
         <option value="" disabled selected>Selecciona cliente</option>
         {% for c in clientes %}
@@ -71,17 +71,17 @@
         {% endfor %}
       </select>
     </label>
-    <label>Fecha:
+    <label for="fecha">Fecha:
       <input type="date" id="fecha" name="fecha" required min="{{ hoy }}">
     </label>
-    <label>Hora:
+    <label for="hora">Hora:
       <input type="time" id="hora" name="hora" required>
     </label>
-    <label>Servicio:
-      <input type="text" id="servicio" name="servicio">
+    <label for="servicio">Servicio:
+      <input type="text" id="servicio" name="servicio" autocomplete="off">
     </label>
-    <label>Notas:
-      <textarea id="notas" name="notas"></textarea>
+    <label for="notas">Notas:
+      <textarea id="notas" name="notas" rows="3"></textarea>
     </label>
     <div class="buttons">
       <button type="submit">Guardar</button>
@@ -97,7 +97,6 @@
 let modoEdicion = false;
 let citaActualId = null;
 
-// Abrir modal con datos o en blanco para crear cita
 function openModal(fecha = '', hora = '', datos = null) {
   const modal = document.getElementById("modal");
   const btnEliminar = document.getElementById("btn-eliminar-cita");
@@ -126,7 +125,6 @@ function openModal(fecha = '', hora = '', datos = null) {
   }
 }
 
-// Cerrar modal y limpiar formulario
 function closeModal() {
   const modal = document.getElementById("modal");
   modal.style.display = 'none';
@@ -137,7 +135,7 @@ function closeModal() {
   citaActualId = null;
 }
 
-// Inicializar calendario tui
+// Configuración calendario TUI
 const calendar = new tui.Calendar('#calendar', {
   defaultView: 'month',
   taskView: false,
@@ -151,7 +149,6 @@ const calendar = new tui.Calendar('#calendar', {
   }
 });
 
-// Actualiza etiquetas del mes en dos sitios
 function actualizarEtiquetaMes() {
   const fecha = calendar.getDate();
   const opciones = { month: 'long', year: 'numeric' };
@@ -161,9 +158,8 @@ function actualizarEtiquetaMes() {
 }
 
 calendar.on('afterRenderSchedule', actualizarEtiquetaMes);
-actualizarEtiquetaMes(); // Mostrar al cargar
+actualizarEtiquetaMes();
 
-// Botones de navegación
 document.getElementById("btn-prev").onclick = () => {
   calendar.prev();
   actualizarEtiquetaMes();
@@ -173,7 +169,6 @@ document.getElementById("btn-next").onclick = () => {
   actualizarEtiquetaMes();
 };
 
-// Cargar citas desde la API y mostrarlas en calendario
 async function cargarCitas() {
   try {
     let r = await fetch('/api/citas', {
@@ -197,7 +192,6 @@ async function cargarCitas() {
 }
 cargarCitas();
 
-// Crear cita con click en calendario vacío
 calendar.on('beforeCreateSchedule', ev => {
   const start = ev.start;
   const fecha = start.toISOString().slice(0, 10);
@@ -205,16 +199,13 @@ calendar.on('beforeCreateSchedule', ev => {
   openModal(fecha, hora);
 });
 
-// Editar cita con click en evento
 calendar.on('clickSchedule', ev => {
   const cita = ev.schedule.raw;
   openModal('', '', cita);
 });
 
-// Botón flotante abrir modal crear cita
 document.getElementById("btn-crear-cita-flotante").onclick = () => openModal();
 
-// Enviar formulario para crear o editar cita
 document.getElementById("form-nueva-cita").onsubmit = async e => {
   e.preventDefault();
   const fm = e.target;
@@ -236,14 +227,13 @@ document.getElementById("form-nueva-cita").onsubmit = async e => {
       body: JSON.stringify(payload)
     });
     if (!resp.ok) throw new Error("Error al guardar cita");
-    await cargarCitas();
     closeModal();
-  } catch (err) {
-    alert(err.message);
+    cargarCitas();
+  } catch (error) {
+    alert(error.message);
   }
 };
 
-// Botón eliminar cita
 document.getElementById("btn-eliminar-cita").onclick = async () => {
   if (!citaActualId) return;
   if (!confirm("¿Seguro que quieres eliminar esta cita?")) return;
@@ -253,93 +243,19 @@ document.getElementById("btn-eliminar-cita").onclick = async () => {
       headers: { 'x-api-key': '{{ api_key }}' }
     });
     if (!resp.ok) throw new Error("Error al eliminar cita");
-    await cargarCitas();
     closeModal();
-  } catch (err) {
-    alert(err.message);
+    cargarCitas();
+  } catch (error) {
+    alert(error.message);
   }
 };
 
-// Botón para mostrar/ocultar historial
+// Toggle historial
 document.getElementById("btn-toggle-historial-citas").onclick = e => {
   const historial = document.getElementById("historialCitas");
   const expanded = e.target.getAttribute('aria-expanded') === 'true';
-  e.target.setAttribute('aria-expanded', String(!expanded));
-  if (historial.style.display === 'none' || historial.style.display === '') {
-    historial.style.display = 'block';
-  } else {
-    historial.style.display = 'none';
-  }
+  e.target.setAttribute('aria-expanded', !expanded);
+  historial.style.display = historial.style.display === 'none' ? 'block' : 'none';
 };
 </script>
-
-<style>
-  /* Ajustes básicos y responsive */
-  #calendar {
-    max-width: 900px;
-    margin: 1em auto;
-  }
-  #btn-crear-cita-flotante {
-    position: fixed;
-    bottom: 30px;
-    right: 30px;
-    font-size: 2rem;
-    background-color: #007bff;
-    color: white;
-    border: none;
-    border-radius: 50%;
-    width: 50px;
-    height: 50px;
-    cursor: pointer;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
-  }
-  /* Modal */
-  .modal {
-    display: none;
-    position: fixed;
-    top: 10%;
-    left: 50%;
-    transform: translateX(-50%);
-    background: white;
-    border-radius: 6px;
-    padding: 1em;
-    box-shadow: 0 0 15px rgba(0,0,0,0.3);
-    max-width: 400px;
-    z-index: 1000;
-  }
-  .modal form label {
-    display: block;
-    margin: 0.5em 0 0.2em;
-  }
-  .modal form input,
-  .modal form select,
-  .modal form textarea {
-    width: 100%;
-    box-sizing: border-box;
-  }
-  .modal .buttons {
-    margin-top: 1em;
-    display: flex;
-    justify-content: space-between;
-  }
-  /* Tabla historial */
-  .tabla-clientes-container {
-    max-width: 900px;
-    margin: 0 auto;
-    overflow-x: auto;
-  }
-  .tabla-clientes {
-    width: 100%;
-    border-collapse: collapse;
-  }
-  .tabla-clientes th,
-  .tabla-clientes td {
-    border: 1px solid #ddd;
-    padding: 0.4em 0.6em;
-  }
-  .tabla-clientes th {
-    background-color: #007bff;
-    color: white;
-  }
-</style>
 {% endblock %}
