@@ -2,7 +2,7 @@ import os
 from uuid import UUID
 from typing import Optional, List
 from datetime import date, time
-from fastapi.concurrency import run_in_threadpool
+
 
 from fastapi import FastAPI, Request, Form, status, Depends, Header, HTTPException
 from fastapi.responses import RedirectResponse, HTMLResponse, JSONResponse
@@ -11,6 +11,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 from dotenv import load_dotenv
 from supabase import create_client
+import supabase
 
 # ───── Load env vars ──────────────────────────────────────────────────────────
 load_dotenv()
@@ -182,15 +183,21 @@ async def get_citas():
 
 @app.post("/api/citas", dependencies=[Depends(verify_api_key)])
 async def crear_cita(cita: CitaCreate):
-    check = supabase_client.table("clientes").select("id").eq("id", str(cita.cliente_id)).execute()
-    if not check.data:
-        return JSONResponse({"error": "Cliente no encontrado"}, status_code=404)
-
-    result = supabase_client.table("citas").insert(cita.dict()).execute()
-    if result.error:
-        return JSONResponse({"error": "Error al crear cita"}, status_code=500)
-
-    return JSONResponse({"message": "Cita creada"}, status_code=201)
+    try:
+        data = {
+            "cliente_id": str(cita.cliente_id),
+            "fecha": cita.fecha.isoformat(),
+            "hora": cita.hora.isoformat(),
+            "servicio": cita.servicio,
+            "notas": cita.notas
+        }
+        response = supabase_client.table("citas").insert(data).execute()
+        if response.error:
+            raise HTTPException(status_code=500, detail=response.error.message)
+        return {"message": "Cita creada"}
+    except Exception as e:
+        print(f"❌ Error creando cita: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 @app.put("/api/citas/{id}", dependencies=[Depends(verify_api_key)])
 async def actualizar_cita(id: UUID, cita: CitaUpdate):
