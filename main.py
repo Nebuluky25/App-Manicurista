@@ -2,6 +2,7 @@ import os
 from uuid import UUID
 from typing import Optional, List
 from datetime import date, time
+from fastapi.concurrency import run_in_threadpool
 
 from fastapi import FastAPI, Request, Form, status, Depends, Header, HTTPException
 from fastapi.responses import RedirectResponse, HTMLResponse, JSONResponse
@@ -160,8 +161,8 @@ async def obtener_clientes() -> List[dict]:
 # ───── CITAS (API) ─────────────────────────────────────────────────────────────
 @app.get("/citas", response_class=HTMLResponse, name="citas")
 async def citas(request: Request):
-    clientes = await obtener_clientes()
-    api_key = SUPABASE_API_TOKEN  # Ahora sí, variable de entorno real
+    clientes = await run_in_threadpool(obtener_clientes)
+    api_key = SUPABASE_API_TOKEN
     hoy = date.today().isoformat()
     return templates.TemplateResponse("citas.html", {
         "request": request,

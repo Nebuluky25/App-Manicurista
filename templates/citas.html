@@ -9,18 +9,15 @@
 <div id="calendar" aria-label="Calendario de citas"></div>
 
 <!-- Botón flotante para crear cita -->
-<button id="btn-crear-cita-flotante" aria-label="Crear nueva cita" onclick="openModal()">＋</button>
+<button id="btn-crear-cita-flotante" aria-label="Crear nueva cita">＋</button>
 
 <!-- Modal crear/editar cita -->
 <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitleCrear" aria-hidden="true" tabindex="-1">
   <h2 id="modalTitleCrear">Crear o editar cita</h2>
-
-  <!-- DEBUG: muestra la cantidad de clientes -->
-  <p>Clientes disponibles: {{ clientes|length }}</p>
-
   <form id="form-nueva-cita">
+    <input type="hidden" id="cita-id" name="id">
     <label for="cliente">Cliente:
-      <select id="cliente" name="cliente_id" required>
+      <select id="cliente_id" name="cliente_id" required>
         <option value="" disabled selected>Selecciona un cliente</option>
         {% for cliente in clientes %}
         <option value="{{ cliente.id }}">{{ cliente.nombre }} {{ cliente.apellidos }}</option>
@@ -49,21 +46,41 @@
 
 {% block extra_js %}
 <script>
+// Estado global
+let modoEdicion = false;
+
 // Modal functions
-function openModal(fecha = '', hora = '') {
+function openModal(fecha = '', hora = '', datos = null) {
   const modal = document.getElementById("modal");
   modal.style.display = "block";
   modal.setAttribute("aria-hidden", "false");
   modal.focus();
 
-  if (fecha) document.getElementById("fecha").value = fecha;
-  if (hora) document.getElementById("hora").value = hora;
+  const form = document.getElementById("form-nueva-cita");
+  form.reset();
+
+  if (datos) {
+    modoEdicion = true;
+    document.getElementById("cita-id").value = datos.id;
+    document.getElementById("cliente_id").value = datos.cliente_id;
+    document.getElementById("fecha").value = datos.fecha;
+    document.getElementById("hora").value = datos.hora;
+    document.getElementById("servicio").value = datos.servicio || '';
+    document.getElementById("notas").value = datos.notas || '';
+  } else {
+    modoEdicion = false;
+    if (fecha) document.getElementById("fecha").value = fecha;
+    if (hora) document.getElementById("hora").value = hora;
+  }
 }
+
 function closeModal() {
   const modal = document.getElementById("modal");
   modal.style.display = "none";
   modal.setAttribute("aria-hidden", "true");
   document.getElementById("form-nueva-cita").reset();
+  document.getElementById("cita-id").value = '';
+  modoEdicion = false;
 }
 
 // Inicializar TUI Calendar
@@ -100,9 +117,7 @@ async function cargarCitas() {
 
     calendar.clear();
 
-    // Crear eventos para el calendario
     const schedules = data.map(evt => {
-      // Combinar fecha + hora y crear ISO local
       const startDateTime = new Date(`${evt.fecha}T${evt.hora}`);
       const endDateTime = new Date(startDateTime.getTime() + 60 * 60 * 1000); // 1h
 
@@ -112,7 +127,8 @@ async function cargarCitas() {
         title: evt.servicio ? `${evt.servicio} (${evt.cliente_nombre})` : `Cita (${evt.cliente_nombre})`,
         category: "time",
         start: startDateTime,
-        end: endDateTime
+        end: endDateTime,
+        raw: evt
       };
     });
 
@@ -124,31 +140,26 @@ async function cargarCitas() {
 }
 cargarCitas();
 
-// Evento para abrir modal al hacer clic en la zona horaria vacía (celda)
-calendar.on('clickTimezones', (ev) => {
-  const time = ev.date;
-  const fecha = time.toISOString().slice(0,10);
-  const hora = time.toTimeString().slice(0,5);
-  openModal(fecha, hora);
+// Clic en celda del calendario para crear cita
+calendar.on('clickDayname', ev => {
+  const fecha = ev.date.toISOString().slice(0, 10);
+  openModal(fecha);
 });
 
-// Click en un evento existente (para editar - se puede ampliar)
+// Clic en evento para editar
 calendar.on('clickSchedule', ev => {
-  // Aquí puedes implementar la carga para editar cita
-  // Ahora simplemente abrimos modal con fecha y hora
-  const startDate = ev.schedule.start;
-  const fecha = startDate.toISOString().slice(0,10);
-  const hora = startDate.toTimeString().slice(0,5);
-  openModal(fecha, hora);
+  const datos = ev.schedule.raw;
+  openModal(datos.fecha, datos.hora, datos);
 });
 
-// Botón flotante abre modal para crear cita sin fecha predefinida
+// Botón flotante abre modal
 document.getElementById("btn-crear-cita-flotante").addEventListener("click", () => openModal());
 
-// Enviar nueva cita
+// Enviar formulario
 document.getElementById("form-nueva-cita").addEventListener("submit", async (e) => {
   e.preventDefault();
   const form = e.target;
+  const id = form['id'].value;
   const data = {
     cliente_id: form['cliente_id'].value,
     fecha: form['fecha'].value,
@@ -158,18 +169,20 @@ document.getElementById("form-nueva-cita").addEventListener("submit", async (e) 
   };
 
   try {
-    const res = await fetch("/api/citas", {
-      method: "POST",
+    const res = await fetch(id ? `/api/citas/${id}` : "/api/citas", {
+      method: id ? "PUT" : "POST",
       headers: {
         "Content-Type": "application/json",
         "x-api-key": "{{ api_key }}"
       },
       body: JSON.stringify(data)
     });
+
     if (!res.ok) {
       const errText = await res.text();
-      throw new Error(errText || "No se pudo crear la cita.");
+      throw new Error(errText || "No se pudo guardar la cita.");
     }
+
     await res.json();
     closeModal();
     cargarCitas();
@@ -180,7 +193,6 @@ document.getElementById("form-nueva-cita").addEventListener("submit", async (e) 
 </script>
 
 <style>
-/* Estilos para calendario y modal */
 .tui-calendar-month-dayname {
   font-size: 1rem;
   font-weight: bold;
