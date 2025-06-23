@@ -147,7 +147,7 @@ async def cliente_detalle(request: Request, id: UUID):
     return templates.TemplateResponse("cliente_detalle.html", {"request": request, "cliente": response.data})
 
 
-async def obtener_clientes() -> List[dict]:
+def obtener_clientes() -> List[dict]:
     try:
         response = supabase_client.table("clientes").select("id,nombre,apellidos").order("nombre").execute()
         if response.error:
