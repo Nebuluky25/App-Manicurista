@@ -5,6 +5,17 @@
 {% block content %}
 <h1>Calendario de Citas</h1>
 
+<!-- Frase y botón de historial -->
+<div style="display:flex; align-items:center; justify-content:space-between; margin-top:1em;">
+    <h2>Calendario de Citas</h2>
+    <button id="btn-toggle-historial-citas" class="btn btn-primary" aria-expanded="false" aria-controls="historialCitas" style="margin-left:1em;">
+        📋 Historial de citas
+    </button>
+</div>
+
+<!-- Mostrar mes actual encima del calendario -->
+<h3 id="mes-actual" style="text-align:center; margin-top:0.5em;"></h3>
+
 <!-- Navegación por meses -->
 <div class="calendar-nav">
   <button id="btn-prev">← Anterior</button>
@@ -12,16 +23,14 @@
   <button id="btn-next">Siguiente →</button>
 </div>
 
+<!-- Calendario -->
 <div id="calendar"></div>
-<button id="btn-crear-cita-flotante">＋</button>
 
-<!-- Botón para mostrar historial de citas -->
-<button id="btn-toggle-historial-citas" class="btn btn-primary" aria-expanded="false" aria-controls="historialCitas">
-  📋 Historial de citas
-</button>
+<!-- Botón flotante para crear cita -->
+<button id="btn-crear-cita-flotante" title="Crear nueva cita">＋</button>
 
 <!-- Contenedor oculto de historial de citas -->
-<div id="historialCitas" class="tabla-clientes-container" style="display:none;">
+<div id="historialCitas" class="tabla-clientes-container" style="display:none; margin-top:1em;">
   {% if citas %}
   <table class="tabla-clientes" role="table" aria-label="Historial de citas">
     <thead>
@@ -50,8 +59,8 @@
   {% endif %}
 </div>
 
-<!-- Modal -->
-<div id="modal" class="modal" aria-hidden="true">
+<!-- Modal para crear/editar cita -->
+<div id="modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <h2 id="modal-title">Crear o editar cita</h2>
   <form id="form-nueva-cita">
     <input type="hidden" id="cita-id" name="id">
@@ -89,9 +98,12 @@
 let modoEdicion = false;
 let citaActualId = null;
 
+// Abrir modal con datos o en blanco para crear cita
 function openModal(fecha = '', hora = '', datos = null) {
-  document.getElementById("modal").style.display = 'block';
+  const modal = document.getElementById("modal");
   const btnEliminar = document.getElementById("btn-eliminar-cita");
+  modal.style.display = 'block';
+  modal.setAttribute('aria-hidden', 'false');
 
   if (datos) {
     modoEdicion = true;
@@ -115,14 +127,18 @@ function openModal(fecha = '', hora = '', datos = null) {
   }
 }
 
+// Cerrar modal y limpiar formulario
 function closeModal() {
-  document.getElementById("modal").style.display = 'none';
+  const modal = document.getElementById("modal");
+  modal.style.display = 'none';
+  modal.setAttribute('aria-hidden', 'true');
   document.getElementById("form-nueva-cita").reset();
   document.getElementById("cita-id").value = '';
   modoEdicion = false;
   citaActualId = null;
 }
 
+// Inicializar calendario tui
 const calendar = new tui.Calendar('#calendar', {
   defaultView: 'month',
   taskView: false,
@@ -136,14 +152,18 @@ const calendar = new tui.Calendar('#calendar', {
   }
 });
 
+// Actualiza etiquetas del mes en dos sitios
 function actualizarEtiquetaMes() {
   const fecha = calendar.getDate();
   const opciones = { month: 'long', year: 'numeric' };
-  document.getElementById("calendar-month-label").textContent = fecha.toLocaleDateString('es-ES', opciones);
+  const mesTexto = fecha.toLocaleDateString('es-ES', opciones);
+  document.getElementById("calendar-month-label").textContent = mesTexto;
+  document.getElementById("mes-actual").textContent = mesTexto;
 }
 
 calendar.on('afterRenderSchedule', actualizarEtiquetaMes);
 
+// Botones de navegación
 document.getElementById("btn-prev").onclick = () => {
   calendar.prev();
   actualizarEtiquetaMes();
@@ -153,24 +173,31 @@ document.getElementById("btn-next").onclick = () => {
   actualizarEtiquetaMes();
 };
 
+// Cargar citas desde la API y mostrarlas en calendario
 async function cargarCitas() {
-  let r = await fetch('/api/citas', {
-    headers: { 'x-api-key': '{{ api_key }}' }
-  });
-  let data = await r.json();
-  calendar.clear();
-  calendar.createSchedules(data.map(evt => ({
-    id: evt.id,
-    calendarId: '1',
-    title: evt.servicio ? `${evt.servicio} (${evt.cliente_nombre})` : `Cita (${evt.cliente_nombre})`,
-    category: 'time',
-    start: new Date(evt.fecha + 'T' + evt.hora),
-    end: new Date(new Date(evt.fecha + 'T' + evt.hora).getTime() + 3600000),
-    raw: evt
-  })));
+  try {
+    let r = await fetch('/api/citas', {
+      headers: { 'x-api-key': '{{ api_key }}' }
+    });
+    if (!r.ok) throw new Error("Error al cargar citas");
+    let data = await r.json();
+    calendar.clear();
+    calendar.createSchedules(data.map(evt => ({
+      id: evt.id,
+      calendarId: '1',
+      title: evt.servicio ? `${evt.servicio} (${evt.cliente_nombre})` : `Cita (${evt.cliente_nombre})`,
+      category: 'time',
+      start: new Date(evt.fecha + 'T' + evt.hora),
+      end: new Date(new Date(evt.fecha + 'T' + evt.hora).getTime() + 3600000),
+      raw: evt
+    })));
+  } catch (err) {
+    alert(err.message);
+  }
 }
 cargarCitas();
 
+// Crear cita con click en calendario vacío
 calendar.on('beforeCreateSchedule', ev => {
   const start = ev.start;
   const fecha = start.toISOString().slice(0, 10);
@@ -178,13 +205,16 @@ calendar.on('beforeCreateSchedule', ev => {
   openModal(fecha, hora);
 });
 
+// Editar cita con click en evento
 calendar.on('clickSchedule', ev => {
   const cita = ev.schedule.raw;
   openModal('', '', cita);
 });
 
+// Botón flotante abrir modal crear cita
 document.getElementById("btn-crear-cita-flotante").onclick = () => openModal();
 
+// Enviar formulario para crear o editar cita
 document.getElementById("form-nueva-cita").onsubmit = async e => {
   e.preventDefault();
   const fm = e.target;
@@ -196,87 +226,141 @@ document.getElementById("form-nueva-cita").onsubmit = async e => {
     servicio: fm['servicio'].value,
     notas: fm['notas'].value
   };
-  const resp = await fetch(id ? `/api/citas/${id}` : '/api/citas', {
-    method: id ? 'PUT' : 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': '{{ api_key }}'
-    },
-    body: JSON.stringify(payload)
-  });
-  if (!resp.ok) {
-    const errorText = await resp.text();
-    alert(`Error guardando cita: ${errorText}`);
+  try {
+    const resp = await fetch(id ? `/api/citas/${id}` : '/api/citas', {
+      method: id ? 'PUT' : 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': '{{ api_key }}'
+      },
+      body: JSON.stringify(payload)
+    });
+    if (!resp.ok) throw new Error("Error al guardar cita");
+    await cargarCitas();
+    closeModal();
+  } catch (err) {
+    alert(err.message);
   }
-  closeModal();
-  cargarCitas();
 };
 
-// ❌ Eliminar cita
+// Botón eliminar cita
 document.getElementById("btn-eliminar-cita").onclick = async () => {
-  if (citaActualId && confirm("¿Estás seguro de eliminar esta cita?")) {
+  if (!citaActualId) return;
+  if (!confirm("¿Seguro que quieres eliminar esta cita?")) return;
+  try {
     const resp = await fetch(`/api/citas/${citaActualId}`, {
       method: 'DELETE',
       headers: { 'x-api-key': '{{ api_key }}' }
     });
-    if (!resp.ok) {
-      alert("Error al eliminar la cita");
-    }
+    if (!resp.ok) throw new Error("Error al eliminar cita");
+    await cargarCitas();
     closeModal();
-    cargarCitas();
+  } catch (err) {
+    alert(err.message);
   }
 };
 
-// Mostrar/ocultar historial
-document.getElementById("btn-toggle-historial-citas").addEventListener("click", () => {
+// Botón para mostrar/ocultar historial
+document.getElementById("btn-toggle-historial-citas").onclick = e => {
   const historial = document.getElementById("historialCitas");
-  historial.style.display = historial.style.display === "block" ? "none" : "block";
-});
-</script>
+  const expanded = e.target.getAttribute('aria-expanded') === 'true';
+  e.target.setAttribute('aria-expanded', String(!expanded));
+  if (historial.style.display === 'none' || historial.style.display === '') {
+    historial.style.display = 'block';
+  } else {
+    historial.style.display = 'none';
+  }
+};
 
+</script>
 <style>
-.calendar-nav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 1em 0;
-}
-.calendar-nav button {
-  padding: 0.5em 1em;
-}
-.modal {
-  display: none;
-  position: fixed;
-  top: 10%;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #fff;
-  padding: 20px;
-  border: 1px solid #ccc;
-  z-index: 10;
-}
-#btn-crear-cita-flotante {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  font-size: 2em;
-}
-.buttons {
-  display: flex;
-  gap: 1em;
-  margin-top: 1em;
-}
-.tabla-clientes-container {
-  margin-top: 1.5em;
-}
-.tabla-clientes {
-  width: 100%;
-  border-collapse: collapse;
-}
-.tabla-clientes th, .tabla-clientes td {
-  border: 1px solid #ccc;
-  padding: 0.5em;
-  text-align: left;
-}
+  /* Ajustes básicos y responsive */
+  #calendar {
+    max-width: 900px;
+    margin: 1em auto;
+  }
+  #btn-crear-cita-flotante {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    font-size: 2rem;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+  }
+  /* Modal */
+  .modal {
+    display: none;
+    position: fixed;
+    top: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: white;
+    border-radius: 6px;
+    padding: 1em;
+    box-shadow: 0 0 15px rgba(0,0,0,0.3);
+    max-width: 400px;
+    z-index: 1000;
+  }
+  .modal form label {
+    display: block;
+    margin: 0.5em 0 0.2em;
+  }
+  .modal form input,
+  .modal form select,
+  .modal form textarea {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .modal .buttons {
+    margin-top: 1em;
+    display: flex;
+    justify-content: space-between;
+  }
+  /* Tabla historial */
+  .tabla-clientes-container {
+    max-width: 900px;
+    margin: 0 auto;
+    overflow-x: auto;
+  }
+  .tabla-clientes {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .tabla-clientes th,
+  .tabla-clientes td {
+    border: 1px solid #ccc;
+    padding: 0.5em;
+    text-align: left;
+  }
+  @media (max-width: 600px) {
+    #calendar {
+      max-width: 100%;
+      font-size: 14px;
+    }
+    #btn-crear-cita-flotante {
+      width: 40px;
+      height: 40px;
+      font-size: 1.5rem;
+      bottom: 20px;
+      right: 20px;
+    }
+    .modal {
+      max-width: 90%;
+      top: 5%;
+    }
+    .modal .buttons {
+      flex-direction: column;
+      gap: 0.5em;
+    }
+    .modal .buttons button {
+      width: 100%;
+    }
+  }
 </style>
 {% endblock %}
