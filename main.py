@@ -185,7 +185,11 @@ async def crear_cita(cita: CitaCreate):
     check = supabase_client.table("clientes").select("id").eq("id", str(cita.cliente_id)).execute()
     if not check.data:
         return JSONResponse({"error": "Cliente no encontrado"}, status_code=404)
-    supabase_client.table("citas").insert(cita.dict()).execute()
+
+    result = supabase_client.table("citas").insert(cita.dict()).execute()
+    if result.error:
+        return JSONResponse({"error": "Error al crear cita"}, status_code=500)
+
     return JSONResponse({"message": "Cita creada"}, status_code=201)
 
 @app.put("/api/citas/{id}", dependencies=[Depends(verify_api_key)])
