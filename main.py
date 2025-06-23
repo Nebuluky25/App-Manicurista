@@ -2,8 +2,7 @@ import os
 from uuid import UUID
 from typing import Optional, List
 from datetime import date, time
-
-
+from fastapi.responses import RedirectResponse
 from fastapi import FastAPI, Request, Form, status, Depends, Header, HTTPException
 from fastapi.responses import RedirectResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -11,7 +10,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 from dotenv import load_dotenv
 from supabase import create_client
-import supabase
+
 
 # ───── Load env vars ──────────────────────────────────────────────────────────
 load_dotenv()
@@ -98,17 +97,29 @@ async def nuevo_cliente_form(request: Request):
     return templates.TemplateResponse("cliente_form.html", {"request": request, "cliente": None})
 
 @app.post("/clientes/nuevo")
-async def nuevo_cliente(nombre: str = Form(...), apellidos: str = Form(...), telefono: str = Form(...), correo_electronico: str = Form(...)):
-    result = supabase_client.table("clientes").insert({
-        "nombre": nombre,
-        "apellidos": apellidos,
-        "telefono": telefono,
-        "correo_electronico": correo_electronico
-    }).execute()
+async def nuevo_cliente(
+    nombre: str = Form(...),
+    apellidos: str = Form(...),
+    telefono: str = Form(...),
+    correo_electronico: str = Form(...)
+):
+    try:
+        result = supabase_client.table("clientes").insert({
+            "nombre": nombre,
+            "apellidos": apellidos,
+            "telefono": telefono,
+            "correo_electronico": correo_electronico
+        }).execute()
 
-    if result.error:
-        return HTMLResponse(f"<h1>Error al crear cliente:</h1><p>{result.error.message}</p>", status_code=500)
-    return RedirectResponse(url="/clientes", status_code=status.HTTP_303_SEE_OTHER)
+        if result.error:
+            raise HTTPException(status_code=500, detail=result.error.message)
+
+        return RedirectResponse(url="/clientes", status_code=status.HTTP_303_SEE_OTHER)
+
+    except Exception as e:
+        print(f"❌ Error al crear cliente: {e}")
+        return HTMLResponse(f"<h1>Error al crear cliente</h1><p>{str(e)}</p>", status_code=500)
+
 
 @app.get("/clientes/editar/{id}", response_class=HTMLResponse)
 async def editar_cliente_form(request: Request, id: UUID):
@@ -181,7 +192,6 @@ async def get_citas():
         ))
     return citas
 
-
 @app.post("/api/citas", dependencies=[Depends(verify_api_key)])
 async def crear_cita(cita: CitaCreate):
     try:
@@ -193,19 +203,17 @@ async def crear_cita(cita: CitaCreate):
             "notas": cita.notas
         }
         response = supabase_client.table("citas").insert(data).execute()
-        if response.status_code != 201:
-            # Puedes hacer un print aquí para debug
-            print(f"Error al insertar cita: status {response.status_code} data={response.data}")
-            raise HTTPException(status_code=response.status_code, detail="Error al crear cita")
+
+        if response.error:
+            print(f"❌ Error desde Supabase: {response.error.message}")
+            raise HTTPException(status_code=500, detail=response.error.message)
+
         return {"message": "Cita creada"}
+
     except Exception as e:
         print(f"❌ Error creando cita: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
-@app.put("/api/citas/{id}", dependencies=[Depends(verify_api_key)])
-async def actualizar_cita(id: UUID, cita: CitaUpdate):
-    supabase_client.table("citas").update(cita.dict(exclude_unset=True)).eq("id", str(id)).execute()
-    return JSONResponse({"message": "Cita actualizada"})
 
 @app.delete("/api/citas/{id}", dependencies=[Depends(verify_api_key)])
 async def eliminar_cita(id: UUID):
