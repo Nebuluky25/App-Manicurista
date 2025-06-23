@@ -5,18 +5,23 @@
 {% block content %}
 <h1>Calendario de Citas</h1>
 
-<!-- Frase y botón de historial (frase arriba y botón justo debajo) -->
-<div style="text-align:center; margin-bottom:0.5em;">
-  <strong>Calendario de Citas</strong>
-</div>
-<div style="text-align:center; margin-bottom:1em;">
-  <button id="btn-toggle-historial-citas" class="btn btn-primary" aria-expanded="false" aria-controls="historialCitas">
-    📋 Historial de citas
-  </button>
+<!-- Frase y botón de historial -->
+<div style="display:flex; align-items:center; justify-content:space-between; margin-top:1em;">
+    <h2>Calendario de Citas</h2>
+    <button id="btn-toggle-historial-citas" class="btn btn-primary" aria-expanded="false" aria-controls="historialCitas" style="margin-left:1em;">
+        📋 Historial de citas
+    </button>
 </div>
 
 <!-- Mostrar mes actual encima del calendario -->
-<h3 id="mes-actual" style="text-align:center; margin-top:0; margin-bottom:0.5em;"></h3>
+<h3 id="mes-actual" style="text-align:center; margin-top:0.5em;"></h3>
+
+<!-- Navegación por meses -->
+<div class="calendar-nav">
+  <button id="btn-prev">← Anterior</button>
+  <span id="calendar-month-label"></span>
+  <button id="btn-next">Siguiente →</button>
+</div>
 
 <!-- Calendario -->
 <div id="calendar"></div>
@@ -26,8 +31,32 @@
 
 <!-- Contenedor oculto de historial de citas -->
 <div id="historialCitas" class="tabla-clientes-container" style="display:none; margin-top:1em;">
-  <p>Cargando citas...</p>
-  <!-- Aquí se llenará dinámicamente desde la API -->
+  {% if citas %}
+  <table class="tabla-clientes" role="table" aria-label="Historial de citas">
+    <thead>
+      <tr>
+        <th scope="col">Fecha</th>
+        <th scope="col">Hora</th>
+        <th scope="col">Cliente</th>
+        <th scope="col">Servicio</th>
+        <th scope="col">Notas</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in citas %}
+      <tr>
+        <td>{{ c.fecha }}</td>
+        <td>{{ c.hora }}</td>
+        <td>{{ c.cliente_nombre }}</td>
+        <td>{{ c.servicio or '-' }}</td>
+        <td>{{ c.notas or '-' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No hay citas registradas.</p>
+  {% endif %}
 </div>
 
 <!-- Modal para crear/editar cita -->
@@ -118,7 +147,6 @@ const calendar = new tui.Calendar('#calendar', {
   isReadOnly: false,
   month: {
     startDayOfWeek: 1,
-    visibleWeeksCount: 6,  // Mostrar hasta 6 semanas para que se vea más altura
     workweek: true,
     daynames: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie']
   }
@@ -129,6 +157,7 @@ function actualizarEtiquetaMes() {
   const fecha = calendar.getDate();
   const opciones = { month: 'long', year: 'numeric' };
   const mesTexto = fecha.toLocaleDateString('es-ES', opciones);
+  document.getElementById("calendar-month-label").textContent = mesTexto;
   document.getElementById("mes-actual").textContent = mesTexto;
 }
 
@@ -152,8 +181,6 @@ async function cargarCitas() {
     });
     if (!r.ok) throw new Error("Error al cargar citas");
     let data = await r.json();
-
-    // Cargar citas en calendario
     calendar.clear();
     calendar.createSchedules(data.map(evt => ({
       id: evt.id,
@@ -164,71 +191,11 @@ async function cargarCitas() {
       end: new Date(new Date(evt.fecha + 'T' + evt.hora).getTime() + 3600000),
       raw: evt
     })));
-
-    // Si el historial está visible, actualizar su tabla también
-    const historial = document.getElementById("historialCitas");
-    if (historial.style.display !== 'none') {
-      mostrarHistorialCitas(data);
-    }
   } catch (err) {
     alert(err.message);
   }
 }
 cargarCitas();
-
-// Mostrar citas en el historial (tabla)
-function mostrarHistorialCitas(citas) {
-  const historial = document.getElementById("historialCitas");
-  if (!citas || citas.length === 0) {
-    historial.innerHTML = '<p>No hay citas registradas.</p>';
-    return;
-  }
-  let html = `<table class="tabla-clientes" role="table" aria-label="Historial de citas">
-    <thead>
-      <tr>
-        <th scope="col">Fecha</th>
-        <th scope="col">Hora</th>
-        <th scope="col">Cliente</th>
-        <th scope="col">Servicio</th>
-        <th scope="col">Notas</th>
-      </tr>
-    </thead>
-    <tbody>`;
-  citas.forEach(c => {
-    html += `<tr>
-      <td>${c.fecha}</td>
-      <td>${c.hora}</td>
-      <td>${c.cliente_nombre}</td>
-      <td>${c.servicio || '-'}</td>
-      <td>${c.notas || '-'}</td>
-    </tr>`;
-  });
-  html += '</tbody></table>';
-  historial.innerHTML = html;
-}
-
-// Botón para mostrar/ocultar historial y cargar citas actualizadas
-document.getElementById("btn-toggle-historial-citas").onclick = async e => {
-  const historial = document.getElementById("historialCitas");
-  const expanded = e.target.getAttribute('aria-expanded') === 'true';
-  e.target.setAttribute('aria-expanded', String(!expanded));
-
-  if (historial.style.display === 'none' || historial.style.display === '') {
-    historial.style.display = 'block';
-    try {
-      let r = await fetch('/api/citas', {
-        headers: { 'x-api-key': '{{ api_key }}' }
-      });
-      if (!r.ok) throw new Error("Error al cargar citas");
-      let citas = await r.json();
-      mostrarHistorialCitas(citas);
-    } catch (err) {
-      alert(err.message);
-    }
-  } else {
-    historial.style.display = 'none';
-  }
-};
 
 // Crear cita con click en calendario vacío
 calendar.on('beforeCreateSchedule', ev => {
@@ -293,7 +260,107 @@ document.getElementById("btn-eliminar-cita").onclick = async () => {
   }
 };
 
-// Mostrar mes actual al cargar calendario
-actualizarEtiquetaMes();
+// Botón para mostrar/ocultar historial
+document.getElementById("btn-toggle-historial-citas").onclick = e => {
+  const historial = document.getElementById("historialCitas");
+  const expanded = e.target.getAttribute('aria-expanded') === 'true';
+  e.target.setAttribute('aria-expanded', String(!expanded));
+  if (historial.style.display === 'none' || historial.style.display === '') {
+    historial.style.display = 'block';
+  } else {
+    historial.style.display = 'none';
+  }
+};
+
 </script>
+<style>
+  /* Ajustes básicos y responsive */
+  #calendar {
+    max-width: 900px;
+    margin: 1em auto;
+  }
+  #btn-crear-cita-flotante {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    font-size: 2rem;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+  }
+  /* Modal */
+  .modal {
+    display: none;
+    position: fixed;
+    top: 10%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: white;
+    border-radius: 6px;
+    padding: 1em;
+    box-shadow: 0 0 15px rgba(0,0,0,0.3);
+    max-width: 400px;
+    z-index: 1000;
+  }
+  .modal form label {
+    display: block;
+    margin: 0.5em 0 0.2em;
+  }
+  .modal form input,
+  .modal form select,
+  .modal form textarea {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .modal .buttons {
+    margin-top: 1em;
+    display: flex;
+    justify-content: space-between;
+  }
+  /* Tabla historial */
+  .tabla-clientes-container {
+    max-width: 900px;
+    margin: 0 auto;
+    overflow-x: auto;
+  }
+  .tabla-clientes {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .tabla-clientes th,
+  .tabla-clientes td {
+    border: 1px solid #ccc;
+    padding: 0.5em;
+    text-align: left;
+  }
+  @media (max-width: 600px) {
+    #calendar {
+      max-width: 100%;
+      font-size: 14px;
+    }
+    #btn-crear-cita-flotante {
+      width: 40px;
+      height: 40px;
+      font-size: 1.5rem;
+      bottom: 20px;
+      right: 20px;
+    }
+    .modal {
+      max-width: 90%;
+      top: 5%;
+    }
+    .modal .buttons {
+      flex-direction: column;
+      gap: 0.5em;
+    }
+    .modal .buttons button {
+      width: 100%;
+    }
+  }
+</style>
 {% endblock %}
