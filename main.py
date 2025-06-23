@@ -181,6 +181,7 @@ async def get_citas():
         ))
     return citas
 
+
 @app.post("/api/citas", dependencies=[Depends(verify_api_key)])
 async def crear_cita(cita: CitaCreate):
     try:
@@ -192,8 +193,10 @@ async def crear_cita(cita: CitaCreate):
             "notas": cita.notas
         }
         response = supabase_client.table("citas").insert(data).execute()
-        if response.error:
-            raise HTTPException(status_code=500, detail=response.error.message)
+        if response.status_code != 201:
+            # Puedes hacer un print aquí para debug
+            print(f"Error al insertar cita: status {response.status_code} data={response.data}")
+            raise HTTPException(status_code=response.status_code, detail="Error al crear cita")
         return {"message": "Cita creada"}
     except Exception as e:
         print(f"❌ Error creando cita: {e}")
