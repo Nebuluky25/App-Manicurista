@@ -68,7 +68,7 @@ class CitaOut(BaseModel):
    # duracion: Optional[int]
 
 # ───── INDEX ───────────────────────────────────────────────────────────────────
-@app.get("/", response_class=HTMLResponse)
+@app.get("/", response_class=HTMLResponse, name="index")
 async def index(request: Request):
     return templates.TemplateResponse("base.html", {"request": request})
 
@@ -146,7 +146,7 @@ async def cliente_detalle(request: Request, id: UUID):
 
 
 # ───── CITAS (API) ─────────────────────────────────────────────────────────────
-@app.get("/citas", response_class=HTMLResponse)
+@app.get("/citas", response_class=HTMLResponse, name="citas")
 async def render_citas(request: Request):
     resp = supabase_client.table("clientes").select("id,nombre,apellidos").order("nombre").execute()
     clientes = resp.data or []
