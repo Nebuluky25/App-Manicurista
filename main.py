@@ -136,20 +136,30 @@ async def cliente_detalle(request: Request, id: UUID):
 # Ruta para mostrar la página de citas con clientes y API key para JS
 @app.get("/citas", response_class=HTMLResponse)
 async def citas(request: Request):
-    clientes_resp = supabase_client.table("clientes").select("id, nombre, apellidos").order("nombre").execute()
-    clientes = clientes_resp.data or []
+    try:
+        clientes_resp = supabase_client.table("clientes").select("id, nombre, apellidos").order("nombre").execute()
+        clientes = clientes_resp.data or []
+    except Exception as e:
+        print("❌ Error al cargar clientes para citas:", e)
+        return HTMLResponse("<h1>Error al cargar página de citas</h1>", status_code=500)
+
     return templates.TemplateResponse("citas.html", {
         "request": request,
         "clientes": clientes,
         "api_key": SUPABASE_API_TOKEN,
         "hoy": date.today().isoformat()
     })
+    
 # API para obtener citas (protegida por API key)
 @app.get("/api/citas", dependencies=[Depends(verify_api_key)])
 async def get_citas():
-    response = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas").execute()
-    citas = response.data or []
-    return JSONResponse(content=citas)
+    try:
+        response = supabase_client.table("citas").select("id, cliente_id, fecha, hora, servicio, notas").execute()
+        citas = response.data or []
+        return JSONResponse(content=citas)
+    except Exception as e:
+        print("❌ Error al obtener citas:", e)
+        return JSONResponse({"error": "No se pudieron obtener las citas"}, status_code=500)
 
 # Crear una cita nueva
 @app.post("/api/citas", dependencies=[Depends(verify_api_key)])

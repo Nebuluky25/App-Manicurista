@@ -11,9 +11,9 @@
 <!-- Botón flotante para crear cita -->
 <button id="btn-crear-cita-flotante" aria-label="Crear nueva cita" onclick="openModal()">＋</button>
 
-<!-- Modal crear cita -->
+<!-- Modal crear/editar cita -->
 <div id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitleCrear" aria-hidden="true">
-  <h2 id="modalTitleCrear">Crear nueva cita</h2>
+  <h2 id="modalTitleCrear">Crear o editar cita</h2>
   <form id="form-nueva-cita" method="POST">
     <label for="cliente">Cliente:
       <select id="cliente" name="cliente_id" required>
@@ -36,7 +36,7 @@
       <textarea id="notas" name="notas"></textarea>
     </label>
     <div style="display:flex; justify-content:space-between;">
-      <button type="submit">Crear cita</button>
+      <button type="submit">Guardar cita</button>
       <button type="button" onclick="closeModal()">Cancelar</button>
     </div>
   </form>
@@ -45,54 +45,79 @@
 
 {% block extra_js %}
 <script>
-function openModal() {
+// Modal control
+function openModal(fecha = '', hora = '') {
   document.getElementById("modal").style.display = "block";
+  if (fecha) document.getElementById("fecha").value = fecha;
+  if (hora) document.getElementById("hora").value = hora;
 }
 function closeModal() {
   document.getElementById("modal").style.display = "none";
+  document.getElementById("form-nueva-cita").reset();
 }
 
 // Inicializar TUI Calendar
 const calendar = new tui.Calendar('#calendar', {
-  defaultView: 'week',
+  defaultView: 'month',
   taskView: false,
-  scheduleView: ['time'],
-  week: {
-    startDayOfWeek: 1,
-    workweek: true,
-    hourStart: 10,
-    hourEnd: 20,
-    narrowWeekend: true
-  },
-  useDetailPopup: true,
   useCreationPopup: false,
+  useDetailPopup: true,
+  month: {
+    visibleWeeksCount: 5,
+    startDayOfWeek: 1, // Lunes
+    workweek: true,
+    daynames: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'],
+    isAlways6Weeks: false
+  },
+  theme: {
+    common: {
+      gridSelection: {
+        backgroundColor: 'rgba(0, 123, 255, 0.1)',
+      },
+      backgroundColor: '#fff',
+    }
+  }
 });
 
 // Cargar citas desde la API
-fetch("/api/citas", {
-  headers: {
-    "x-api-key": "{{ api_key }}"
-  }
-})
-.then(res => res.json())
-.then(data => {
-  calendar.clear();
-  data.forEach(evt => {
-    const start = new Date(`${evt.fecha}T${evt.hora}`);
-    const end = new Date(start.getTime() + 60 * 60 * 1000); // 1 hora
-    calendar.createSchedules([{
-      id: evt.id,
-      calendarId: "1",
-      title: evt.servicio || "Cita",
-      category: "time",
-      start,
-      end
-    }]);
-  });
-})
-.catch(err => alert("Error cargando citas: " + err));
+function cargarCitas() {
+  fetch("/api/citas", {
+    headers: { "x-api-key": "{{ api_key }}" }
+  })
+  .then(res => res.json())
+  .then(data => {
+    calendar.clear();
+    data.forEach(evt => {
+      const start = `${evt.fecha}T${evt.hora}`;
+      const end = new Date(new Date(start).getTime() + 60 * 60 * 1000).toISOString();
+      calendar.createSchedules([{
+        id: evt.id,
+        calendarId: "1",
+        title: evt.servicio || "Cita",
+        category: "time",
+        start,
+        end
+      }]);
+    });
+  })
+  .catch(err => alert("Error cargando citas: " + err));
+}
+cargarCitas();
 
-// Envío del formulario para crear cita
+// Click sobre fecha → abrir modal con fecha seleccionada
+calendar.on('clickDayname', ev => {
+  const fecha = ev.date.toISOString().split('T')[0];
+  openModal(fecha);
+});
+
+calendar.on('clickSchedule', ev => {
+  const cita = ev.schedule;
+  const fecha = cita.start.toISOString().split('T')[0];
+  const hora = cita.start.toTimeString().slice(0,5);
+  openModal(fecha, hora);
+});
+
+// Envío del formulario
 document.getElementById("form-nueva-cita").addEventListener("submit", function (e) {
   e.preventDefault();
   const form = e.target;
@@ -118,9 +143,36 @@ document.getElementById("form-nueva-cita").addEventListener("submit", function (
   })
   .then(() => {
     closeModal();
-    location.reload();
+    cargarCitas();
   })
   .catch(err => alert("Error: " + err.message));
 });
 </script>
+
+<style>
+/* Tamaño más grande para las celdas mensuales */
+.tui-calendar-month-dayname {
+  font-size: 1rem;
+  font-weight: bold;
+}
+.tui-calendar-weekday-grid {
+  min-height: 120px !important;
+}
+.tui-full-calendar-time-schedule-content {
+  font-size: 1rem !important;
+}
+.modal {
+  background: white;
+  padding: 20px;
+  position: fixed;
+  top: 20%;
+  left: 10%;
+  width: 80%;
+  max-width: 500px;
+  border: 1px solid #ccc;
+  display: none;
+  z-index: 10;
+  box-shadow: 0 0 10px rgba(0,0,0,0.3);
+}
+</style>
 {% endblock %}
