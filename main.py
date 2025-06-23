@@ -111,8 +111,8 @@ async def nuevo_cliente(
             "correo_electronico": correo_electronico
         }).execute()
 
-        if result.error:
-            raise HTTPException(status_code=500, detail=result.error.message)
+        if result.status_code != 201:
+            raise HTTPException(status_code=500, detail=result.data)
 
         return RedirectResponse(url="/clientes", status_code=status.HTTP_303_SEE_OTHER)
 
@@ -137,8 +137,8 @@ async def editar_cliente(id: UUID, nombre: str = Form(...), apellidos: str = For
         "correo_electronico": correo_electronico
     }).eq("id", str(id)).execute()
 
-    if result.error:
-        return HTMLResponse(f"<h1>Error al editar cliente:</h1><p>{result.error.message}</p>", status_code=500)
+    if result.status_code != 204:
+       return HTMLResponse(f"<h1>Error al eliminar cliente:</h1><p>{result.data}</p>", status_code=500)
     return RedirectResponse(url="/clientes", status_code=status.HTTP_303_SEE_OTHER)
 
 @app.post("/clientes/eliminar/{id}")
@@ -205,7 +205,7 @@ async def crear_cita(cita: CitaCreate):
         response = supabase_client.table("citas").insert(data).execute()
 
         if response.error:
-            print(f"❌ Error desde Supabase: {response.error.message}")
+            # Aquí solo lanzamos error si Supabase reporta alguno
             raise HTTPException(status_code=500, detail=response.error.message)
 
         return {"message": "Cita creada"}

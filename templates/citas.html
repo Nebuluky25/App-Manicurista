@@ -131,7 +131,7 @@ function closeModal() {
   citaActualId = null;
 }
 
-// Calendario
+// Configuración del calendario TUI Calendar
 const calendar = new tui.Calendar('#calendar', {
   defaultView: 'month',
   taskView: false,
@@ -141,29 +141,21 @@ const calendar = new tui.Calendar('#calendar', {
   month: {
     startDayOfWeek: 1,
     workweek: true,
-    daynames: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie']
+    daynames: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'],
+    visibleWeeksCount: 6,
   }
 });
 
+// Mostrar mes actual arriba del calendario
 function actualizarEtiquetaMes() {
-  const fecha = calendar.getDate().toDate();  // Conversión de TZDate
+  const fecha = calendar.getDate().toDate();  // TZDate a Date
   const opciones = { month: 'long', year: 'numeric' };
   const mesTexto = fecha.toLocaleDateString('es-ES', opciones);
   document.getElementById("calendar-month-label").textContent = mesTexto;
   document.getElementById("mes-actual").textContent = mesTexto;
 }
 
-// Navegación
-document.getElementById("btn-prev").onclick = () => {
-  calendar.prev();
-  actualizarEtiquetaMes();
-};
-document.getElementById("btn-next").onclick = () => {
-  calendar.next();
-  actualizarEtiquetaMes();
-};
-
-// Cargar citas y actualizar historial
+// Cargar citas y mostrar en calendario e historial
 async function cargarCitas() {
   try {
     const resp = await fetch('/api/citas', {
@@ -178,8 +170,8 @@ async function cargarCitas() {
       calendarId: '1',
       title: evt.servicio ? `${evt.servicio} (${evt.cliente_nombre})` : `Cita (${evt.cliente_nombre})`,
       category: 'time',
-      start: new Date(evt.fecha + 'T' + evt.hora),
-      end: new Date(new Date(evt.fecha + 'T' + evt.hora).getTime() + 3600000),
+      start: evt.fecha + 'T' + evt.hora,
+      end: new Date(new Date(evt.fecha + 'T' + evt.hora).getTime() + 3600000).toISOString(),
       raw: evt
     })));
 
@@ -190,7 +182,6 @@ async function cargarCitas() {
   }
 }
 
-// Actualiza la tabla del historial en tiempo real
 function actualizarHistorial(data) {
   const cuerpo = document.getElementById("cuerpo-historial");
   cuerpo.innerHTML = "";
@@ -209,20 +200,52 @@ function actualizarHistorial(data) {
 
 cargarCitas();
 
-calendar.on('beforeCreateSchedule', ev => {
-  const start = ev.start.toDate();
-  const fecha = start.toISOString().slice(0, 10);
-  const hora = start.toTimeString().slice(0, 5);
-  openModal(fecha, hora);
+actualizarEtiquetaMes();
+
+// Eventos botones navegación
+document.getElementById("btn-prev").onclick = () => {
+  calendar.prev();
+  actualizarEtiquetaMes();
+};
+document.getElementById("btn-next").onclick = () => {
+  calendar.next();
+  actualizarEtiquetaMes();
+};
+
+// Abrir modal al hacer click en un día
+calendar.on('clickDay', ev => {
+  // ev.date es un TZDate (objeto TUI)
+  const date = ev.date.toDate();
+  const fechaISO = date.toISOString().slice(0, 10);
+  openModal(fechaISO, '');
 });
 
+// Abrir modal al click en cita
 calendar.on('clickSchedule', ev => {
   const cita = ev.schedule.raw;
   openModal('', '', cita);
 });
 
+// Botón flotante para crear cita (fecha y hora vacíos)
 document.getElementById("btn-crear-cita-flotante").onclick = () => openModal();
 
+// Validar y limitar hora en input al horario 10-13 y 16-20
+document.getElementById("hora").addEventListener('input', (e) => {
+  const valor = e.target.value;
+  if (!valor) return;
+  const [h, m] = valor.split(':').map(Number);
+  if (
+    !(
+      (h >= 10 && h < 13) ||
+      (h >= 16 && h < 20)
+    )
+  ) {
+    alert("La hora debe estar entre 10:00-13:00 o 16:00-20:00.");
+    e.target.value = '';
+  }
+});
+
+// Enviar formulario para crear o editar cita
 document.getElementById("form-nueva-cita").onsubmit = async e => {
   e.preventDefault();
   const fm = e.target;
@@ -251,6 +274,7 @@ document.getElementById("form-nueva-cita").onsubmit = async e => {
   }
 };
 
+// Eliminar cita
 document.getElementById("btn-eliminar-cita").onclick = async () => {
   if (!citaActualId) return;
   if (!confirm("¿Seguro que quieres eliminar esta cita?")) return;
